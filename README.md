@@ -40,6 +40,20 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 ./install.sh --uninstall
 ```
 
+## Windows 11
+
+In `windows/` staat een app die bij de klok staat. Die vangt het Bluetooth-signaal van de AirPods op en toont de
+batterij per 10%, of ze opladen, of ze in je oor zitten en een schatting van de luistertijd. Geluidsmodi en
+gespreksdetectie kunnen niet: Windows laat gewone programma's niet rechtstreeks met de AirPods verbinden.
+
+De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
+Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
+
+```bash
+dotnet run --project windows/Tests                          # tests
+dotnet publish windows/Podbalk -c Release -o <map>          # Podbalk.exe
+```
+
 ## Android
 
 Met een rechtstreekse verbinding leert de app net als op Ubuntu per geluidsmodus hoelang een volle lading meegaat.

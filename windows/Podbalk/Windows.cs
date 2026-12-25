@@ -116,7 +116,7 @@ sealed class AboutWindow : Window
     {
         Title = texts["about"];
         Icon = App.Icon;
-        Width = 380;
+        Width = 430;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;

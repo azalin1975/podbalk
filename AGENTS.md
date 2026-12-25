@@ -5,10 +5,11 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 
 ## Taal en weergave
 
-- Alle versies (Android, Ubuntu, winkelvermelding en website) zijn er in het Nederlands, Engels, Duits, Frans en Spaans.
+- Alle versies (Android, Ubuntu, Windows, winkelvermelding en website) zijn er in het Nederlands, Engels, Duits, Frans en Spaans.
   Voeg een nieuwe tekst altijd in alle vijf de talen toe. Andere talen vallen terug op Engels.
   - Android: `android/app/src/main/res/values*/strings.xml`, met Engels als basis.
   - Ubuntu: `extension/teksten.json`, met de Nederlandse tekst als sleutel.
+  - Windows: `windows/Podbalk/Core/teksten.json`.
 - De documentatie voor ontwikkeling en de code-uitleg zijn Nederlands.
 - De website is er in het Nederlands, Engels, Duits, Frans en Spaans. Houd de talen gelijk bij elke wijziging,
   ook in de privacyverklaring. Nederlands staat op de hoofdadressen, zodat `/privacy/` voor Google Play gelijk blijft.
@@ -17,8 +18,9 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
 - Alle versies hebben een scherm "Over Podbalk" met het versienummer, de maker en koppelingen naar de website, de
   privacyverklaring en de meldingenpagina, in de taal van de gebruiker. Op Android is het ook bereikbaar voordat je
-  toestemming geeft. Het versienummer op Ubuntu staat alleen in `extension/metadata.json`.
-- Podbalk heeft op Ubuntu hetzelfde icoon als op Android: wit op blauw (#0073E5), in `org.podbalk.App.svg`.
+  toestemming geeft. Het versienummer op Ubuntu staat alleen in `extension/metadata.json`, op
+  Windows alleen in `windows/Podbalk/Podbalk.csproj`.
+- Podbalk heeft op Ubuntu en Windows hetzelfde icoon als op Android: wit op blauw (#0073E5), in `org.podbalk.App.svg`.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
 
 ## Android-uitvoeringen
@@ -37,6 +39,16 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - `targetSdk` blijft 36 zolang gespreksdetectie het geluid vanaf de achtergrond moet kunnen dempen, tenzij
   Google Play een hogere versie eist.
 
+## Windows 11
+
+- De gebruiker wil op Windows het liefst alles wat op Ubuntu kan, maar zonder Secure Boot uit te zetten (besloten op
+  25 december 2026). Windows laat gewone programma's geen L2CAP-verbinding maken: geluidsmodi, gespreksdetectie en
+  batterij per 1% vragen een stuurprogramma met een handtekening van Microsoft. Vraag gebruikers nooit om Secure Boot uit
+  te zetten of de testmodus van Windows aan te zetten.
+- Tot die tijd leest de app alleen het Bluetooth-signaal, per 10%.
+- `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
+  releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
+
 ## Releasebestanden
 
 Zet in de naam van elk releasebestand altijd de versie en de korte commit-hash (7 tekens), zodat er nooit
@@ -45,11 +57,12 @@ per ongeluk een verkeerde versie wordt geüpload:
 - AAB voor Google Play: `podbalk-play-<versie>-<commit>.aab`, of `podbalk-beperkt-<versie>-<commit>.aab`
 - APK: `podbalk-<uitvoering>-<versie>-<commit>.apk`
 - Ubuntu: `podbalk_<versie>_<commit>_all.deb`, gebouwd met `build-deb.sh`
+- Windows: `podbalk-windows-<versie>-<commit>.exe`, uit de GitHub-run
 
 Verder geldt:
 
 - Bouw een releasebestand alleen van gecommitte code, anders klopt de hash niet.
-- Releasebestanden komen in `dist/`. AAB's en APK's gaan niet in git; het .deb-pakket wel.
+- Releasebestanden komen in `dist/`. AAB's, APK's en exe's gaan niet in git; het .deb-pakket wel.
 - `android/onderteken.sh` regelt de naam van de AAB en de APK en stopt bij niet-gecommitte wijzigingen in `android/`.
   Behoud dat als je het script aanpast.
 - Verhoog `versionCode` voor elke nieuwe upload naar Google Play.

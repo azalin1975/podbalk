@@ -20,7 +20,7 @@ sealed class App : Application
     Tray tray = null!;
     PodState state = Storage.Load(), saved = new();
     BluetoothStatus bluetooth = BluetoothStatus.On;
-    bool told;
+    bool told, quitting;
 
     [STAThread]
     static int Main(string[] args)
@@ -43,18 +43,21 @@ sealed class App : Application
         window = new MainWindow(texts) { WindowStartupLocation = WindowStartupLocation.Manual };
         window.Closing += (_, e) =>
         {
+            if (quitting) return;
             e.Cancel = true;
             window.Hide();
             if (told) return;
             told = true;
             tray.Tell(texts["still_running"]);
         };
+        window.SizeChanged += (_, _) => KeepAboveTaskbar();
         window.IsVisibleChanged += (_, _) => scanner.Continuous = window.IsVisible;
         tray = new Tray(texts);
         tray.Open += ShowWindow;
         tray.Toggle += () => { if (window.IsVisible && window.WindowState != WindowState.Minimized) window.Hide(); else ShowWindow(); };
         tray.About += () => { ShowWindow(); new AboutWindow(texts) { Owner = window }.ShowDialog(); };
-        tray.Quit += Shutdown;
+        tray.Quit += () => { quitting = true; Shutdown(); };
+        SessionEnding += (_, _) => quitting = true;
         Exit += (_, _) => { Storage.Save(state); tray.Dispose(); };
         ThreadPool.RegisterWaitForSingleObject(show, (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, -1, false);
 
@@ -94,9 +97,19 @@ sealed class App : Application
         {
             window.UpdateLayout();
             window.Left = SystemParameters.WorkArea.Right - window.ActualWidth - 12;
-            window.Top = Math.Max(SystemParameters.WorkArea.Top, SystemParameters.WorkArea.Bottom - window.ActualHeight - 12);
+            window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight - 12;
+            KeepAboveTaskbar();
         }
         window.Activate();
+    }
+
+    /// <summary>Het venster groeit zodra er AirPods gevonden zijn.</summary>
+    void KeepAboveTaskbar()
+    {
+        var area = SystemParameters.WorkArea;
+        if (window.Left < area.Left || window.Left > area.Right) return;   // staat op een ander scherm
+        if (window.Top + window.ActualHeight > area.Bottom)
+            window.Top = Math.Max(area.Top, area.Bottom - window.ActualHeight - 12);
     }
 
     static BitmapFrame LoadIcon()
