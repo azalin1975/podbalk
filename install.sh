@@ -42,7 +42,7 @@ Name=Podbalk
 Comment=Batterij en bediening van AirPods
 Exec=/usr/bin/python3 "$APP/podbalk-app.py"
 Icon=audio-headphones
-Categories=Settings;AudioVideo;Audio;
+Categories=AudioVideo;Audio;
 Keywords=AirPods;Bluetooth;batterij;
 EOF
 systemctl --user daemon-reload

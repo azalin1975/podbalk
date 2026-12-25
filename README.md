@@ -15,6 +15,18 @@ De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk on
 
 ## Installeren
 
+### Met het .deb-pakket (aanbevolen)
+
+```bash
+./build-deb.sh
+sudo apt install ./dist/podbalk_1.1.0_all.deb
+```
+
+Log uit en weer in, open Podbalk en klik op **Aanzetten** om de widget te tonen.
+Verwijderen: `sudo apt remove podbalk`. Gebruik niet tegelijk ook `install.sh`.
+
+### Vanuit de broncode
+
 Nodig: GNOME Shell 48 of nieuwer, BlueZ, WirePlumber (`wpctl`), Python 3 met PyGObject, GTK 4 en libadwaita.
 Koppel de AirPods eerst via de Bluetooth-instellingen.
 
@@ -35,6 +47,7 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 | `podbalkd.py` | Achtergronddienst: praat met de AirPods en biedt de status aan via D-Bus (`org.podbalk.Daemon`) |
 | `extension/` | GNOME-extensie met de widget in de bovenbalk |
 | `podbalk-app.py` | App-venster (GTK 4 / libadwaita) |
+| `build-deb.sh` | Bouwt het `.deb`-pakket |
 | `install.sh` | Installeert alles voor de huidige gebruiker |
 | `test_podbalkd.py` | Tests: `python3 test_podbalkd.py` |
 

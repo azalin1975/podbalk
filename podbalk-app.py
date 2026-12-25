@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 ICONS = next(d for d in (os.path.join(HERE, "icons"), os.path.join(HERE, "extension", "icons"))
              if os.path.isdir(d))
 LOW = 20
+EXTENSION = "podbalk@podbalk.local"
 PODS = [("left", "Links"), ("right", "Rechts"), ("case", "Doosje")]
 MODES = [("off", "Uit", "Uit"), ("anc", "ANC", "Ruisonderdrukking"),
          ("transparency", "Transparantie", "Transparantie"), ("adaptive", "Adaptief", "Adaptief")]
@@ -207,10 +208,31 @@ class App(Adw.Application):
         self.toasts = Adw.ToastOverlay(child=self.stack)
         view = Adw.ToolbarView(content=self.toasts)
         view.add_top_bar(Adw.HeaderBar())
+        view.add_top_bar(self.widget_banner())
         self.window.set_content(view)
         Adw.StyleManager.get_default().connect(
             "notify::accent-color", lambda *_: [p.ring.queue_draw() for p in self.pods.values()])
         self.show_empty("Verbinden…", "")
+
+    def widget_banner(self):
+        """Na installatie via het .deb-pakket staat de extensie nog uit; bied aan hem aan te zetten."""
+        banner = Adw.Banner(title="De widget in de bovenbalk staat nog uit", button_label="Aanzetten")
+        source = Gio.SettingsSchemaSource.get_default()
+        installed = any(os.path.isdir(os.path.join(d, "gnome-shell", "extensions", EXTENSION))
+                        for d in [GLib.get_user_data_dir(), *GLib.get_system_data_dirs()])
+        if not installed or not source or not source.lookup("org.gnome.shell", True):
+            return banner
+        settings = Gio.Settings.new("org.gnome.shell")
+        enabled = settings.get_strv("enabled-extensions")
+        disabled = settings.get_strv("disabled-extensions")
+        def enable(_banner):
+            settings.set_strv("disabled-extensions", [u for u in disabled if u != EXTENSION])
+            settings.set_strv("enabled-extensions", [*(u for u in enabled if u != EXTENSION), EXTENSION])
+            banner.set_title("Zie je de widget nog niet? Log dan uit en weer in")
+            banner.set_button_label(None)
+        banner.connect("button-clicked", enable)
+        banner.set_revealed(EXTENSION not in enabled or EXTENSION in disabled)
+        return banner
 
     def load_info(self):
         def done(bus, result):
