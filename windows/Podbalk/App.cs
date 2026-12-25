@@ -16,11 +16,13 @@ sealed class App : Application
 
     readonly Texts texts = new(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
     readonly Scanner scanner = new();
+    readonly Media media = new();
+    readonly EarPause ear = new();
     MainWindow window = null!;
     Tray tray = null!;
     PodState state = Storage.Load(), saved = new();
     BluetoothStatus bluetooth = BluetoothStatus.On;
-    bool told, quitting;
+    bool told, quitting, following, busy;
 
     [STAThread]
     static int Main(string[] args)
@@ -51,7 +53,14 @@ sealed class App : Application
             tray.Tell(texts["still_running"]);
         };
         window.SizeChanged += (_, _) => KeepAboveTaskbar();
-        window.IsVisibleChanged += (_, _) => scanner.Continuous = window.IsVisible;
+        window.IsVisibleChanged += (_, _) => Listen();
+        window.EarPause = Storage.EarPause;
+        window.EarPauseChanged += value =>
+        {
+            Storage.EarPause = value;
+            ear.Forget();
+            _ = Follow();
+        };
         tray = new Tray(texts);
         tray.Open += ShowWindow;
         tray.Toggle += () => { if (window.IsVisible && window.WindowState != WindowState.Minimized) window.Hide(); else ShowWindow(); };
@@ -65,6 +74,7 @@ sealed class App : Application
         {
             state = state.Merge(packet, rssi, DateTimeOffset.UtcNow);
             Refresh();
+            _ = CheckEars();
         });
         scanner.StatusChanged += value => Dispatcher.BeginInvoke(() => { bluetooth = value; Refresh(); });
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
@@ -72,6 +82,7 @@ sealed class App : Application
         {
             if (state != saved) Storage.Save(saved = state);
             Refresh();
+            _ = Follow();
         };
         clock.Start();
         Refresh();
@@ -84,6 +95,30 @@ sealed class App : Application
         var now = DateTimeOffset.UtcNow;
         tray.Update(state, bluetooth, now);
         if (window.IsVisible) window.Update(state, bluetooth, now);
+    }
+
+    void Listen() => scanner.Continuous = window.IsVisible || following;
+
+    /// <summary>Om op tijd te pauzeren luisteren we door zolang er muziek op de AirPods speelt of op hervatten wacht.</summary>
+    async Task Follow()
+    {
+        following = Storage.EarPause && (ear.Waiting(DateTimeOffset.UtcNow) || await Media.PlayingOnAirPods());
+        Listen();
+    }
+
+    async Task CheckEars()
+    {
+        if (busy || !Storage.EarPause) return;
+        var now = DateTimeOffset.UtcNow;
+        var action = ear.Update(state.InEar, now);
+        if (action == EarAction.None) return;
+        busy = true;
+        try
+        {
+            if (action == EarAction.Pause) { if (await media.Pause()) ear.Paused(now); }
+            else if (await media.Resume()) ear.Forget();
+        }
+        finally { busy = false; }
     }
 
     /// <summary>Rechtsonder, vlak boven de klok.</summary>

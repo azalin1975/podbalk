@@ -19,10 +19,12 @@ static class Pictures
         {
             Model = PodState.AirPods5, Left = new(80, false), Right = new(70, false), Case = new(60, false),
             LeftInEar = true, RightInEar = true, Seen = now, CaseSeen = now.AddMinutes(-25), Rssi = -48,
+            Activity = Activity.Music,
         };
         var charging = wearing with
         {
             Left = new(20, false), Right = new(100, true), Case = new(10, true), RightInEar = false, CaseSeen = now,
+            LidOpen = true, Activity = Activity.Idle,
         };
         foreach (var (theme, mode) in new[] { ("licht", ThemeMode.Light), ("donker", ThemeMode.Dark) })
         {
@@ -32,7 +34,7 @@ static class Pictures
                 var texts = new Texts(language);
                 void Main(string name, PodState state, BluetoothStatus bluetooth)
                 {
-                    var window = new MainWindow(texts);
+                    var window = new MainWindow(texts) { EarPause = true };
                     window.Update(state, bluetooth, now);
                     Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"));
                 }

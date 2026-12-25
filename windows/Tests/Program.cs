@@ -16,13 +16,18 @@ void Same<T>(string what, T expected, T actual)
     Console.WriteLine($"FOUT {what}: verwacht {expected}, kreeg {actual}");
 }
 
-Same("beide in het oor", new ProximityPacket(PodState.AirPods5, new(80, false), new(80, false), new(null, false), true, true),
+Same("beide in het oor", new ProximityPacket(PodState.AirPods5, new(80, false), new(80, false), new(null, false), true, true, null, Activity.Music),
     ProximityPacket.Parse(bothInEar));
-var expected = new ProximityPacket(PodState.AirPods5, new(80, true), new(80, false), new(50, false), false, true);
+var expected = new ProximityPacket(PodState.AirPods5, new(80, true), new(80, false), new(50, false), false, true, true, Activity.Music);
 Same("rechts zendt", expected, ProximityPacket.Parse(rightSends));
 Same("links zendt", expected, ProximityPacket.Parse(leftSends));
 Same("leeg", null, ProximityPacket.Parse([]));
 Same("ander signaal", null, ProximityPacket.Parse([0x10, 5, 1, 2, 3, 4, 5, 6, 7]));
+static byte[] Changed(byte[] data, int index, byte value) => [.. data[..index], value, .. data[(index + 1)..]];
+Same("deksel dicht", false, ProximityPacket.Parse(Changed(rightSends, 8, 0x1b))!.LidOpen);
+Same("in gesprek", Activity.Call, ProximityPacket.Parse(Changed(rightSends, 10, 6))!.Activity);
+Same("onbekende activiteit", Activity.Unknown, ProximityPacket.Parse(Changed(rightSends, 10, 0x42))!.Activity);
+Same("zonder activiteit", Activity.Unknown, ProximityPacket.Parse(rightSends[..9])!.Activity);
 Same("te kort", null, ProximityPacket.Parse(bothInEar[..8]));
 
 var first = new PodState().Merge(ProximityPacket.Parse(rightSends)!, -50, At(0));
@@ -31,6 +36,10 @@ Same("doosje onthouden", 50, later.Case.Level);
 Same("tijdstip doosje", At(0), later.CaseSeen);
 Same("doosje verouderd", false, later.CaseIsFresh(At(600)));
 Same("oortjes vers", true, later.IsFresh(At(600)));
+Same("deksel vers", true, first.Lid(At(5)));
+Same("deksel verouderd", null, first.Lid(At(60)));
+Same("deksel zonder oortje erin", null, later.Lid(At(600)));
+Same("oude opslag", Activity.Unknown, System.Text.Json.JsonSerializer.Deserialize<PodState>("{\"Model\":8240}")!.Activity);
 Same("andere AirPods", null, later.Merge(ProximityPacket.Parse(bothInEar)! with { Model = 1 }, -50, At(700)).Case.Level);
 Same("opslaan en laden", later, System.Text.Json.JsonSerializer.Deserialize<PodState>(System.Text.Json.JsonSerializer.Serialize(later)));
 
@@ -48,6 +57,34 @@ Same("ander oortje", true, picker.Accept(-68, At(101)));
 Same("weer sterk", true, picker.Accept(-45, At(102)));
 Same("andere AirPods in de buurt", false, picker.Accept(-80, At(103)));
 Same("na stilte", true, picker.Accept(-80, At(160)));
+
+// Elke stand komt twee keer binnen; pas de tweede telt.
+EarAction Ear(EarPause ear, int inEar, double seconds)
+{
+    var once = ear.Update(inEar, At(seconds));
+    return once != EarAction.None ? once : ear.Update(inEar, At(seconds + 0.5));
+}
+var ear = new EarPause();
+Same("begin", EarAction.None, Ear(ear, 2, 0));
+Same("los signaal", EarAction.None, ear.Update(1, At(2)));
+Same("weer gewoon", EarAction.None, Ear(ear, 2, 3));
+Same("oortje uit", EarAction.Pause, Ear(ear, 1, 5));
+ear.Paused(At(5));
+Same("tweede uit", EarAction.Pause, Ear(ear, 0, 10));   // er speelt niets meer, dus Paused blijft uit
+Same("één terug is niet genoeg", EarAction.None, Ear(ear, 1, 15));
+Same("beide terug", EarAction.Resume, Ear(ear, 2, 20));
+Same("blijft vragen tot het gelukt is", EarAction.Resume, Ear(ear, 2, 22));
+ear.Forget();
+Same("daarna rust", EarAction.None, Ear(ear, 2, 25));
+Same("uit zonder muziek", EarAction.Pause, Ear(ear, 0, 30));
+Same("niets te hervatten", EarAction.None, Ear(ear, 2, 35));
+Same("uit na lange stilte", EarAction.None, Ear(ear, 0, 500));
+var late = new EarPause();
+Ear(late, 1, 0);
+Same("één oortje uit", EarAction.Pause, Ear(late, 0, 5));
+late.Paused(At(5));
+Same("terug na lange stilte", EarAction.Resume, Ear(late, 1, 300));
+Same("te laat", EarAction.None, Ear(late, 1, 700));
 
 var paired = PairedModels.Parse(["{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2030", "Dev_001122334455",
     "{0000110b-0000-1000-8000-00805f9b34fb}_VID&00010075_PID&a013", "{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004C_PID&7805"]);
@@ -72,6 +109,8 @@ Same("bereik", "Nog ongeveer 4 tot 5,5 uur luisteren", nl.ListeningTime(With(80)
 Same("bijna leeg", "Nog minder dan een half uur luisteren", nl.ListeningTime(With(0)));
 Same("duits", "Noch etwa 4 bis 5,5 Stunden Wiedergabe", new Texts("de").ListeningTime(With(80)));
 Same("ontbrekend oortje", "L –  R 80%  Doosje 50%", nl.Tray(later with { Left = Reading.Unknown }));
+Same("activiteit", "Speelt geluid af|–", nl.Activity(first, At(5)) + "|" + nl.Activity(first, At(600)));
+Same("deksel", "Open|–", nl.Lid(first, At(5)) + "|" + nl.Lid(later, At(600)));
 Same("leeftijd", "zojuist|5 min geleden|3 uur geleden|1 dag geleden|4 dagen geleden",
     string.Join("|", new[] { 0.5, 5, 180, 1500, 6000 }.Select(m => nl.Age(TimeSpan.FromMinutes(m)))));
 foreach (var language in Texts.Languages)   // NotifyIcon staat hoogstens 127 tekens toe

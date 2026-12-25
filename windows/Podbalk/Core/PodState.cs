@@ -4,7 +4,7 @@ namespace Podbalk.Core;
 public record PodState
 {
     public const int AirPods5 = 0x2030;
-    static readonly TimeSpan Fresh = TimeSpan.FromMinutes(3);
+    static readonly TimeSpan Fresh = TimeSpan.FromMinutes(3), LidFresh = TimeSpan.FromSeconds(30);
 
     public int Model { get; init; }
     public Reading Left { get; init; } = Reading.Unknown;
@@ -12,6 +12,8 @@ public record PodState
     public Reading Case { get; init; } = Reading.Unknown;
     public bool LeftInEar { get; init; }
     public bool RightInEar { get; init; }
+    public bool? LidOpen { get; init; }
+    public Activity Activity { get; init; } = Activity.Unknown;
     public DateTimeOffset? Seen { get; init; }
     public DateTimeOffset? CaseSeen { get; init; }
     public int Rssi { get; init; }
@@ -29,6 +31,8 @@ public record PodState
             Case = caseKnown ? packet.Case : sameModel ? Case with { Charging = false } : Reading.Unknown,
             LeftInEar = packet.LeftInEar,
             RightInEar = packet.RightInEar,
+            LidOpen = packet.LidOpen,
+            Activity = packet.Activity,
             Seen = now,
             CaseSeen = caseKnown ? now : sameModel ? CaseSeen : null,
             Rssi = rssi,
@@ -36,7 +40,11 @@ public record PodState
     }
 
     public bool IsFresh(DateTimeOffset now) => Seen is { } seen && now - seen < Fresh;
+    public int InEar => (LeftInEar ? 1 : 0) + (RightInEar ? 1 : 0);
     public bool CaseIsFresh(DateTimeOffset now) => CaseSeen is { } seen && now - seen < Fresh;
+
+    /// <summary>Met het deksel dicht zwijgen de AirPods al snel, dus een oudere stand zegt niets.</summary>
+    public bool? Lid(DateTimeOffset now) => Seen is { } seen && now - seen < LidFresh ? LidOpen : null;
 
     /// <summary>
     /// Luistertijd in halve uren. Windows kan de geluidsmodus niet uitlezen, dus altijd een bereik:

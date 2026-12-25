@@ -39,6 +39,18 @@ public class Texts
 
     public string Model(int model) => model == PodState.AirPods5 ? this["model_airpods_5"] : "AirPods";
 
+    public string Activity(PodState state, DateTimeOffset now) => !state.IsFresh(now) ? "–" : state.Activity switch
+    {
+        Core.Activity.Disconnected => this["activity_disconnected"],
+        Core.Activity.Idle => this["activity_idle"],
+        Core.Activity.Music => this["activity_music"],
+        Core.Activity.Call or Core.Activity.HangingUp => this["activity_call"],
+        Core.Activity.Ringing => this["activity_ringing"],
+        _ => "–",
+    };
+
+    public string Lid(PodState state, DateTimeOffset now) => state.Lid(now) is { } open ? this[open ? "lid_open" : "lid_closed"] : "–";
+
     public string? ListeningTime(PodState state)
     {
         if (state.ListeningTime() is not var (from, to)) return null;

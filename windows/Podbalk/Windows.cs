@@ -14,9 +14,14 @@ sealed class MainWindow : Window
     readonly TextBlock time = Ui.Text(15, FontWeights.SemiBold), caseInfo = Ui.Text(12, secondary: true);
     readonly TextBlock emptyTitle = Ui.Text(20, FontWeights.SemiBold), emptyText = Ui.Text(14, secondary: true);
     readonly TextBlock model = Ui.Text(13), signal = Ui.Text(13);
+    readonly TextBlock activity = Ui.Text(13), lid = Ui.Text(13);
+    readonly CheckBox earPause = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly StackPanel content = new(), empty = new() { Margin = new Thickness(0, 60, 0, 60) };
     readonly Button settings = new() { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
     readonly PodView left, right, box;
+
+    public event Action<bool>? EarPauseChanged;
+    public bool EarPause { set => earPause.IsChecked = value; }
 
     public MainWindow(Texts texts)
     {
@@ -40,10 +45,21 @@ sealed class MainWindow : Window
         content.Children.Add(subtitle);
         content.Children.Add(Ui.Card(battery));
         var details = new StackPanel();
+        details.Children.Add(Row(texts["activity"], activity));
+        details.Children.Add(Row(texts["lid"], lid));
         details.Children.Add(Row(texts["model"], model));
         details.Children.Add(Row(texts["signal"], signal));
         details.Children.Add(Row(texts["precision"], Ui.Text(13, text: texts["precision_10"])));
         content.Children.Add(Ui.Card(details));
+        var pause = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+        pause.Children.Add(Ui.Text(13, text: texts["ear_pause"]));
+        pause.Children.Add(Ui.Text(12, secondary: true, text: texts["ear_pause_text"]));
+        foreach (TextBlock line in pause.Children)
+            (line.HorizontalAlignment, line.TextAlignment) = (HorizontalAlignment.Left, TextAlignment.Left);
+        earPause.Content = pause;
+        earPause.Click += (_, _) => EarPauseChanged?.Invoke(earPause.IsChecked == true);
+        System.Windows.Automation.AutomationProperties.SetName(earPause, texts["ear_pause"]);
+        content.Children.Add(Ui.Card(earPause));
 
         settings.Content = texts["open_settings"];
         settings.Click += (_, _) => Ui.Open("ms-settings:bluetooth");
@@ -90,6 +106,8 @@ sealed class MainWindow : Window
         time.Text = texts.ListeningTime(state) ?? "";
         time.Visibility = time.Text == "" ? Visibility.Collapsed : Visibility.Visible;
         caseInfo.Text = state.CaseSeen is { } seen ? texts.Format("case_measured", texts.Age(now - seen)) : texts["case_unknown"];
+        activity.Text = texts.Activity(state, now);
+        lid.Text = texts.Lid(state, now);
         model.Text = texts.Model(state.Model);
         signal.Text = $"{state.Rssi} dBm";
     }

@@ -188,6 +188,83 @@
     "fr": "Par pas de 10 %",
     "es": "En pasos del 10 %"
   },
+  "activity": {
+    "nl": "Activiteit",
+    "en": "Activity",
+    "de": "Aktivität",
+    "fr": "Activité",
+    "es": "Actividad"
+  },
+  "activity_disconnected": {
+    "nl": "Niet verbonden",
+    "en": "Not connected",
+    "de": "Nicht verbunden",
+    "fr": "Non connectés",
+    "es": "Sin conexión"
+  },
+  "activity_idle": {
+    "nl": "Verbonden, geen geluid",
+    "en": "Connected, no audio",
+    "de": "Verbunden, kein Ton",
+    "fr": "Connectés, aucun son",
+    "es": "Conectados, sin sonido"
+  },
+  "activity_music": {
+    "nl": "Speelt geluid af",
+    "en": "Playing audio",
+    "de": "Gibt Ton wieder",
+    "fr": "Lecture audio en cours",
+    "es": "Reproduciendo audio"
+  },
+  "activity_call": {
+    "nl": "In gesprek",
+    "en": "On a call",
+    "de": "Im Gespräch",
+    "fr": "En appel",
+    "es": "En una llamada"
+  },
+  "activity_ringing": {
+    "nl": "Gaat over",
+    "en": "Ringing",
+    "de": "Klingelt",
+    "fr": "Sonne",
+    "es": "Sonando"
+  },
+  "lid": {
+    "nl": "Deksel van het doosje",
+    "en": "Case lid",
+    "de": "Case-Deckel",
+    "fr": "Couvercle du boîtier",
+    "es": "Tapa del estuche"
+  },
+  "lid_open": {
+    "nl": "Open",
+    "en": "Open",
+    "de": "Offen",
+    "fr": "Ouvert",
+    "es": "Abierta"
+  },
+  "lid_closed": {
+    "nl": "Dicht",
+    "en": "Closed",
+    "de": "Geschlossen",
+    "fr": "Fermé",
+    "es": "Cerrada"
+  },
+  "ear_pause": {
+    "nl": "Pauzeren bij uitdoen",
+    "en": "Pause when taken out",
+    "de": "Pause beim Herausnehmen",
+    "fr": "Pause au retrait",
+    "es": "Pausar al quitártelos"
+  },
+  "ear_pause_text": {
+    "nl": "Speelt verder als je ze weer indoet",
+    "en": "Resumes when you put them back in",
+    "de": "Spielt weiter, wenn du sie wieder einsetzt",
+    "fr": "Reprend quand vous les remettez",
+    "es": "Continúa cuando te los vuelves a poner"
+  },
   "just_now": {
     "nl": "zojuist",
     "en": "just now",

@@ -9,6 +9,7 @@ namespace Podbalk;
 static class Storage
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    const string SettingsKey = @"Software\Podbalk";
     const string BluetoothKey = @"SYSTEM\CurrentControlSet\Enum\BTHENUM";
     public const string BackgroundOption = "--achtergrond";
     static readonly string Folder =
@@ -43,6 +44,13 @@ static class Storage
         }
     }
 
+    /// <summary>Pauzeren als je een oortje uitdoet; staat aan tot de gebruiker het uitzet, net als op Ubuntu.</summary>
+    public static bool EarPause
+    {
+        get { using var key = Registry.CurrentUser.OpenSubKey(SettingsKey); return key?.GetValue("EarPause") is not 0; }
+        set { using var key = Registry.CurrentUser.CreateSubKey(SettingsKey); key.SetValue("EarPause", value ? 1 : 0); }
+    }
+
     /// <summary>Is het programma verplaatst, dan moet Windows voortaan de nieuwe plek starten.</summary>
     public static void RefreshAutostart()
     {
@@ -60,5 +68,27 @@ static class Storage
         {
             return [];
         }
+    }
+
+    /// <summary>De nummers waaronder Windows de gekoppelde AirPods kent, met al hun onderdelen.</summary>
+    public static HashSet<Guid> AirPodsContainers()
+    {
+        var result = new HashSet<Guid>();
+        try
+        {
+            using var root = Registry.LocalMachine.OpenSubKey(BluetoothKey);
+            foreach (var service in root?.GetSubKeyNames() ?? [])
+            {
+                if (Core.PairedModels.Parse([service]).Count == 0) continue;
+                using var devices = root!.OpenSubKey(service);
+                foreach (var name in devices?.GetSubKeyNames() ?? [])
+                {
+                    using var device = devices!.OpenSubKey(name);
+                    if (Guid.TryParse(device?.GetValue("ContainerID") as string, out var container)) result.Add(container);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+        return result;
     }
 }

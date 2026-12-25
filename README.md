@@ -43,8 +43,13 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 ## Windows 11
 
 In `windows/` staat een app die bij de klok staat. Die vangt het Bluetooth-signaal van de AirPods op en toont de
-batterij per 10%, of ze opladen, of ze in je oor zitten en een schatting van de luistertijd. Geluidsmodi en
-gespreksdetectie kunnen niet: Windows laat gewone programma's niet rechtstreeks met de AirPods verbinden.
+batterij per 10%, of ze opladen, of ze in je oor zitten, wat ze doen (muziek, gesprek), of het deksel open is en een
+schatting van de luistertijd. Geluidsmodi en gespreksdetectie kunnen niet: Windows laat gewone programma's niet
+rechtstreeks met de AirPods verbinden.
+
+De muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Dat werkt met
+spelers die op de mediatoetsen reageren, en alleen als de AirPods de geluidsuitgang van Windows zijn. Zolang er muziek
+speelt, luistert Podbalk daarvoor continu naar het signaal, anders een paar seconden per halve minuut.
 
 De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
 Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
