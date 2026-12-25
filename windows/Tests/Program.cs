@@ -16,11 +16,11 @@ void Same<T>(string what, T expected, T actual)
     Console.WriteLine($"FOUT {what}: verwacht {expected}, kreeg {actual}");
 }
 
-Same("beide in het oor", new ProximityPacket(PodState.AirPods5, new(80, false), new(80, false), new(null, false), true, true, null, Activity.Music),
+Same("beide in het oor", new ProximityPacket(PodState.AirPods5, new(80, false), new(80, false), new(null, false), true, true, null, Activity.Music) { LeftFirst = false },
     ProximityPacket.Parse(bothInEar));
 var expected = new ProximityPacket(PodState.AirPods5, new(80, true), new(80, false), new(50, false), false, true, true, Activity.Music);
-Same("rechts zendt", expected, ProximityPacket.Parse(rightSends));
-Same("links zendt", expected, ProximityPacket.Parse(leftSends));
+Same("rechts zendt", expected, ProximityPacket.Parse(rightSends)! with { LeftFirst = false });
+Same("links zendt", expected, ProximityPacket.Parse(leftSends)! with { LeftFirst = false });
 Same("leeg", null, ProximityPacket.Parse([]));
 Same("ander signaal", null, ProximityPacket.Parse([0x10, 5, 1, 2, 3, 4, 5, 6, 7]));
 static byte[] Changed(byte[] data, int index, byte value) => [.. data[..index], value, .. data[(index + 1)..]];
@@ -85,6 +85,33 @@ Same("één oortje uit", EarAction.Pause, Ear(late, 0, 5));
 late.Paused(At(5));
 Same("terug na lange stilte", EarAction.Resume, Ear(late, 1, 300));
 Same("te laat", EarAction.None, Ear(late, 1, 700));
+
+// Voorbeeldsleutel uit de Bluetooth-specificatie (deel H, bijlage D.7); de tweede sleutel is verzonnen.
+var encKey = Convert.FromHexString("00112233445566778899aabbccddeeff");
+string KeyFile(string irk) => $$"""{"podbalk_sleutel":1,"irk":"{{irk}}","enc":"{{Convert.ToHexString(encKey)}}"}""";
+var podKey = PodKey.Parse(KeyFile("9b7d390aa610103405adc857a33402ec"))!;
+Same("eigen adres", true, podKey.Owns(0x7081940DFBAA));
+Same("vreemd adres", false, podKey.Owns(0x7081940DFBAB));
+byte[] Encrypted(byte[] data, params byte[] levels)
+{
+    using var aes = System.Security.Cryptography.Aes.Create();
+    aes.Key = encKey;
+    return [.. data[..11], .. aes.EncryptEcb([4, .. levels, .. new byte[12]], System.Security.Cryptography.PaddingMode.None)];
+}
+ProximityPacket Refined(byte[] data) => podKey.Refine(ProximityPacket.Parse(data)!, data);
+string Levels(ProximityPacket p) => $"{p.Left.Level}{(p.Left.Charging ? "+" : "")} {p.Right.Level} {p.Case.Level} {p.Exact}";
+Same("precies, rechts zendt", "87+ 84 53 True", Levels(Refined(Encrypted(rightSends, 84, 0xD7, 53))));
+Same("precies, links zendt", "87+ 84 53 True", Levels(Refined(Encrypted(leftSends, 0xD7, 84, 53))));
+Same("doosje onbekend", "81 83  True", Levels(Refined(Encrypted(bothInEar, 83, 81, 0xFF))));
+Same("verkeerde sleutel", "80+ 80 50 False", Levels(Refined(Encrypted(rightSends, 12, 0xD7, 53))));
+Same("kapot signaal", false, podKey.Refine(ProximityPacket.Parse(rightSends)!, rightSends[..20]).Exact);
+foreach (var wrong in new[] { "", "[]", "{}", "geen json", KeyFile("00"), KeyFile("zz"), KeyFile("9b7d390aa610103405adc857a33402ec").Replace(":1,", ":2,") })
+    Same($"geen sleutelbestand: {wrong}", null, PodKey.Parse(wrong));
+var own = new SignalPicker();
+Same("vreemde eerst", true, own.Accept(-40, At(0)));
+Same("eigen, zwak", true, own.Accept(-90, At(1), isOwn: true));
+Same("vreemde daarna", false, own.Accept(-40, At(300)));
+Same("eigen lang weg", true, own.Accept(-40, At(700)));
 
 var paired = PairedModels.Parse(["{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2030", "Dev_001122334455",
     "{0000110b-0000-1000-8000-00805f9b34fb}_VID&00010075_PID&a013", "{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004C_PID&7805"]);

@@ -18,10 +18,25 @@ sealed class MainWindow : Window
     readonly CheckBox earPause = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly StackPanel content = new(), empty = new() { Margin = new Thickness(0, 60, 0, 60) };
     readonly Button settings = new() { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
+    readonly TextBlock precision = Ui.Text(13), keyText = Ui.Text(12, secondary: true);
+    readonly Button key = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
     readonly PodView left, right, box;
+    bool hasKey;
 
     public event Action<bool>? EarPauseChanged;
     public bool EarPause { set => earPause.IsChecked = value; }
+    public event Action? KeyChosen, KeyRemoved;
+
+    /// <summary>Is er een sleutel, dan biedt de knop aan hem te verwijderen.</summary>
+    public bool HasKey
+    {
+        set
+        {
+            hasKey = value;
+            key.Content = texts[value ? "key_remove" : "key_choose"];
+            keyText.Text = texts[value ? "key_present" : "key_text"];
+        }
+    }
 
     public MainWindow(Texts texts)
     {
@@ -49,7 +64,7 @@ sealed class MainWindow : Window
         details.Children.Add(Row(texts["lid"], lid));
         details.Children.Add(Row(texts["model"], model));
         details.Children.Add(Row(texts["signal"], signal));
-        details.Children.Add(Row(texts["precision"], Ui.Text(13, text: texts["precision_10"])));
+        details.Children.Add(Row(texts["precision"], precision));
         content.Children.Add(Ui.Card(details));
         var pause = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
         pause.Children.Add(Ui.Text(13, text: texts["ear_pause"]));
@@ -60,6 +75,18 @@ sealed class MainWindow : Window
         earPause.Click += (_, _) => EarPauseChanged?.Invoke(earPause.IsChecked == true);
         System.Windows.Automation.AutomationProperties.SetName(earPause, texts["ear_pause"]);
         content.Children.Add(Ui.Card(earPause));
+        var keyInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        keyInfo.Children.Add(Ui.Text(13, text: texts["key_title"]));
+        keyInfo.Children.Add(keyText);
+        foreach (TextBlock line in keyInfo.Children)
+            (line.HorizontalAlignment, line.TextAlignment) = (HorizontalAlignment.Left, TextAlignment.Left);
+        key.Click += (_, _) => (hasKey ? KeyRemoved : KeyChosen)?.Invoke();
+        var keyRow = new DockPanel();
+        DockPanel.SetDock(key, Dock.Right);
+        keyRow.Children.Add(key);
+        keyRow.Children.Add(keyInfo);
+        content.Children.Add(Ui.Card(keyRow));
+        HasKey = false;
 
         settings.Content = texts["open_settings"];
         settings.Click += (_, _) => Ui.Open("ms-settings:bluetooth");
@@ -109,6 +136,7 @@ sealed class MainWindow : Window
         activity.Text = texts.Activity(state, now);
         lid.Text = texts.Lid(state, now);
         model.Text = texts.Model(state.Model);
+        precision.Text = texts[state.Exact ? "precision_1" : "precision_10"];
         signal.Text = $"{state.Rssi} dBm";
     }
 

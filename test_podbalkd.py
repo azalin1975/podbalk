@@ -1,5 +1,5 @@
 import unittest
-import ast, os, re, tempfile
+import ast, json, os, re, tempfile
 from unittest import mock
 import podbalk_teksten as t
 t.language = "nl"
@@ -87,6 +87,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(rows["Verbinding"], {"Bluetooth-adres": "AA", "Product-ID": "2030", "Audiocodec": "AAC"})
         d.state["connected"] = False; self.assertEqual(d.info_sections(), [])
         for n in range(len(packet)): p.parse(packet[:n])
+    def test_keys(self):
+        packet = p.HEADER + bytes.fromhex("31000201001000") + bytes(range(16)) + bytes.fromhex("04001000") + b"\xaa" * 16
+        keys = {"irk": bytes(range(16)).hex(), "enc": "aa" * 16}
+        self.assertEqual(p.parse(packet), ("keys", keys))
+        for n in range(len(packet)): p.parse(packet[:n])
+        d = daemon(); d.sock = mock.Mock(); ask = mock.Mock(); d.key_requests = []
+        with mock.patch.object(p.GLib, "timeout_add_seconds"): d.request_keys(ask)
+        d.sock.send.assert_called_once_with(p.KEYS)
+        d.on_keys({"irk": "00"}); ask.return_value.assert_not_called()   # onvolledig antwoord telt niet
+        d.on_keys(keys); self.assertEqual(json.loads(ask.return_value.call_args[0][0].unpack()[0]), {"podbalk_sleutel": 1, **keys})
+        d.fail_keys(ask); ask.return_dbus_error.assert_not_called()
+        late = mock.Mock(); d.key_requests = [late]; d.fail_keys(late); late.return_dbus_error.assert_called_once()
     def test_minutes(self):
         u = p.Usage()
         self.assertEqual(u.minutes("anc", {"left": 50, "right": 80}), 120)

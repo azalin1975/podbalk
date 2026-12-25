@@ -51,6 +51,10 @@ De muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen 
 spelers die op de mediatoetsen reageren, en alleen als de AirPods de geluidsuitgang van Windows zijn. Zolang er muziek
 speelt, luistert Podbalk daarvoor continu naar het signaal, anders een paar seconden per halve minuut.
 
+De batterij per 1% staat versleuteld in het signaal. Podbalk op Ubuntu kan de sleutel daarvoor opslaan als bestand
+(**Sleutel voor Windows opslaan**); open dat in Podbalk op Windows. Daarna herkent de app ook je eigen AirPods en negeert
+hij andere.
+
 De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
 Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
 

@@ -188,6 +188,62 @@
     "fr": "Par pas de 10 %",
     "es": "En pasos del 10 %"
   },
+  "precision_1": {
+    "nl": "Per 1%",
+    "en": "In steps of 1%",
+    "de": "In 1-%-Schritten",
+    "fr": "Par pas de 1 %",
+    "es": "En pasos del 1 %"
+  },
+  "key_title": {
+    "nl": "Batterij per 1%",
+    "en": "Battery in steps of 1%",
+    "de": "Akku in 1-%-Schritten",
+    "fr": "Batterie par pas de 1 %",
+    "es": "Batería en pasos del 1 %"
+  },
+  "key_text": {
+    "nl": "Kies het sleutelbestand dat Podbalk op Ubuntu heeft opgeslagen",
+    "en": "Choose the key file saved by Podbalk on Ubuntu",
+    "de": "Wähle die Schlüsseldatei, die Podbalk unter Ubuntu gespeichert hat",
+    "fr": "Choisissez le fichier de clé enregistré par Podbalk sous Ubuntu",
+    "es": "Elige el archivo de clave guardado por Podbalk en Ubuntu"
+  },
+  "key_present": {
+    "nl": "De sleutel van je AirPods is ingesteld",
+    "en": "The key of your AirPods is set",
+    "de": "Der Schlüssel deiner AirPods ist eingerichtet",
+    "fr": "La clé de vos AirPods est configurée",
+    "es": "La clave de tus AirPods está configurada"
+  },
+  "key_choose": {
+    "nl": "Kies bestand…",
+    "en": "Choose file…",
+    "de": "Datei wählen…",
+    "fr": "Choisir un fichier…",
+    "es": "Elegir archivo…"
+  },
+  "key_remove": {
+    "nl": "Verwijderen",
+    "en": "Remove",
+    "de": "Entfernen",
+    "fr": "Supprimer",
+    "es": "Eliminar"
+  },
+  "key_saved": {
+    "nl": "De sleutel is opgeslagen. Verwijder nu het sleutelbestand: Podbalk heeft het niet meer nodig.",
+    "en": "The key has been saved. Now delete the key file: Podbalk no longer needs it.",
+    "de": "Der Schlüssel ist gespeichert. Lösche jetzt die Schlüsseldatei: Podbalk braucht sie nicht mehr.",
+    "fr": "La clé est enregistrée. Supprimez maintenant le fichier de clé : Podbalk n’en a plus besoin.",
+    "es": "La clave se ha guardado. Borra ahora el archivo de clave: Podbalk ya no lo necesita."
+  },
+  "key_wrong": {
+    "nl": "Dit is geen sleutelbestand van Podbalk.",
+    "en": "This is not a Podbalk key file.",
+    "de": "Das ist keine Schlüsseldatei von Podbalk.",
+    "fr": "Ce n’est pas un fichier de clé de Podbalk.",
+    "es": "Este no es un archivo de clave de Podbalk."
+  },
   "activity": {
     "nl": "Activiteit",
     "en": "Activity",

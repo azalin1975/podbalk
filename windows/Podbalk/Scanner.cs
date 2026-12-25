@@ -22,6 +22,10 @@ sealed class Scanner
     volatile bool continuous;
     volatile IReadOnlySet<int> paired = new HashSet<int>();
     BluetoothStatus? status;
+    volatile PodKey? key;
+
+    /// <summary>Hiermee herkent Podbalk de eigen AirPods en leest hij de batterij per 1%.</summary>
+    public PodKey? Key { set => key = value; }
 
     /// <summary>Beide komen niet op de draad van het venster binnen.</summary>
     public event Action<ProximityPacket, int>? Received;
@@ -41,10 +45,15 @@ sealed class Scanner
         foreach (var section in args.Advertisement.ManufacturerData)
         {
             if (section.CompanyId != ProximityPacket.Apple) continue;
-            if (ProximityPacket.Parse(section.Data.ToArray()) is not { } packet || !paired.Accepts(packet.Model)) continue;
+            var data = section.Data.ToArray();
+            if (ProximityPacket.Parse(data) is not { } packet) continue;
+            var known = key;
+            var own = known?.Owns(args.BluetoothAddress) == true;
+            if (own) packet = known!.Refine(packet, data);
+            else if (!paired.Accepts(packet.Model)) continue;
             int rssi = args.RawSignalStrengthInDBm;
             bool accepted;
-            lock (picker) accepted = picker.Accept(rssi, DateTimeOffset.UtcNow);
+            lock (picker) accepted = picker.Accept(rssi, DateTimeOffset.UtcNow, own);
             if (accepted) Received?.Invoke(packet, rssi);
         }
     };

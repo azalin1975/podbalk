@@ -18,6 +18,11 @@ public enum Activity { Disconnected = 0, Idle = 4, Music = 5, Call = 6, Ringing 
 public record ProximityPacket(int Model, Reading Left, Reading Right, Reading Case, bool LeftInEar, bool RightInEar,
     bool? LidOpen, Activity Activity)
 {
+    /// <summary>Het linkeroortje zond dit signaal en staat dus vooraan in het versleutelde deel.</summary>
+    public bool LeftFirst { get; init; }
+    /// <summary>Per 1% in plaats van per 10%.</summary>
+    public bool Exact { get; init; }
+
     public const ushort Apple = 0x004C;
 
     public static ProximityPacket? Parse(byte[] data)
@@ -40,6 +45,9 @@ public record ProximityPacket(int Model, Reading Left, Reading Right, Reading Ca
             (status & (earFlipped ? 0x08 : 0x02)) != 0,
             (status & (earFlipped ? 0x02 : 0x08)) != 0,
             podInCase ? (data[8] & 0x08) == 0 : null,
-            Enum.IsDefined(activity) ? activity : Activity.Unknown);
+            Enum.IsDefined(activity) ? activity : Activity.Unknown)
+        {
+            LeftFirst = !flipped,
+        };
     }
 }

@@ -17,6 +17,7 @@ public record PodState
     public DateTimeOffset? Seen { get; init; }
     public DateTimeOffset? CaseSeen { get; init; }
     public int Rssi { get; init; }
+    public bool Exact { get; init; }
 
     public PodState Merge(ProximityPacket packet, int rssi, DateTimeOffset now)
     {
@@ -36,6 +37,7 @@ public record PodState
             Seen = now,
             CaseSeen = caseKnown ? now : sameModel ? CaseSeen : null,
             Rssi = rssi,
+            Exact = packet.Exact,
         };
     }
 
@@ -65,11 +67,20 @@ public class SignalPicker
 {
     // Op de achtergrond luisteren we eens per halve minuut; de keuze moet die pauze overleven.
     static readonly TimeSpan Hold = TimeSpan.FromSeconds(45);
+    // Zijn de eigen AirPods zelf herkend, dan tellen andere zo lang niet mee.
+    static readonly TimeSpan OwnHold = TimeSpan.FromMinutes(10);
     int last = int.MinValue / 2;
-    DateTimeOffset time = DateTimeOffset.MinValue;
+    DateTimeOffset time = DateTimeOffset.MinValue, own = DateTimeOffset.MinValue;
 
-    public bool Accept(int rssi, DateTimeOffset now)
+    /// <param name="isOwn">Met de sleutel herkend als de eigen AirPods.</param>
+    public bool Accept(int rssi, DateTimeOffset now, bool isOwn = false)
     {
+        if (isOwn)
+        {
+            own = now;
+            return true;
+        }
+        if (now - own < OwnHold) return false;
         if (rssi < -85) return false;
         // Beide oortjes zenden uit met iets andere sterkte; die marge laten we toe.
         if (now - time < Hold && rssi < last - 25) return false;

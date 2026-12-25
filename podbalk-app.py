@@ -224,6 +224,11 @@ class App(Adw.Application):
                                         _("Geluid zachter zodra je praat"), "conversation")
         self.ear_pause = self.switch(group, _("Pauzeren bij uitdoen"),
                                      _("Speelt verder als je ze weer indoet"), "ear_pause")
+        row = Adw.ActionRow(title=_("Sleutel voor Windows opslaan"), activatable=True,
+                            subtitle=_("Daarmee toont Podbalk op Windows de batterij per 1%"))
+        row.add_suffix(Gtk.Image(icon_name="document-save-symbolic"))
+        row.connect("activated", lambda _r: self.explain_key())
+        group.add(row)
         content.append(group)
 
         group = Adw.PreferencesGroup()
@@ -282,6 +287,42 @@ class App(Adw.Application):
             except GLib.Error as e:
                 self.toasts.add_toast(Adw.Toast(title=e.message, use_markup=False))
         self.bus.call(BUS, PATH, BUS, "GetInfo", None, None, Gio.DBusCallFlags.NONE, 3000, None, done)
+
+    def explain_key(self):
+        dialog = Adw.AlertDialog(
+            heading=_("Sleutel van je AirPods opslaan?"),
+            body="\n\n".join((
+                _("Open het bestand daarna in Podbalk op Windows. Dat hoeft maar één keer."),
+                _("Deel het met niemand: wie het heeft, kan je AirPods in de buurt herkennen en hun batterij aflezen. Verwijder het bestand als je het hebt overgezet."))))
+        dialog.add_response("cancel", _("Annuleren"))
+        dialog.add_response("save", _("Opslaan"))
+        dialog.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_close_response("cancel")
+        dialog.connect("response::save", lambda *_args: self.fetch_key())
+        dialog.present(self.window)
+
+    def fetch_key(self):
+        def done(bus, result):
+            try:
+                key = bus.call_finish(result).unpack()[0]
+            except GLib.Error as e:
+                text = e.message.removeprefix(f"GDBus.Error:{BUS}.Failed: ")
+                self.toasts.add_toast(Adw.Toast(title=text, use_markup=False))
+                return
+            Gtk.FileDialog(initial_name="podbalk-sleutel.json").save(
+                self.window, None, lambda dialog, answer: self.save_key(dialog, answer, key))
+        self.bus.call(BUS, PATH, BUS, "GetKeys", None, None, Gio.DBusCallFlags.NONE, 8000, None, done)
+
+    def save_key(self, dialog, answer, key):
+        try:
+            # PRIVATE: alleen de gebruiker zelf mag het bestand lezen.
+            dialog.save_finish(answer).replace_contents(
+                key.encode(), None, False, Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, None)
+        except GLib.Error as e:
+            if not e.matches(Gtk.dialog_error_quark(), Gtk.DialogError.DISMISSED):
+                self.toasts.add_toast(Adw.Toast(title=e.message, use_markup=False))
+            return
+        self.toasts.add_toast(Adw.Toast(title=_("Sleutel opgeslagen")))
 
     def show_info(self, sections):
         page = Adw.PreferencesPage()

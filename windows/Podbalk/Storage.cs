@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Win32;
 using Podbalk.Core;
@@ -33,6 +35,27 @@ static class Storage
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* volgende keer beter */ }
     }
+
+    static readonly string KeyFile = Path.Combine(Folder, "sleutel.dat");
+
+    /// <summary>De sleutel van de AirPods, door Windows versleuteld voor deze gebruiker.</summary>
+    public static PodKey? LoadKey()
+    {
+        try
+        {
+            return PodKey.Parse(Encoding.UTF8.GetString(
+                ProtectedData.Unprotect(File.ReadAllBytes(KeyFile), null, DataProtectionScope.CurrentUser)));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException) { return null; }
+    }
+
+    public static void SaveKey(string json)
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllBytes(KeyFile, ProtectedData.Protect(Encoding.UTF8.GetBytes(json), null, DataProtectionScope.CurrentUser));
+    }
+
+    public static void DeleteKey() => File.Delete(KeyFile);
 
     public static bool Autostart
     {

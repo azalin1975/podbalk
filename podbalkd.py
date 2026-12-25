@@ -23,6 +23,7 @@ XML = f"""<node><interface name="{BUS_NAME}">
 <method name="GetState"><arg name="state" type="a{{sv}}" direction="out"/></method>
 <method name="Set"><arg name="key" type="s" direction="in"/><arg name="value" type="v" direction="in"/></method>
 <method name="GetInfo"><arg name="sections" type="a(sa(ss))" direction="out"/></method>
+<method name="GetKeys"><arg name="keys" type="s" direction="out"/></method>
 <signal name="StateChanged"><arg name="state" type="a{{sv}}"/></signal>
 </interface></node>"""
 
@@ -32,8 +33,11 @@ HEADER = b"\x04\x00\x04\x00"
 HANDSHAKE = bytes.fromhex("00000400010002000000000000000000")
 FEATURES = HEADER + bytes.fromhex("4d00ff00000000000000")
 NOTIFY = HEADER + bytes.fromhex("0f00ffffffff")
+# Vraagt soort 1 (herkent het wisselende Bluetooth-adres) en 4 (ontsleutelt de batterij in het signaal).
+KEYS = HEADER + bytes.fromhex("30000500")
+KEY_NAMES = {1: "irk", 4: "enc"}
 
-OP_BATTERY, OP_EAR, OP_CONTROL, OP_INFO, OP_SPEECH = 0x04, 0x06, 0x09, 0x1D, 0x4B
+OP_BATTERY, OP_EAR, OP_CONTROL, OP_INFO, OP_KEYS, OP_SPEECH = 0x04, 0x06, 0x09, 0x1D, 0x31, 0x4B
 CTL_MODE, CTL_CONVERSATION, CTL_ADAPTIVE = 0x0D, 0x28, 0x2E
 PODS = {0x04: "left", 0x02: "right", 0x08: "case"}
 MODES = {1: "off", 2: "anc", 3: "transparency", 4: "adaptive"}
@@ -90,6 +94,16 @@ def parse(packet):
         # 5 bytes kop, daarna teksten die elk met een nulbyte eindigen
         texts = data[5:].split(b"\0")
         return "info", {k: t.decode("utf-8", "replace") for k, t in zip(INFO_FIELDS, texts)}
+    if op == OP_KEYS:
+        # aantal, en per sleutel: soort, 0, lengte, 0 en de sleutel zelf
+        keys, rest = {}, data[1:]
+        for _i in range(data[0]):
+            if len(rest) < 4 or len(rest) < 4 + rest[2]:
+                break
+            if rest[0] in KEY_NAMES and rest[2] == 16:
+                keys[KEY_NAMES[rest[0]]] = rest[4:20].hex()
+            rest = rest[4 + rest[2]:]
+        return "keys", keys
     if op == OP_EAR and len(data) >= 2:
         return "ear", sum(b == 0 for b in data[:2])
     if op == OP_CONTROL and len(data) >= 2:
@@ -188,6 +202,7 @@ class Daemon:
         self.paused, self.resume_at = [], 0
         self.ducked = None
         self.warned = {}
+        self.key_requests = []   # wachtende aanvragen; de sleutels zelf bewaart de dienst niet
 
         node = Gio.DBusNodeInfo.new_for_xml(XML)
         self.session.register_object(PATH, node.interfaces[0], self.on_call, None, None)
@@ -225,6 +240,9 @@ class Daemon:
         if method == "GetInfo":
             invocation.return_value(GLib.Variant("(a(sa(ss)))", (self.info_sections(),)))
             return
+        if method == "GetKeys":
+            self.request_keys(invocation)
+            return
         try:
             self.set(*params.unpack())
         except (KeyError, TypeError, ValueError, OSError) as e:
@@ -254,6 +272,30 @@ class Daemon:
         if key != "mode":
             self.state[key] = packet[7] == 1 if key == "conversation" else packet[7]
             self.publish()
+
+    def request_keys(self, invocation):
+        try:
+            if not self.sock:
+                raise OSError(_("AirPods zijn niet verbonden"))
+            self.sock.send(KEYS)
+        except OSError as e:
+            invocation.return_dbus_error(BUS_NAME + ".Failed", str(e))
+            return
+        self.key_requests.append(invocation)
+        GLib.timeout_add_seconds(5, self.fail_keys, invocation)
+
+    def fail_keys(self, invocation):
+        if invocation in self.key_requests:
+            self.key_requests.remove(invocation)
+            invocation.return_dbus_error(BUS_NAME + ".Failed", _("Deze AirPods geven geen sleutel af"))
+        return GLib.SOURCE_REMOVE
+
+    def on_keys(self, keys):
+        if keys.keys() != set(KEY_NAMES.values()):
+            return
+        requests, self.key_requests = self.key_requests, []
+        for invocation in requests:
+            invocation.return_value(GLib.Variant("(s)", (json.dumps({"podbalk_sleutel": 1, **keys}),)))
 
     # --- BlueZ ----------------------------------------------------------
     def on_bluez(self, *_args):

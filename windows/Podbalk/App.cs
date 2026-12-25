@@ -55,6 +55,11 @@ sealed class App : Application
         window.SizeChanged += (_, _) => KeepAboveTaskbar();
         window.IsVisibleChanged += (_, _) => Listen();
         window.EarPause = Storage.EarPause;
+        var known = Storage.LoadKey();
+        scanner.Key = known;
+        window.HasKey = known != null;
+        window.KeyChosen += ChooseKey;
+        window.KeyRemoved += RemoveKey;
         window.EarPauseChanged += value =>
         {
             Storage.EarPause = value;
@@ -119,6 +124,41 @@ sealed class App : Application
             else if (await media.Resume()) ear.Forget();
         }
         finally { busy = false; }
+    }
+
+    void ChooseKey()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Podbalk (*.json)|*.json", Title = texts["key_choose"] };
+        if (dialog.ShowDialog(window) != true) return;
+        string message;
+        try
+        {
+            var file = new System.IO.FileInfo(dialog.FileName);
+            var json = file.Length < 4096 ? System.IO.File.ReadAllText(dialog.FileName) : "";
+            if (PodKey.Parse(json) is { } key)
+            {
+                Storage.SaveKey(json);
+                scanner.Key = key;
+                window.HasKey = true;
+                message = texts["key_saved"];
+            }
+            else message = texts["key_wrong"];
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or
+            System.Security.Cryptography.CryptographicException) { message = e.Message; }
+        MessageBox.Show(window, message, "Podbalk");
+    }
+
+    void RemoveKey()
+    {
+        try { Storage.DeleteKey(); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(window, e.Message, "Podbalk");
+            return;
+        }
+        scanner.Key = null;
+        window.HasKey = false;
     }
 
     /// <summary>Rechtsonder, vlak boven de klok.</summary>

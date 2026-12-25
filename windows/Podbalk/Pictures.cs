@@ -26,6 +26,7 @@ static class Pictures
             Left = new(20, false), Right = new(100, true), Case = new(10, true), RightInEar = false, CaseSeen = now,
             LidOpen = true, Activity = Activity.Idle,
         };
+        var exact = wearing with { Left = new(83, false), Right = new(76, false), Case = new(64, false), Exact = true };
         foreach (var (theme, mode) in new[] { ("licht", ThemeMode.Light), ("donker", ThemeMode.Dark) })
         {
             app.ThemeMode = mode;
@@ -34,11 +35,12 @@ static class Pictures
                 var texts = new Texts(language);
                 void Main(string name, PodState state, BluetoothStatus bluetooth)
                 {
-                    var window = new MainWindow(texts) { EarPause = true };
+                    var window = new MainWindow(texts) { EarPause = true, HasKey = state.Exact };
                     window.Update(state, bluetooth, now);
                     Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"));
                 }
                 Main("hoofd", wearing, BluetoothStatus.On);
+                Main("precies", exact, BluetoothStatus.On);
                 Main("laden", charging, BluetoothStatus.On);
                 Main("oud", wearing with { Seen = now.AddHours(-3), CaseSeen = null, Case = Reading.Unknown }, BluetoothStatus.On);
                 Main("zoeken", new PodState(), BluetoothStatus.On);
