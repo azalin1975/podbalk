@@ -1,0 +1,35 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• Sla de sleutel van je AirPods op voor Podbalk op Windows 11. Daarmee toont je pc de batterij per 1% in plaats van per 10%.
+
+Je vindt de knop onder Gespreksdetectie, als de bediening op je toestel werkt. Je kiest zelf waar het bestand komt. Deel het met niemand en verwijder het als je het hebt overgezet.
+</nl-NL>
+<en-US>
+New in this version:
+
+• Save the key of your AirPods for Podbalk on Windows 11. Your PC then shows the battery per 1% instead of per 10%.
+
+You will find the button below conversation detection, if the controls work on your device. You choose where the file is saved. Do not share it with anyone, and delete it once you have transferred it.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Speichere den Schlüssel deiner AirPods für Podbalk unter Windows 11. Dein PC zeigt den Akkustand dann in Schritten von 1 % statt 10 %.
+
+Die Schaltfläche steht unter der Gesprächserkennung, wenn die Steuerung auf deinem Gerät funktioniert. Du wählst selbst, wo die Datei gespeichert wird. Gib sie nicht weiter und lösche sie nach dem Übertragen.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Enregistrez la clé de vos AirPods pour Podbalk sous Windows 11. Votre PC affiche alors la batterie à 1 % près au lieu de 10 %.
+
+Le bouton se trouve sous la détection des conversations, si les commandes marchent sur votre appareil. Vous choisissez où enregistrer le fichier. Ne le partagez avec personne et supprimez-le une fois transféré.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• Guarda la clave de tus AirPods para Podbalk en Windows 11. Tu PC mostrará la batería de 1 en 1 % en lugar de 10 en 10 %.
+
+El botón está debajo de la detección de conversación, si los controles funcionan en tu dispositivo. Tú eliges dónde guardar el archivo. No lo compartas con nadie y bórralo cuando lo hayas pasado.
+</es-ES>
