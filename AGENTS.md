@@ -6,6 +6,8 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 ## Taal en weergave
 
 - Alle teksten in de app, de widgets en de documentatie zijn Nederlands.
+- De website is er in het Nederlands, Engels, Duits, Frans en Spaans. Houd de talen gelijk bij elke wijziging,
+  ook in de privacyverklaring. Nederlands staat op de hoofdadressen, zodat `/privacy/` voor Google Play gelijk blijft.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
   zijn of er één ontbreekt. Een wisselende weergave is onrustig.
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
@@ -35,7 +37,7 @@ Verder geldt:
 
 - Bouw een releasebestand alleen van gecommitte code, anders klopt de hash niet.
 - Releasebestanden komen in `dist/`. AAB's en APK's gaan niet in git; het .deb-pakket wel.
-- `android/onderteken.sh` regelt de naam van de AAB en stopt bij niet-gecommitte wijzigingen in `android/`.
+- `android/onderteken.sh` regelt de naam van de AAB en de APK en stopt bij niet-gecommitte wijzigingen in `android/`.
   Behoud dat als je het script aanpast.
 - Verhoog `versionCode` voor elke nieuwe upload naar Google Play.
 - Noem bij het opleveren altijd de volledige bestandsnaam.
@@ -45,6 +47,14 @@ Verder geldt:
   `play`-uitvoering, noem geen functies die alleen in `volledig` zitten, en blijf per taal binnen 500 tekens.
   Lever ze in het formaat van de Play Console: `<nl-NL>`, de tekst, `</nl-NL>`.
 - De gebruiker typt het wachtwoord van de uploadsleutel zelf in en uploadt zelf naar Google Play.
+
+## Downloads op de website
+
+- De website biedt de APK en het .deb-pakket aan, met versie en commit in de bestandsnaam en een SHA-256-controlegetal.
+- De APK op de website is de uitvoering `volledig` (`android/onderteken.sh apk`). Vermeld daar en in de
+  privacyverklaring dat die een verborgen Android-functie gebruikt en op welk toestel hij is getest.
+- Publiceer een APK pas nadat de gebruiker precies dat bestand op de telefoon heeft getest.
+- Zet nooit een test-APK (debug) op de website, alleen een APK die met de sleutel van de gebruiker is ondertekend.
 
 ## Git en privacy
 
