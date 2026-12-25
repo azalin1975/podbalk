@@ -237,6 +237,13 @@
     "fr": "La clé est enregistrée. Supprimez maintenant le fichier de clé : Podbalk n’en a plus besoin.",
     "es": "La clave se ha guardado. Borra ahora el archivo de clave: Podbalk ya no lo necesita."
   },
+  "key_fetched": {
+    "nl": "De sleutel is opgehaald en opgeslagen.",
+    "en": "The key has been retrieved and saved.",
+    "de": "Der Schlüssel wurde abgerufen und gespeichert.",
+    "fr": "La clé a été récupérée et enregistrée.",
+    "es": "La clave se ha obtenido y guardado."
+  },
   "key_wrong": {
     "nl": "Dit is geen sleutelbestand van Podbalk.",
     "en": "This is not a Podbalk key file.",

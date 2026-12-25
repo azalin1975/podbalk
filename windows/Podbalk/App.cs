@@ -29,6 +29,7 @@ sealed class App : Application
     PodState state = Storage.Load(), saved = new();
     BluetoothStatus bluetooth = BluetoothStatus.On;
     bool told, quitting, following, busy;
+    int? earsWaiting;
 
     [STAThread]
     static int Main(string[] args)
@@ -89,7 +90,13 @@ sealed class App : Application
             Refresh();
             if (!direct.Connected) _ = CheckEars(state.InEar);
         });
-        link.Changed += value => Dispatcher.BeginInvoke(() => { direct = value; if (!value.Connected) LinkLost(); Refresh(); });
+        link.Changed += value => Dispatcher.BeginInvoke(() => 
+        {
+            if (value.Connected && !direct.Connected) ear.Restart();
+            direct = value;
+            if (!value.Connected) LinkLost();
+            Refresh();
+        });
         link.Received += message => Dispatcher.BeginInvoke(() => Handle(message));
         scanner.StatusChanged += value => Dispatcher.BeginInvoke(() => { bluetooth = value; Refresh(); });
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
@@ -120,15 +127,15 @@ sealed class App : Application
             case AapEvent.Info info when new DirectState().Handle(info).IsAirPods5:
                 state = state with { Model = PodState.AirPods5 };
                 break;
-            case AapEvent.InEar ear:
-                state = ear.Count switch
+            case AapEvent.InEar ears:
+                state = ears.Count switch
                 {
                     0 => state with { LeftInEar = false, RightInEar = false },
                     2 => state with { LeftInEar = true, RightInEar = true },
                     _ => state,   // welk oortje het is, vertelt het signaal
                 };
-                if (ear.Count == 0) usage.Reset();
-                _ = CheckEars(ear.Count);
+                if (ears.Count == 0) usage.Reset();
+                _ = CheckEarsDirect(ears.Count);
                 break;
             case AapEvent.Speech speech:
                 if (!speech.Speaking) ducking.Stop();
@@ -136,7 +143,7 @@ sealed class App : Application
                 break;
             case AapEvent.Keys keys when fetching:
                 fetching = false;
-                UseKey(keys.Json);
+                UseKey(keys.Json, "key_fetched");
                 break;
         }
         Refresh();
@@ -189,12 +196,41 @@ sealed class App : Application
         var action = ear.Update(count, now);
         if (action == EarAction.None) return;
         busy = true;
+        try { await Act(action, now); }
+        finally { busy = false; }
+    }
+
+    /// <summary>
+    /// Elke melding komt maar één keer. Komt er een tijdens het pauzeren, dan is die daarna aan de beurt; en kan het
+    /// geluid nog niet verder omdat Windows de uitgang nog omzet, dan proberen we het opnieuw.
+    /// </summary>
+    async Task CheckEarsDirect(int count)
+    {
+        earsWaiting = count;
+        if (busy) return;
+        busy = true;
         try
         {
-            if (action == EarAction.Pause) { if (await media.Pause()) ear.Paused(now); }
-            else if (await media.Resume()) ear.Forget();
+            while (earsWaiting is { } inEar)
+            {
+                earsWaiting = null;
+                var now = DateTimeOffset.UtcNow;
+                var action = ear.UpdateDirect(inEar, now);
+                if (action == EarAction.None || !Storage.EarPause) continue;
+                if (await Act(action, now) || action == EarAction.Pause) continue;
+                await Task.Delay(2_000);
+                if (direct.Connected) earsWaiting ??= inEar;
+            }
         }
         finally { busy = false; }
+    }
+
+    async Task<bool> Act(EarAction action, DateTimeOffset now)
+    {
+        var done = action == EarAction.Pause ? await media.Pause() : await media.Resume();
+        if (done && action == EarAction.Pause) ear.Paused(now);
+        else if (done) ear.Forget();
+        return done;
     }
 
     void ChooseKey()
@@ -204,7 +240,7 @@ sealed class App : Application
         try
         {
             var file = new System.IO.FileInfo(dialog.FileName);
-            UseKey(file.Length < 4096 ? System.IO.File.ReadAllText(dialog.FileName) : "");
+            UseKey(file.Length < 4096 ? System.IO.File.ReadAllText(dialog.FileName) : "", "key_saved");
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { MessageBox.Show(window, e.Message, "Podbalk"); }
     }
@@ -220,7 +256,8 @@ sealed class App : Application
         MessageBox.Show(window, texts["key_missing"], "Podbalk");
     }
 
-    void UseKey(string json)
+    /// <param name="saved">Alleen wie een bestand koos, heeft daarna een bestand om te verwijderen.</param>
+    void UseKey(string json, string saved)
     {
         string message;
         try
@@ -230,7 +267,7 @@ sealed class App : Application
                 Storage.SaveKey(json);
                 scanner.Key = key;
                 window.HasKey = true;
-                message = texts["key_saved"];
+                message = texts[saved];
             }
             else message = texts["key_wrong"];
         }

@@ -89,6 +89,18 @@ late.Paused(At(5));
 Same("terug na lange stilte", EarAction.Resume, Ear(late, 1, 300));
 Same("te laat", EarAction.None, Ear(late, 1, 700));
 
+// Rechtstreeks: elke verandering komt één keer.
+var direct = new EarPause();
+Same("direct begin", EarAction.None, direct.UpdateDirect(2, At(0)));
+Same("direct uit, lang later", EarAction.Pause, direct.UpdateDirect(1, At(600)));
+direct.Paused(At(600));
+Same("direct tweede uit", EarAction.Pause, direct.UpdateDirect(0, At(601)));
+Same("direct één terug", EarAction.None, direct.UpdateDirect(1, At(610)));
+Same("direct beide terug", EarAction.Resume, direct.UpdateDirect(2, At(612)));
+direct.Forget();
+direct.Restart();
+Same("nieuwe verbinding pauzeert niet", EarAction.None, direct.UpdateDirect(0, At(700)));
+
 // Voorbeeldsleutel uit de Bluetooth-specificatie (deel H, bijlage D.7); de tweede sleutel is verzonnen.
 var encKey = Convert.FromHexString("00112233445566778899aabbccddeeff");
 string KeyFile(string irk) => $$"""{"podbalk_sleutel":1,"irk":"{{irk}}","enc":"{{Convert.ToHexString(encKey)}}"}""";

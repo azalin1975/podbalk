@@ -29,6 +29,21 @@ public class EarPause
             candidate = inEar;
             return EarAction.None;
         }
+        return Decide(inEar, now);
+    }
+
+    /// <summary>De AirPods melden een verandering zelf, precies één keer: die telt dus meteen, ook na een lange stilte.</summary>
+    public EarAction UpdateDirect(int inEar, DateTimeOffset now)
+    {
+        (candidate, seen) = (inEar, now);
+        return Decide(inEar, now);
+    }
+
+    /// <summary>Een nieuwe verbinding: wat er daarvoor gold, zegt niets over nu.</summary>
+    public void Restart() => count = null;
+
+    EarAction Decide(int inEar, DateTimeOffset now)
+    {
         var previous = count;
         count = inEar;
         if (inEar < previous)
