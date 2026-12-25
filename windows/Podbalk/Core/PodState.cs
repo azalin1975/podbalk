@@ -1,0 +1,72 @@
+namespace Podbalk.Core;
+
+/// <summary>Wat we het laatst van de AirPods weten. Gelijk aan PodState.kt van de Android-app.</summary>
+public record PodState
+{
+    public const int AirPods5 = 0x2030;
+    static readonly TimeSpan Fresh = TimeSpan.FromMinutes(3);
+
+    public int Model { get; init; }
+    public Reading Left { get; init; } = Reading.Unknown;
+    public Reading Right { get; init; } = Reading.Unknown;
+    public Reading Case { get; init; } = Reading.Unknown;
+    public bool LeftInEar { get; init; }
+    public bool RightInEar { get; init; }
+    public DateTimeOffset? Seen { get; init; }
+    public DateTimeOffset? CaseSeen { get; init; }
+    public int Rssi { get; init; }
+
+    public PodState Merge(ProximityPacket packet, int rssi, DateTimeOffset now)
+    {
+        var caseKnown = packet.Case.Level != null;
+        // Een ander model zijn andere AirPods: dan geldt de oude doosjesstand niet meer.
+        var sameModel = packet.Model == Model;
+        return new PodState
+        {
+            Model = packet.Model,
+            Left = packet.Left,
+            Right = packet.Right,
+            Case = caseKnown ? packet.Case : sameModel ? Case with { Charging = false } : Reading.Unknown,
+            LeftInEar = packet.LeftInEar,
+            RightInEar = packet.RightInEar,
+            Seen = now,
+            CaseSeen = caseKnown ? now : sameModel ? CaseSeen : null,
+            Rssi = rssi,
+        };
+    }
+
+    public bool IsFresh(DateTimeOffset now) => Seen is { } seen && now - seen < Fresh;
+    public bool CaseIsFresh(DateTimeOffset now) => CaseSeen is { } seen && now - seen < Fresh;
+
+    /// <summary>
+    /// Luistertijd in halve uren. Windows kan de geluidsmodus niet uitlezen, dus altijd een bereik:
+    /// van ruisonderdrukking (5 uur) tot alles uit (7 uur), volgens Apple.
+    /// </summary>
+    public (int From, int To)? ListeningTime()
+    {
+        if (Model != AirPods5) return null;
+        var levels = new[] { Left, Right }.Where(r => !r.Charging && r.Level != null).Select(r => r.Level!.Value).ToList();
+        if (levels.Count == 0) return null;
+        int Halves(double hours) => (int)Math.Floor(levels.Min() * hours / 100 * 2 + 0.5);
+        return (Halves(5), Halves(7));
+    }
+}
+
+/// <summary>Kiest tussen signalen: de sterkste zender wint, tenzij die een tijdje stil is.</summary>
+public class SignalPicker
+{
+    // Op de achtergrond luisteren we eens per halve minuut; de keuze moet die pauze overleven.
+    static readonly TimeSpan Hold = TimeSpan.FromSeconds(45);
+    int last = int.MinValue / 2;
+    DateTimeOffset time = DateTimeOffset.MinValue;
+
+    public bool Accept(int rssi, DateTimeOffset now)
+    {
+        if (rssi < -85) return false;
+        // Beide oortjes zenden uit met iets andere sterkte; die marge laten we toe.
+        if (now - time < Hold && rssi < last - 25) return false;
+        last = rssi;
+        time = now;
+        return true;
+    }
+}

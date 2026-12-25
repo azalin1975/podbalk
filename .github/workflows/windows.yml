@@ -1,0 +1,75 @@
+# Bouwt en test de Windows-app op een echte Windows-machine. De exe uit deze run is het releasebestand.
+name: Windows
+on:
+  push:
+    branches: [windows-app]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bouwen:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Rekenregels en vertalingen testen
+        run: dotnet run --project windows/Tests
+      - name: Bouwen
+        shell: pwsh
+        run: |
+          dotnet publish windows/Podbalk -c Release -o uit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $versie = ([xml](Get-Content windows/Podbalk/Podbalk.csproj)).Project.PropertyGroup.Version
+          $naam = "podbalk-windows-$versie-$($env:GITHUB_SHA.Substring(0, 7)).exe"
+          Move-Item uit/Podbalk.exe $naam
+          Get-FileHash $naam | Format-List
+          "NAAM=$naam" >> $env:GITHUB_ENV
+      - name: Schermen tekenen
+        shell: pwsh
+        run: |
+          $p = Start-Process ./$env:NAAM -ArgumentList '--beelden', 'beelden' -PassThru -RedirectStandardError fout.txt
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'duurt te lang' }
+          Get-Content fout.txt
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 1 -ErrorAction SilentlyContinue | Format-List Message
+          "$((Get-ChildItem beelden).Count) beelden, code $($p.ExitCode)"
+          if ($p.ExitCode) { exit 1 }
+      - name: Gewoon starten
+        shell: pwsh
+        run: |
+          $p = Start-Process ./$env:NAAM -PassThru
+          Start-Sleep 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $vlak = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $beeld = [Drawing.Bitmap]::new($vlak.Width, $vlak.Height)
+          [Drawing.Graphics]::FromImage($beeld).CopyFromScreen(0, 0, 0, 0, $beeld.Size)
+          $beeld.Save("$pwd/beelden/bureaublad.png")
+          $p.Refresh()
+          if ($p.HasExited) {
+            Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 1 | Format-List Message
+            throw 'Podbalk is gestopt'
+          }
+          "Geheugen: $([int]($p.WorkingSet64 / 1MB)) MB, processortijd: $($p.TotalProcessorTime)"
+          # Een tweede keer starten opent het bestaande venster en stopt zelf.
+          $tweede = Start-Process ./$env:NAAM -PassThru
+          if (-not $tweede.WaitForExit(20000)) { throw 'tweede exemplaar blijft draaien' }
+          # Het venster sluiten verbergt Podbalk alleen.
+          $p.CloseMainWindow() | Out-Null
+          Start-Sleep 3
+          if ($p.HasExited) { throw 'sluiten stopt het programma' }
+          $p.Kill()
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: beelden
+          path: beelden
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programma
+          path: podbalk-windows-*.exe
+          compression-level: 0
+          retention-days: 7

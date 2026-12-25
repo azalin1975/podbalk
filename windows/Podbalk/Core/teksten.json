@@ -1,0 +1,317 @@
+{
+  "left": {
+    "nl": "Links",
+    "en": "Left",
+    "de": "Links",
+    "fr": "Gauche",
+    "es": "Izquierdo"
+  },
+  "right": {
+    "nl": "Rechts",
+    "en": "Right",
+    "de": "Rechts",
+    "fr": "Droite",
+    "es": "Derecho"
+  },
+  "case": {
+    "nl": "Doosje",
+    "en": "Case",
+    "de": "Case",
+    "fr": "Boîtier",
+    "es": "Estuche"
+  },
+  "tray": {
+    "nl": "L {0}  R {1}  Doosje {2}",
+    "en": "L {0}  R {1}  Case {2}",
+    "de": "L {0}  R {1}  Case {2}",
+    "fr": "L {0}  R {1}  Boîtier {2}",
+    "es": "L {0}  R {1}  Estuche {2}"
+  },
+  "bluetooth_off": {
+    "nl": "Bluetooth staat uit",
+    "en": "Bluetooth is off",
+    "de": "Bluetooth ist aus",
+    "fr": "Le Bluetooth est désactivé",
+    "es": "Bluetooth está desactivado"
+  },
+  "bluetooth_off_text": {
+    "nl": "Zet Bluetooth aan om je AirPods te vinden.",
+    "en": "Turn on Bluetooth to find your AirPods.",
+    "de": "Schalte Bluetooth ein, um deine AirPods zu finden.",
+    "fr": "Activez le Bluetooth pour trouver vos AirPods.",
+    "es": "Activa Bluetooth para encontrar tus AirPods."
+  },
+  "no_bluetooth": {
+    "nl": "Geen Bluetooth gevonden",
+    "en": "No Bluetooth found",
+    "de": "Kein Bluetooth gefunden",
+    "fr": "Aucun Bluetooth trouvé",
+    "es": "No se ha encontrado Bluetooth"
+  },
+  "no_bluetooth_text": {
+    "nl": "Podbalk heeft Bluetooth Low Energy nodig om je AirPods te vinden.",
+    "en": "Podbalk needs Bluetooth Low Energy to find your AirPods.",
+    "de": "Podbalk braucht Bluetooth Low Energy, um deine AirPods zu finden.",
+    "fr": "Podbalk a besoin du Bluetooth Low Energy pour trouver vos AirPods.",
+    "es": "Podbalk necesita Bluetooth Low Energy para encontrar tus AirPods."
+  },
+  "open_settings": {
+    "nl": "Open instellingen",
+    "en": "Open settings",
+    "de": "Einstellungen öffnen",
+    "fr": "Ouvrir les paramètres",
+    "es": "Abrir configuración"
+  },
+  "searching": {
+    "nl": "Zoeken naar AirPods…",
+    "en": "Searching for AirPods…",
+    "de": "AirPods werden gesucht…",
+    "fr": "Recherche des AirPods…",
+    "es": "Buscando AirPods…"
+  },
+  "searching_text": {
+    "nl": "Doe je AirPods in of open het doosje vlak bij je pc.",
+    "en": "Put your AirPods in your ears, or open the case close to your PC.",
+    "de": "Setze deine AirPods ein oder öffne das Case nah an deinem PC.",
+    "fr": "Mettez vos AirPods ou ouvrez le boîtier près de votre PC.",
+    "es": "Ponte los AirPods o abre el estuche cerca del PC."
+  },
+  "nearby": {
+    "nl": "In de buurt",
+    "en": "Nearby",
+    "de": "In der Nähe",
+    "fr": "À proximité",
+    "es": "Cerca"
+  },
+  "last_seen": {
+    "nl": "Laatst gezien: {0}",
+    "en": "Last seen: {0}",
+    "de": "Zuletzt gesehen: {0}",
+    "fr": "Dernière détection : {0}",
+    "es": "Última detección: {0}"
+  },
+  "time_left": {
+    "nl": "Nog ongeveer {0} luisteren",
+    "en": "About {0} of listening left",
+    "de": "Noch etwa {0} Wiedergabe",
+    "fr": "Encore environ {0} d’écoute",
+    "es": "Quedan unas {0} de escucha"
+  },
+  "less_than_half_hour": {
+    "nl": "Nog minder dan een half uur luisteren",
+    "en": "Less than half an hour of listening left",
+    "de": "Noch weniger als eine halbe Stunde Wiedergabe",
+    "fr": "Encore moins d’une demi-heure d’écoute",
+    "es": "Queda menos de media hora de escucha"
+  },
+  "hours": {
+    "nl": "{0} uur",
+    "en": "{0} hours",
+    "de": "{0} Stunden",
+    "fr": "{0} heures",
+    "es": "{0} horas"
+  },
+  "range": {
+    "nl": "{0} tot {1}",
+    "en": "{0} to {1}",
+    "de": "{0} bis {1}",
+    "fr": "{0} à {1}",
+    "es": "{0} a {1}"
+  },
+  "case_unknown": {
+    "nl": "Doosje: leg er even een oortje in om de stand te meten",
+    "en": "Case: put an earbud in for a moment to measure it",
+    "de": "Case: Lege kurz einen Ohrhörer hinein, um den Stand zu messen",
+    "fr": "Boîtier : placez-y un instant un écouteur pour mesurer le niveau",
+    "es": "Estuche: mete un momento un auricular para medir el nivel"
+  },
+  "case_measured": {
+    "nl": "Doosje gemeten: {0}",
+    "en": "Case measured: {0}",
+    "de": "Case gemessen: {0}",
+    "fr": "Boîtier mesuré : {0}",
+    "es": "Estuche medido: {0}"
+  },
+  "in_ear": {
+    "nl": "In je oor",
+    "en": "In your ear",
+    "de": "Im Ohr",
+    "fr": "Dans l’oreille",
+    "es": "En el oído"
+  },
+  "not_in_ear": {
+    "nl": "Niet in je oor",
+    "en": "Not in your ear",
+    "de": "Nicht im Ohr",
+    "fr": "Hors de l’oreille",
+    "es": "Fuera del oído"
+  },
+  "charging": {
+    "nl": "Laadt op",
+    "en": "Charging",
+    "de": "Lädt",
+    "fr": "En charge",
+    "es": "Cargando"
+  },
+  "model": {
+    "nl": "Model",
+    "en": "Model",
+    "de": "Modell",
+    "fr": "Modèle",
+    "es": "Modelo"
+  },
+  "model_airpods_5": {
+    "nl": "AirPods 5 met draadloos oplaaddoosje",
+    "en": "AirPods 5 with wireless charging case",
+    "de": "AirPods 5 mit kabellosem Ladecase",
+    "fr": "AirPods 5 avec boîtier de charge sans fil",
+    "es": "AirPods 5 con estuche de carga inalámbrica"
+  },
+  "signal": {
+    "nl": "Signaalsterkte",
+    "en": "Signal strength",
+    "de": "Signalstärke",
+    "fr": "Force du signal",
+    "es": "Intensidad de la señal"
+  },
+  "precision": {
+    "nl": "Nauwkeurigheid",
+    "en": "Precision",
+    "de": "Genauigkeit",
+    "fr": "Précision",
+    "es": "Precisión"
+  },
+  "precision_10": {
+    "nl": "Per 10%",
+    "en": "In steps of 10%",
+    "de": "In 10-%-Schritten",
+    "fr": "Par pas de 10 %",
+    "es": "En pasos del 10 %"
+  },
+  "just_now": {
+    "nl": "zojuist",
+    "en": "just now",
+    "de": "gerade eben",
+    "fr": "à l’instant",
+    "es": "ahora mismo"
+  },
+  "minutes_ago": {
+    "nl": "{0} min geleden",
+    "en": "{0} min ago",
+    "de": "vor {0} Min.",
+    "fr": "il y a {0} min",
+    "es": "hace {0} min"
+  },
+  "hours_ago": {
+    "nl": "{0} uur geleden",
+    "en": "{0} h ago",
+    "de": "vor {0} Std.",
+    "fr": "il y a {0} h",
+    "es": "hace {0} h"
+  },
+  "day_ago": {
+    "nl": "1 dag geleden",
+    "en": "1 day ago",
+    "de": "vor 1 Tag",
+    "fr": "il y a 1 jour",
+    "es": "hace 1 día"
+  },
+  "days_ago": {
+    "nl": "{0} dagen geleden",
+    "en": "{0} days ago",
+    "de": "vor {0} Tagen",
+    "fr": "il y a {0} jours",
+    "es": "hace {0} días"
+  },
+  "autostart": {
+    "nl": "Starten met Windows",
+    "en": "Start with Windows",
+    "de": "Mit Windows starten",
+    "fr": "Démarrer avec Windows",
+    "es": "Iniciar con Windows"
+  },
+  "open": {
+    "nl": "Podbalk openen",
+    "en": "Open Podbalk",
+    "de": "Podbalk öffnen",
+    "fr": "Ouvrir Podbalk",
+    "es": "Abrir Podbalk"
+  },
+  "quit": {
+    "nl": "Afsluiten",
+    "en": "Quit",
+    "de": "Beenden",
+    "fr": "Quitter",
+    "es": "Salir"
+  },
+  "still_running": {
+    "nl": "Podbalk blijft bij de klok staan. Afsluiten kan via het menu van het pictogram.",
+    "en": "Podbalk stays next to the clock. Use the icon’s menu to quit.",
+    "de": "Podbalk bleibt neben der Uhr. Beenden kannst du es über das Menü des Symbols.",
+    "fr": "Podbalk reste à côté de l’horloge. Pour quitter, utilisez le menu de l’icône.",
+    "es": "Podbalk sigue junto al reloj. Para salir, usa el menú del icono."
+  },
+  "about": {
+    "nl": "Over Podbalk",
+    "en": "About Podbalk",
+    "de": "Über Podbalk",
+    "fr": "À propos de Podbalk",
+    "es": "Acerca de Podbalk"
+  },
+  "version": {
+    "nl": "Versie {0}",
+    "en": "Version {0}",
+    "de": "Version {0}",
+    "fr": "Version {0}",
+    "es": "Versión {0}"
+  },
+  "made_by": {
+    "nl": "Gemaakt door {0}",
+    "en": "Made by {0}",
+    "de": "Entwickelt von {0}",
+    "fr": "Créé par {0}",
+    "es": "Creado por {0}"
+  },
+  "website": {
+    "nl": "Website",
+    "en": "Website",
+    "de": "Website",
+    "fr": "Site web",
+    "es": "Sitio web"
+  },
+  "privacy_policy": {
+    "nl": "Privacyverklaring",
+    "en": "Privacy policy",
+    "de": "Datenschutzerklärung",
+    "fr": "Politique de confidentialité",
+    "es": "Política de privacidad"
+  },
+  "report_issue": {
+    "nl": "Vraag stellen of fout melden",
+    "en": "Ask a question or report a problem",
+    "de": "Frage stellen oder Fehler melden",
+    "fr": "Poser une question ou signaler un problème",
+    "es": "Hacer una pregunta o informar de un problema"
+  },
+  "thanks_to": {
+    "nl": "Met dank aan {0}",
+    "en": "Thanks to {0}",
+    "de": "Dank an {0}",
+    "fr": "Merci à {0}",
+    "es": "Gracias a {0}"
+  },
+  "not_apple": {
+    "nl": "Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.",
+    "en": "Podbalk is not an Apple product and is not affiliated with Apple. AirPods is a trademark of Apple Inc.",
+    "de": "Podbalk ist kein Apple-Produkt und steht in keiner Verbindung zu Apple. AirPods ist eine Marke von Apple Inc.",
+    "fr": "Podbalk n’est pas un produit Apple et n’est pas affilié à Apple. AirPods est une marque d’Apple Inc.",
+    "es": "Podbalk no es un producto de Apple ni está afiliado a Apple. AirPods es una marca de Apple Inc."
+  },
+  "close": {
+    "nl": "Sluiten",
+    "en": "Close",
+    "de": "Schließen",
+    "fr": "Fermer",
+    "es": "Cerrar"
+  }
+}

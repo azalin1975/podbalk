@@ -1,0 +1,157 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using Podbalk.Core;
+
+namespace Podbalk;
+
+/// <summary>Het venster met de batterij en de gegevens van de AirPods.</summary>
+sealed class MainWindow : Window
+{
+    readonly Texts texts;
+    readonly TextBlock title = Ui.Text(22, FontWeights.SemiBold), subtitle = Ui.Text(13, secondary: true);
+    readonly TextBlock time = Ui.Text(15, FontWeights.SemiBold), caseInfo = Ui.Text(12, secondary: true);
+    readonly TextBlock emptyTitle = Ui.Text(20, FontWeights.SemiBold), emptyText = Ui.Text(14, secondary: true);
+    readonly TextBlock model = Ui.Text(13), signal = Ui.Text(13);
+    readonly StackPanel content = new(), empty = new() { Margin = new Thickness(0, 60, 0, 60) };
+    readonly Button settings = new() { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
+    readonly PodView left, right, box;
+
+    public MainWindow(Texts texts)
+    {
+        this.texts = texts;
+        Title = "Podbalk";
+        Icon = App.Icon;
+        Width = 430;
+        SizeToContent = SizeToContent.Height;
+        ResizeMode = ResizeMode.CanMinimize;
+
+        left = new PodView("left", texts["left"]);
+        right = new PodView("right", texts["right"]);
+        box = new PodView("case", texts["case"]);
+        var pods = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var pod in new[] { left, right, box }) pods.Children.Add(pod);
+        var battery = new StackPanel();
+        battery.Children.Add(pods);
+        battery.Children.Add(time);
+        battery.Children.Add(caseInfo);
+        content.Children.Add(title);
+        content.Children.Add(subtitle);
+        content.Children.Add(Ui.Card(battery));
+        var details = new StackPanel();
+        details.Children.Add(Row(texts["model"], model));
+        details.Children.Add(Row(texts["signal"], signal));
+        details.Children.Add(Row(texts["precision"], Ui.Text(13, text: texts["precision_10"])));
+        content.Children.Add(Ui.Card(details));
+
+        settings.Content = texts["open_settings"];
+        settings.Click += (_, _) => Ui.Open("ms-settings:bluetooth");
+        emptyText.Margin = new Thickness(0, 8, 0, 0);
+        empty.Children.Add(emptyTitle);
+        empty.Children.Add(emptyText);
+        empty.Children.Add(settings);
+
+        var about = new Button { Content = texts["about"], HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
+        about.Click += (_, _) => new AboutWindow(texts) { Owner = this }.ShowDialog();
+        var page = new StackPanel { Margin = new Thickness(20, 12, 20, 20) };
+        page.Children.Add(content);
+        page.Children.Add(empty);
+        page.Children.Add(about);
+        Content = page;
+    }
+
+    public void Update(PodState state, BluetoothStatus bluetooth, DateTimeOffset now)
+    {
+        var problem = bluetooth switch
+        {
+            BluetoothStatus.Off => "bluetooth_off",
+            BluetoothStatus.Missing => "no_bluetooth",
+            _ => state.Seen == null ? "searching" : null,
+        };
+        content.Visibility = problem == null ? Visibility.Visible : Visibility.Collapsed;
+        empty.Visibility = problem != null ? Visibility.Visible : Visibility.Collapsed;
+        settings.Visibility = bluetooth == BluetoothStatus.Off ? Visibility.Visible : Visibility.Collapsed;
+        if (problem != null)
+        {
+            emptyTitle.Text = texts[problem];
+            emptyText.Text = texts[problem + "_text"];
+            return;
+        }
+
+        var fresh = state.IsFresh(now);
+        title.Text = "AirPods";
+        subtitle.Text = fresh ? texts["nearby"] : texts.Format("last_seen", texts.Age(now - state.Seen!.Value));
+        string Note(Reading pod, bool inEar) => !fresh || pod.Level == null ? "" :
+            texts[pod.Charging ? "charging" : inEar ? "in_ear" : "not_in_ear"];
+        left.Update(state.Left, fresh, Note(state.Left, state.LeftInEar));
+        right.Update(state.Right, fresh, Note(state.Right, state.RightInEar));
+        box.Update(state.Case, state.CaseIsFresh(now), state.CaseIsFresh(now) && state.Case.Charging ? texts["charging"] : "");
+        time.Text = texts.ListeningTime(state) ?? "";
+        time.Visibility = time.Text == "" ? Visibility.Collapsed : Visibility.Visible;
+        caseInfo.Text = state.CaseSeen is { } seen ? texts.Format("case_measured", texts.Age(now - seen)) : texts["case_unknown"];
+        model.Text = texts.Model(state.Model);
+        signal.Text = $"{state.Rssi} dBm";
+    }
+
+    static Grid Row(string label, TextBlock value)
+    {
+        var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition());
+        value.HorizontalAlignment = HorizontalAlignment.Right;
+        value.TextAlignment = TextAlignment.Right;
+        value.Margin = new Thickness(16, 0, 0, 0);
+        Grid.SetColumn(value, 1);
+        row.Children.Add(Ui.Text(13, secondary: true, text: label));
+        row.Children.Add(value);
+        return row;
+    }
+}
+
+/// <summary>Versie, maker en koppelingen.</summary>
+sealed class AboutWindow : Window
+{
+    public AboutWindow(Texts texts)
+    {
+        Title = texts["about"];
+        Icon = App.Icon;
+        Width = 380;
+        SizeToContent = SizeToContent.Height;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        var page = new StackPanel { Margin = new Thickness(24, 12, 24, 20) };
+        page.Children.Add(new Image { Source = App.Icon, Width = 72, Height = 72, Margin = new Thickness(0, 0, 0, 8) });
+        page.Children.Add(Ui.Text(20, FontWeights.SemiBold, text: "Podbalk"));
+        page.Children.Add(Ui.Text(13, secondary: true, text: texts.Format("version", App.Version)));
+        page.Children.Add(Ui.Text(13, secondary: true, text: texts.Format("made_by", "Alex van Niel")));
+        var links = new StackPanel { Margin = new Thickness(0, 12, 0, 12) };
+        links.Children.Add(Link(texts["website"], texts.Website));
+        links.Children.Add(Link(texts["privacy_policy"], texts.Website + "privacy/"));
+        links.Children.Add(Link(texts["report_issue"], "https://github.com/azalin1975/podbalk-public/issues"));
+        links.Children.Add(Link(texts.Format("thanks_to", "LibrePods"), "https://github.com/librepods-org/librepods"));
+        page.Children.Add(links);
+        page.Children.Add(Ui.Text(12, secondary: true, text: texts["not_apple"]));
+        var close = new Button
+        {
+            Content = texts["close"], IsCancel = true, IsDefault = true,
+            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0),
+        };
+        close.Click += (_, _) => Close();
+        page.Children.Add(close);
+        Content = page;
+    }
+
+    static Button Link(string text, string address)
+    {
+        var button = new Button
+        {
+            Content = text, ToolTip = address, Cursor = Cursors.Hand,
+            HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 3, 0, 3),
+        };
+        button.Click += (_, _) => Ui.Open(address);
+        return button;
+    }
+}
