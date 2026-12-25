@@ -49,6 +49,13 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   Android haalt die op en slaat hem als bestand op; op de AirPods 5 blijft hij gelijk na opnieuw koppelen (getest op 25 december 2026).
 - Zet een sleutel nooit in de repo, een logboek of een schermafbeelding. Windows bewaart hem versleuteld (DPAPI) en de
   Ubuntu-dienst en de Android-app bewaren hem niet.
+- Op verzoek van de gebruiker (25 december 2026) is er een experimentele driver in `windows/Driver`. Hij opent alleen
+  het ene L2CAP-kanaal naar de AirPods en geeft pakketten door; alle logica zit in de app. Vindt de app geen driver, dan
+  toont hij de bediening niet en werkt hij zoals altijd.
+- De driver heeft nu alleen een testhandtekening. Test hem uitsluitend in een virtuele machine of op een testcomputer en
+  zet hem niet op de website. Aanbieden kan pas als Microsoft hem heeft ondertekend: dat vraagt een EV-certificaat en
+  een account bij het Windows Hardware Developer Program.
+- Laat de driver nooit zelf een ander adres of kanaal kiezen op verzoek van een programma.
 - `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
 

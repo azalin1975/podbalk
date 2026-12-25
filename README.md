@@ -55,6 +55,10 @@ De batterij per 1% staat versleuteld in het signaal. Podbalk op Ubuntu en Androi
 als bestand (**Sleutel voor Windows opslaan**); open dat in Podbalk op Windows. Daarna herkent de app ook je eigen
 AirPods en negeert hij andere. Op Android moet de telefoon daarvoor rechtstreeks met de AirPods verbonden zijn.
 
+In `windows/Driver` staat een experimentele driver. Daarmee kan de app ook op Windows de geluidsmodi en gespreksdetectie
+bedienen en meet hij de batterij rechtstreeks. Hij heeft nog alleen een testhandtekening, dus een gewone Windows-pc laadt
+hem niet; zie `windows/Driver/LEES-MIJ.txt`.
+
 De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
 Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
 

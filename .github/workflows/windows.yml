@@ -105,7 +105,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'INF afgekeurd' }
           # Eenmalige sleutel: hij verdwijnt met deze machine, dus niemand kan er later iets mee ondertekenen.
           $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Podbalk TEST' -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddMonths(6)
-          Export-Certificate $cert -FilePath "$map\podbalk-test.cer" | Out-Null
+          [IO.File]::WriteAllBytes("$pwd\$map\podbalk-test.cer", $cert.RawData)
           $signtool = Zoek 'signtool.exe'
           if (-not $signtool) { $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object FullName -match '\\x64\\' | Select-Object -Last 1).FullName }
           & $signtool sign /fd sha256 /sha1 $cert.Thumbprint "$map\podbalkaap.sys"
@@ -121,7 +121,7 @@ jobs:
         shell: pwsh
         run: |
           # Laden kan hier niet, want er is geen Bluetooth. Wel keurt Windows zo het pakket en de catalogus.
-          foreach ($winkel in 'Root', 'TrustedPublisher') { Import-Certificate podbalk-driver-test\podbalk-test.cer -CertStoreLocation Cert:\LocalMachine\$winkel | Out-Null }
+          foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel podbalk-driver-test\podbalk-test.cer | Out-Null }
           pnputil /add-driver podbalk-driver-test\podbalkaap.inf
           if ($LASTEXITCODE) { throw 'Windows weigert het pakket' }
       - uses: actions/upload-artifact@v4

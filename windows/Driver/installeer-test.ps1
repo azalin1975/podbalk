@@ -8,7 +8,8 @@ if ((bcdedit /enum '{current}' | Out-String) -notmatch '(?m)^testsigning\s+(Yes|
     exit 1
 }
 foreach ($winkel in 'Root', 'TrustedPublisher') {
-    Import-Certificate "$map\podbalk-test.cer" -CertStoreLocation "Cert:\LocalMachine\$winkel" | Out-Null
+    certutil -addstore $winkel "$map\podbalk-test.cer" | Out-Null
+    if ($LASTEXITCODE) { throw 'Het testcertificaat kon niet worden toegevoegd.' }
 }
 pnputil /add-driver "$map\podbalkaap.inf" /install
 Write-Host ''
