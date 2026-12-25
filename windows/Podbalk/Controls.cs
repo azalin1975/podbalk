@@ -76,13 +76,20 @@ sealed class Controls : StackPanel
     /// <summary>De knop springt pas om als de AirPods de keuze bevestigen.</summary>
     static ToggleButton Choice(string text, Action choose)
     {
+        var label = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12 };
         var button = new ToggleButton
         {
-            Content = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12 },
+            Content = label,
             Margin = new Thickness(2, 0, 2, 0), Padding = new Thickness(2, 8, 2, 8),
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
         };
         AutomationProperties.SetName(button, text);
+        // De tekst volgt de kleur van de knop niet vanzelf.
+        void Color(bool chosen) => label.SetResourceReference(TextBlock.ForegroundProperty,
+            chosen ? "TextOnAccentFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
+        Color(false);
+        button.Checked += (_, _) => Color(true);
+        button.Unchecked += (_, _) => Color(false);
         button.Click += (_, _) =>
         {
             button.IsChecked = !button.IsChecked;
