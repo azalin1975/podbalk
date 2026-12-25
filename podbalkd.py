@@ -67,6 +67,7 @@ MODELS = {number: details for numbers, details in {
 INFO_FIELDS = ("name", "model", "maker", "serial", "firmware", "firmware2", "hardware",
                "updater", "serial_left", "serial_right")
 CODECS = {0: "SBC", 2: "AAC"}
+RESUME_WITHIN = 600         # seconden na het pauzeren; daarna begint de muziek niet meer vanzelf
 LEARN_DROP = 5              # procentpunten verbruik per meting
 MEMORY = os.path.join(GLib.get_user_state_dir(), "podbalk", "state.json")
 SETTINGS = os.path.join(GLib.get_user_config_dir(), "podbalk", "settings.json")
@@ -199,7 +200,9 @@ class Daemon:
         self.watch = self.retry = self.rescan = 0
         self.delay = 2
         self.generation = 0      # maakt verlopen verbindingspogingen herkenbaar
-        self.paused, self.resume_at = [], 0
+        self.paused, self.resume_at = [], 0   # blijft staan als de verbinding wegvalt, zoals in het doosje
+        self.paused_at, self.paused_by = 0, None
+        self.resuming = 0
         self.ducked = None
         self.warned = {}
         self.key_requests = []   # wachtende aanvragen; de sleutels zelf bewaart de dienst niet
@@ -389,7 +392,7 @@ class Daemon:
             self.sock = None
         self.usage.reset()
         self.info = {}
-        self.paused, self.ducked, self.warned = [], None, {}
+        self.ducked, self.warned = None, {}
 
     def on_data(self, _fd, _condition):
         try:
@@ -528,16 +531,39 @@ class Daemon:
 
     def on_ear(self, count):
         previous, self.state["in_ear"] = self.state["in_ear"], count
-        if not self.ear_pause or previous < 0:
+        if not self.ear_pause:
             return
         if count < previous:
             playing = self.players("Playing")
             if playing:
                 self.paused, self.resume_at = playing, previous
+                self.paused_at, self.paused_by = time.monotonic(), self.address
                 self.media(playing, "Pause")
-        elif self.paused and count >= self.resume_at:
+        elif previous >= 0:
+            self.resume()
+        elif not self.resuming:
+            self.resume_on_airpods()
+
+    def resume(self):
+        """Speelt verder als er evenveel oortjes in zitten als voor het pauzeren."""
+        if self.paused and self.can_resume():
             self.media(self.paused, "Play")
             self.paused = []
+
+    def can_resume(self):
+        if time.monotonic() - self.paused_at > RESUME_WITHIN or self.paused_by != self.address:
+            self.paused = []
+        return bool(self.paused) and self.state["in_ear"] >= self.resume_at
+
+    def resume_on_airpods(self):
+        """Net opnieuw verbonden: wacht tot het geluid weer naar de AirPods gaat, anders klinkt het door de luidsprekers."""
+        self.resuming = 0
+        if self.paused and self.can_resume():
+            if self.address.replace(":", "_") in self.wpctl("inspect", "@DEFAULT_AUDIO_SINK@"):
+                self.resume()
+            else:
+                self.resuming = GLib.timeout_add_seconds(1, self.resume_on_airpods)
+        return GLib.SOURCE_REMOVE
 
     def on_speech(self, level):
         """Gespreksdetectie: zet het geluid zachter zolang de drager praat."""

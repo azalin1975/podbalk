@@ -70,6 +70,8 @@ dotnet publish windows/Podbalk -c Release -o <map>          # Podbalk.exe
 ## Android
 
 Met een rechtstreekse verbinding leert de app net als op Ubuntu per geluidsmodus hoelang een volle lading meegaat.
+De muziek pauzeert dan ook als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Dat werkt
+met spelers die op de mediatoetsen reageren.
 
 In `android/` staat een aparte app met widget voor Android 12 en nieuwer. Die vangt het Bluetooth-signaal van
 de AirPods op en toont de batterij per 10%. Er zijn drie uitvoeringen:
