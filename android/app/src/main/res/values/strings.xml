@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Podbalk</string>
+    <string name="widget_description">Batterij van je AirPods en het doosje</string>
+    <string name="widget_small_description">Batterij van je AirPods en het doosje, compact</string>
+    <string name="channel_name">Verbinding met AirPods</string>
+    <string name="left">Links</string>
+    <string name="right">Rechts</string>
+    <string name="case_name">Doosje</string>
+</resources>

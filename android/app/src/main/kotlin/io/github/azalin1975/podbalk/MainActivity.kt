@@ -1,0 +1,281 @@
+package io.github.azalin1975.podbalk
+
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { PodbalkTheme { App() } }
+    }
+}
+
+@Composable
+fun PodbalkTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    MaterialTheme(
+        if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context),
+        content = content,
+    )
+}
+
+private enum class Setup { PERMISSION, BLUETOOTH_OFF, READY }
+
+@Composable
+private fun App() {
+    val context = LocalContext.current
+    fun check() = when {
+        !Scanner.allowed(context) -> Setup.PERMISSION
+        Scanner.adapter(context)?.isEnabled != true -> Setup.BLUETOOTH_OFF
+        else -> Setup.READY
+    }
+    var setup by remember { mutableStateOf(check()) }
+    var denied by remember { mutableStateOf(false) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        setup = check()
+        denied = setup == Setup.PERMISSION
+    }
+    val bluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        setup = check()
+    }
+    val store = remember { PodStore.get(context) }
+
+    // Wie Podbalk al gebruikte, heeft Bluetooth al toegestaan; vraag dan één keer apart om meldingen.
+    val optional = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    LaunchedEffect(setup) {
+        val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+        val missing = Scanner.OPTIONAL_PERMISSIONS.filter {
+            context.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (setup == Setup.READY && missing.isNotEmpty() && !prefs.getBoolean("asked", false)) {
+            prefs.edit { putBoolean("asked", true) }
+            optional.launch(missing.toTypedArray())
+        }
+    }
+
+    LifecycleResumeEffect(setup) {
+        setup = check()
+        val callback = object : ScanCallback() {
+            override fun onScanResult(type: Int, result: ScanResult) = store.handle(result)
+        }
+        if (setup == Setup.READY) {
+            Scanner.startForeground(context, callback)
+            Scanner.followIfConnected(context)
+        }
+        onPauseOrDispose { Scanner.stopForeground(context, callback) }
+    }
+
+    Surface(Modifier.fillMaxSize()) {
+        when (setup) {
+            Setup.PERMISSION -> Message(
+                "Toegang tot Bluetooth",
+                "Podbalk vangt het Bluetooth-signaal van je AirPods op om de batterij te tonen. " +
+                    "De app gebruikt je locatie niet en verstuurt niets.",
+                if (denied) "Open instellingen" else "Toestaan",
+            ) {
+                if (denied) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null)))
+                else permission.launch(Scanner.PERMISSIONS + Scanner.OPTIONAL_PERMISSIONS)
+            }
+            Setup.BLUETOOTH_OFF -> Message(
+                "Bluetooth staat uit", "Zet Bluetooth aan om je AirPods te vinden.", "Zet aan",
+            ) { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+            Setup.READY -> {
+                val state by store.state.collectAsStateWithLifecycle()
+                var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                LaunchedEffect(state) {
+                    while (true) {
+                        now = System.currentTimeMillis()
+                        delay(15_000)
+                    }
+                }
+                if (state.seen == 0L) Message(
+                    "Zoeken naar AirPods…", "Doe je AirPods in of open het doosje vlak bij je telefoon.")
+                else {
+                    val direct by Direct.state.collectAsStateWithLifecycle()
+                    PodScreen(state, now, direct) { Direct.send(it) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Message(title: String, text: String, button: String? = null, onClick: () -> Unit = {}) {
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(32.dp),
+        Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        Alignment.CenterHorizontally,
+    ) {
+        Badge()
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(text, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (button != null) Button(onClick) { Text(button) }
+    }
+}
+
+@Composable
+private fun Badge() = Box(
+    Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary, CircleShape), Alignment.Center,
+) {
+    Icon(painterResource(R.drawable.ic_pods), null, Modifier.size(28.dp), MaterialTheme.colorScheme.onPrimary)
+}
+
+@Composable
+fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(), send: (AapCommand) -> Unit = {}) {
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val fresh = state.isFresh(now)
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+        ) {
+            Badge()
+            Column {
+                Text("AirPods", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(if (fresh) "In de buurt" else "Laatst gezien: ${age(now - state.seen)}", color = dim)
+            }
+        }
+        Spacer(Modifier.height(32.dp))
+        Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), Arrangement.SpaceEvenly) {
+            Pod(R.drawable.ic_left, stringResource(R.string.left), state.left, fresh)
+            Pod(R.drawable.ic_right, stringResource(R.string.right), state.right, fresh)
+            Pod(R.drawable.ic_case, stringResource(R.string.case_name), state.case, state.caseIsFresh(now))
+        }
+        Spacer(Modifier.height(24.dp))
+        val connected = direct.status == Direct.Status.CONNECTED
+        state.listeningTime(direct.mode.takeIf { connected })?.let { Text("Nog ongeveer $it luisteren", textAlign = TextAlign.Center) }
+        if (state.case.level == null) {
+            Text("Doosje: leg er even een oortje in om de stand te meten",
+                style = MaterialTheme.typography.bodySmall, color = dim, textAlign = TextAlign.Center)
+        } else if (!state.caseIsFresh(now)) {
+            Text("Doosje gemeten: ${age(now - state.caseSeen)}",
+                style = MaterialTheme.typography.bodySmall, color = dim)
+        }
+        Spacer(Modifier.height(24.dp))
+        if (DirectSocket.AVAILABLE) {
+            Controls(direct, send)
+            Spacer(Modifier.height(16.dp))
+        }
+        Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+            fun ear(inEar: Boolean, reading: Reading) = when {
+                inEar -> "In je oor"
+                reading.charging -> "Laadt op"
+                else -> "Niet in je oor"
+            }
+            val rows = buildList {
+                add("Model" to state.modelName)
+                if (connected) {
+                    direct.inEar?.let { add("In je oren" to listOf("Geen", "Eén oortje", "Beide oortjes")[it]) }
+                    direct.info.forEach { add(it) }
+                } else {
+                    add("Links" to ear(state.leftInEar, state.left))
+                    add("Rechts" to ear(state.rightInEar, state.right))
+                    add("Signaalsterkte" to "${state.rssi} dBm")
+                }
+                add("Nauwkeurigheid" to if (state.exact) "Per 1%" else "Per 10%")
+            }
+            rows.forEachIndexed { index, (name, value) ->
+                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), Arrangement.spacedBy(16.dp)) {
+                    Text(name, color = dim)
+                    Text(value, Modifier.weight(1f), textAlign = TextAlign.End)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pod(icon: Int, name: String, reading: Reading, fresh: Boolean) {
+    val level = reading.level
+    val color = when {
+        reading.charging -> Color(COLOR_CHARGING)
+        level != null && level <= LOW_LEVEL -> Color(COLOR_LOW)
+        else -> MaterialTheme.colorScheme.primary
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(88.dp).alpha(if (fresh) 1f else 0.5f), Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val line = size.width * 0.08f
+                val box = Size(size.width - line, size.height - line)
+                val stroke = Stroke(line, cap = StrokeCap.Round)
+                val corner = Offset(line / 2, line / 2)
+                drawArc(color.copy(alpha = 0.25f), 0f, 360f, false, corner, box, style = stroke)
+                if (level != null && level > 0) drawArc(color, -90f, 3.6f * level, false, corner, box, style = stroke)
+            }
+            Icon(painterResource(icon), null, Modifier.size(34.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+        Text((if (reading.charging) "⚡ " else "") + (level?.let { "$it%" } ?: "–"),
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

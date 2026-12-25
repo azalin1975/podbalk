@@ -1,0 +1,220 @@
+package io.github.azalin1975.podbalk
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothSocket
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.util.Log
+import androidx.core.content.IntentCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+/**
+ * Houdt de rechtstreekse verbinding open zolang de AirPods met deze telefoon verbonden zijn.
+ * Nodig voor de geluidsmodi en om het geluid te dempen als de drager praat.
+ */
+@SuppressLint("NotificationPermission")   // alleen de volledige versie draait deze dienst, en die heeft het recht
+class PodService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var connection: Job? = null
+    @Volatile private var socket: BluetoothSocket? = null
+    private lateinit var audio: AudioManager
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        .setOnAudioFocusChangeListener { }
+        .build()
+
+    override fun onBind(intent: Intent?) = null
+
+    override fun onCreate() {
+        super.onCreate()
+        audio = getSystemService(AudioManager::class.java)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW))
+        scope.launch {
+            combine(PodStore.get(this@PodService).state, Direct.state) { pods, direct ->
+                listOf(pods.left, pods.right, direct.status, direct.mode)
+            }.distinctUntilChanged().collect {
+                getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
+            }
+        }
+        // Tijdelijk de audiofocus vragen laat Android de speler zelf dempen, en ook weer herstellen.
+        scope.launch {
+            Direct.state.map { it.speaking }.distinctUntilChanged().collect { speaking ->
+                if (!speaking) audio.abandonAudioFocusRequest(focus)
+                else if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+                    Log.w(TAG, "Android stond dempen niet toe")
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        startForeground(NOTIFICATION, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        intent?.getStringExtra(EXTRA_MODE)?.let { name ->
+            Direct.send(AapCommand.SetMode(NoiseMode.valueOf(name)))
+        }
+        val device = intent?.let {
+            IntentCompat.getParcelableExtra(it, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+        }
+        if (device != null && connection?.isActive != true) connection = scope.launch { run(device) }
+        if (connection == null) stopSelf()
+        return START_NOT_STICKY
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun run(device: BluetoothDevice) {
+        var failures = 0
+        while (scope.isActive) {
+            Direct.set(Direct.State(Direct.Status.CONNECTING))
+            try {
+                val current = DirectSocket.create(device)
+                socket = current
+                current.use {
+                    it.connect()
+                    failures = 0
+                    talk(it)
+                }
+            } catch (e: UnsupportedOperationException) {
+                Log.w(TAG, "rechtstreeks verbinden kan niet op dit toestel", e)
+                return giveUp("Dit toestel staat het niet toe (${e.message})")
+            } catch (e: SecurityException) {
+                return giveUp("Geen toestemming voor Bluetooth")
+            } catch (e: IOException) {
+                Log.i(TAG, "verbinding weg: ${e.message}")
+                if (++failures >= MAX_FAILURES) return giveUp("Verbinden lukt niet (${e.message})")
+            }
+            Direct.set(Direct.State(Direct.Status.CONNECTING))
+            delay(1000L shl failures)
+        }
+    }
+
+    private suspend fun talk(socket: BluetoothSocket) {
+        val input = socket.inputStream
+        val output = socket.outputStream
+        val buffer = ByteArray(4096)
+        output.write(Aap.HANDSHAKE)
+        if (input.read(buffer) < 0) throw IOException("geen antwoord")
+        output.write(Aap.FEATURES)
+        output.write(Aap.NOTIFICATIONS)
+        // Oude opdrachten niet alsnog uitvoeren
+        @Suppress("ControlFlowWithEmptyBody")
+        while (Direct.commands.tryReceive().isSuccess) { }
+        Direct.set(Direct.State(Direct.Status.CONNECTED))
+        Scanner.stopBackground(this)
+        val sender = scope.launch {
+            try {
+                for (command in Direct.commands) {
+                    output.write(command.packet)
+                    Direct.sent(command)
+                }
+            } catch (e: IOException) {
+                Log.i(TAG, "versturen mislukt: ${e.message}")   // de leeslus merkt de breuk ook
+            }
+        }
+        try {
+            while (scope.isActive) {
+                val length = input.read(buffer)
+                if (length < 0) throw IOException("verbroken door de AirPods")
+                handle(Aap.parse(buffer.copyOf(length)) ?: continue)
+            }
+        } finally {
+            sender.cancel()
+        }
+    }
+
+    private fun handle(event: AapEvent) {
+        val store = PodStore.get(this)
+        if (event is AapEvent.Battery) store.update(store.state.value.merge(event, System.currentTimeMillis()))
+        if (event is AapEvent.Info && event.texts.getOrNull(1) in AIRPODS_5_NUMBERS)
+            store.update(store.state.value.copy(model = PodState.AIRPODS_5))
+        Direct.handle(event)
+    }
+
+    private fun giveUp(reason: String) {
+        Direct.set(Direct.State(Direct.Status.FAILED, reason))
+        Scanner.startBackground(this)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        try {
+            socket?.close()   // onderbreekt ook een lopende connect() of read()
+        } catch (e: IOException) {
+            Log.i(TAG, "sluiten: ${e.message}")
+        }
+        audio.abandonAudioFocusRequest(focus)
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
+        if (Direct.state.value.status != Direct.Status.FAILED) Direct.set(Direct.State())
+        super.onDestroy()
+    }
+
+    private fun notification(): Notification {
+        val pods = PodStore.get(this).state.value
+        val direct = Direct.state.value
+        val connected = direct.status == Direct.Status.CONNECTED
+        fun level(reading: Reading) = reading.level?.let { "$it%" } ?: "–"
+        val builder = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_pods)
+            .setContentTitle("L ${level(pods.left)}  R ${level(pods.right)}")
+            .setContentText(if (connected) direct.mode?.fullName ?: "Verbonden" else "Verbinden met AirPods…")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(PendingIntent.getActivity(
+                this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+        if (connected) for (mode in listOf(NoiseMode.ANC, NoiseMode.TRANSPARENCY, NoiseMode.ADAPTIVE)) {
+            val intent = Intent(this, PodService::class.java).putExtra(EXTRA_MODE, mode.name)
+            builder.addAction(Notification.Action.Builder(null, mode.label, PendingIntent.getService(
+                this, mode.code, intent, PendingIntent.FLAG_IMMUTABLE)).build())
+        }
+        return builder.build()
+    }
+
+    companion object {
+        private const val TAG = "Podbalk"
+        private const val CHANNEL = "verbinding"
+        private const val NOTIFICATION = 1
+        private const val EXTRA_MODE = "mode"
+        private const val MAX_FAILURES = 5
+        private val AIRPODS_5_NUMBERS = setOf("A3439", "A3440", "A3441")
+
+        /** False als rechtstreeks verbinden niet kan; de aanroeper valt dan terug op het signaal. */
+        fun start(context: Context, device: BluetoothDevice): Boolean {
+            if (!DirectSocket.AVAILABLE) return false
+            return try {
+                context.startForegroundService(
+                    Intent(context, PodService::class.java).putExtra(BluetoothDevice.EXTRA_DEVICE, device))
+                true
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "dienst mag niet vanaf de achtergrond starten", e)
+                false
+            }
+        }
+
+        fun stop(context: Context) {
+            if (DirectSocket.AVAILABLE) context.stopService(Intent(context, PodService::class.java))
+        }
+    }
+}

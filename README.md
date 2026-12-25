@@ -40,6 +40,24 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 ./install.sh --uninstall
 ```
 
+## Android
+
+In `android/` staat een aparte app met widget voor Android 12 en nieuwer. Die vangt het Bluetooth-signaal van
+de AirPods op en toont de batterij per 10%. Er zijn twee uitvoeringen:
+
+- **play**: gebruikt alleen officiële Android-functies.
+- **volledig**: verbindt ook rechtstreeks met de AirPods voor geluidsmodi, gespreksdetectie en de batterij per 1%.
+  Dat kan alleen via een verborgen Android-functie, dus niet geschikt voor Google Play. Vereist een toestel
+  waarop Android deze verbinding toelaat, zoals Android 17.
+
+```bash
+cd android
+./gradlew assembleVolledigDebug testVolledigDebugUnitTest   # test-APK en tests
+./onderteken.sh                                             # ondertekende AAB (play) voor Google Play
+```
+
+Nodig: JDK 21 en de Android SDK, met `JAVA_HOME` en `ANDROID_HOME` ingesteld.
+
 ## Opbouw
 
 | Bestand | Rol |
@@ -60,6 +78,7 @@ AirPods 5 met draadloos oplaaddoosje (A3439), Ubuntu 26.04 en GNOME 50. Andere m
 ## Dank en bronnen
 
 De kennis van het AirPods-protocol komt uit de documentatie en broncode van
-[LibrePods](https://github.com/librepods-org/librepods) (GPL-3.0). Modelnummers en batterijduur komen van Apple.
+[LibrePods](https://github.com/librepods-org/librepods) (GPL-3.0). De Android-uitvoering "volledig" gebruikt
+[AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache-2.0). Modelnummers en batterijduur komen van Apple.
 
 Podbalk is geen product van Apple. AirPods is een handelsmerk van Apple Inc.
