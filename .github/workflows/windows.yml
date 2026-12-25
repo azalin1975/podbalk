@@ -33,23 +33,32 @@ jobs:
           Move-Item uit/Podbalk.exe $naam
           Get-FileHash $naam | Format-List
           "NAAM=$naam" >> $env:GITHUB_ENV
-      - name: Driver weigeren en verwijderen
+      - name: Driver installeren of weigeren, en verwijderen
         shell: pwsh
         run: |
           function Start-Podbalk($optie) { (Start-Process ./$env:NAAM -ArgumentList $optie -PassThru -Wait).ExitCode }
           function Tel-Certificaten { @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object Subject -eq 'CN=Podbalk TEST').Count }
           function Tel-Drivers { @(Get-ChildItem C:\Windows\INF\oem*.inf | Select-String 'podbalkaap.sys' -List).Count }
-          # Deze machine staat niet in de testmodus, dus er mag niets veranderen.
+          # Podbalk moet doen wat bij de stand van deze machine past; die vragen we hier los van Podbalk op.
+          $testmodus = (bcdedit /enum '{current}' | Out-String) -match '(?m)^testsigning\s+Yes'
+          $secureboot = (Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State -ErrorAction SilentlyContinue).UEFISecureBootEnabled -eq 1
           $code = Start-Podbalk '--driver-installeren'
-          "installeren: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
-          if ($code -ne 2 -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'Podbalk had moeten weigeren' }
-          foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel windows\Driver\pakket\podbalk-test.cer | Out-Null }
-          pnputil /add-driver windows\Driver\pakket\podbalkaap.inf
-          "klaargezet: $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
-          if ((Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'klaarzetten mislukt' }
+          "testmodus $testmodus, Secure Boot $secureboot; installeren: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
+          if ($testmodus -and -not $secureboot) {
+            if ($code -or (Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'installeren mislukt' }
+            # Nog een keer installeren vervangt de vorige.
+            $code = Start-Podbalk '--driver-installeren'
+            if ($code -or (Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'opnieuw installeren mislukt' }
+          } else {
+            if ($code -ne 2 -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'Podbalk had moeten weigeren' }
+            foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel windows\Driver\pakket\podbalk-test.cer | Out-Null }
+            pnputil /add-driver windows\Driver\pakket\podbalkaap.inf
+            if ((Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'klaarzetten mislukt' }
+          }
           $code = Start-Podbalk '--driver-verwijderen'
           "verwijderen: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
           if ($code -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'verwijderen mislukt' }
+          if (Get-ChildItem C:\Windows\Temp\Podbalk-* -ErrorAction SilentlyContinue) { throw 'tijdelijke map blijft staan' }
       - name: Schermen tekenen
         shell: pwsh
         run: |
