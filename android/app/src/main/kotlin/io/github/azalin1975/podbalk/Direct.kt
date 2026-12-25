@@ -37,7 +37,7 @@ object Direct {
     /** Een moduswissel bevestigen de AirPods zelf; de andere twee niet (getest op AirPods 5). */
     fun sent(command: AapCommand) = mutable.update {
         when (command) {
-            is AapCommand.SetMode -> it
+            is AapCommand.SetMode, AapCommand.RequestKeys -> it
             is AapCommand.SetConversation -> it.copy(conversation = command.on)
             is AapCommand.SetAdaptiveLevel -> it.copy(adaptiveLevel = command.level)
         }
@@ -56,7 +56,7 @@ object Direct {
             ).mapNotNull { (name, index) ->
                 event.texts.getOrNull(index)?.takeIf(String::isNotBlank)?.let { text -> name to text }
             })
-            is AapEvent.Battery -> it
+            is AapEvent.Battery, is AapEvent.Keys -> it
         }
     }
 }

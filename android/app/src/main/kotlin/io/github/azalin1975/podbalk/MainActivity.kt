@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,6 +102,7 @@ private fun App() {
     var denied by remember { mutableStateOf(false) }
     var about by remember { mutableStateOf(false) }
     val openAbout = { about = true }
+    var saveKey by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         setup = check()
         denied = setup == Setup.PERMISSION
@@ -164,12 +166,13 @@ private fun App() {
                     stringResource(R.string.searching), stringResource(R.string.searching_text), openAbout)
                 else {
                     val direct by Direct.state.collectAsStateWithLifecycle()
-                    PodScreen(state, now, direct, openAbout) { Direct.send(it) }
+                    PodScreen(state, now, direct, openAbout, { saveKey = true }) { Direct.send(it) }
                 }
             }
         }
     }
     if (about) AboutDialog { about = false }
+    if (saveKey) KeyExportDialog { saveKey = false }
 }
 
 @Composable
@@ -199,7 +202,7 @@ internal fun Badge() = Box(
 @Composable
 fun PodScreen(
     state: PodState, now: Long, direct: Direct.State = Direct.State(), onAbout: () -> Unit = {},
-    send: (AapCommand) -> Unit = {},
+    onSaveKey: () -> Unit = {}, send: (AapCommand) -> Unit = {},
 ) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val fresh = state.isFresh(now)
@@ -239,7 +242,7 @@ fun PodScreen(
         }
         Spacer(Modifier.height(24.dp))
         if (DirectSocket.AVAILABLE) {
-            Controls(direct, send)
+            Controls(direct, onSaveKey, send)
             Spacer(Modifier.height(16.dp))
         }
         Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {

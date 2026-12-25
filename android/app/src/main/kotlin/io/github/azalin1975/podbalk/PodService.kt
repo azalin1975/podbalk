@@ -162,6 +162,7 @@ class PodService : Service() {
     }
 
     private fun handle(event: AapEvent) {
+        if (event is AapEvent.Keys) return KeyExport.answer(event)
         val store = PodStore.get(this)
         if (event is AapEvent.Battery) store.update(store.state.value.merge(event, System.currentTimeMillis()))
         if (event is AapEvent.Info && event.texts.getOrNull(1) in AIRPODS_5_NUMBERS)

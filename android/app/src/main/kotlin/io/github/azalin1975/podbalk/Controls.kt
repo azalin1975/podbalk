@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 private val LEVELS = listOf(100 to R.string.level_less, 50 to R.string.level_default, 0 to R.string.level_more)
 
 @Composable
-fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
+fun Controls(direct: Direct.State, onSaveKey: () -> Unit, send: (AapCommand) -> Unit) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
         if (direct.status != Direct.Status.CONNECTED) {
@@ -75,6 +75,12 @@ fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = dim)
                 }
                 Switch(direct.conversation, null)
+            }
+        }
+        Card(onSaveKey, Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp, 12.dp)) {
+                Text(stringResource(R.string.key_save))
+                Text(stringResource(R.string.key_save_text), style = MaterialTheme.typography.bodySmall, color = dim)
             }
         }
     }

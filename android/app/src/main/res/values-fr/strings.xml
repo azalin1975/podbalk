@@ -85,4 +85,14 @@
     <string name="thanks_to">Merci à %s</string>
     <string name="not_apple">Podbalk n’est pas un produit Apple et n’est pas affilié à Apple. AirPods est une marque d’Apple Inc.</string>
     <string name="close">Fermer</string>
+    <string name="key_save">Enregistrer la clé pour Windows</string>
+    <string name="key_save_text" formatted="false">Podbalk sous Windows affiche alors la batterie par pas de 1 %</string>
+    <string name="key_question">Enregistrer la clé de vos AirPods ?</string>
+    <string name="key_use">Ouvrez ensuite le fichier dans Podbalk sous Windows. Une seule fois suffit.</string>
+    <string name="key_warning">Ne le partagez avec personne : quiconque le possède peut reconnaître vos AirPods à proximité et lire leur batterie. Supprimez le fichier une fois transféré.</string>
+    <string name="key_saved">Clé enregistrée</string>
+    <string name="key_missing">Ces AirPods ne fournissent pas de clé</string>
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="key_failed">Le fichier n’a pas pu être enregistré</string>
 </resources>

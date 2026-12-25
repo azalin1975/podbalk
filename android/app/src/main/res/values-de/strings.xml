@@ -84,4 +84,14 @@
     <string name="thanks_to">Dank an %s</string>
     <string name="not_apple">Podbalk ist kein Apple-Produkt und steht in keiner Verbindung zu Apple. AirPods ist eine Marke von Apple Inc.</string>
     <string name="close">Schließen</string>
+    <string name="key_save">Schlüssel für Windows speichern</string>
+    <string name="key_save_text" formatted="false">Damit zeigt Podbalk unter Windows den Akku in 1-%-Schritten</string>
+    <string name="key_question">Schlüssel deiner AirPods speichern?</string>
+    <string name="key_use">Öffne die Datei danach in Podbalk unter Windows. Das ist nur einmal nötig.</string>
+    <string name="key_warning">Gib sie nicht weiter: Wer sie hat, kann deine AirPods in der Nähe erkennen und ihren Akkustand ablesen. Lösche die Datei, sobald du sie übertragen hast.</string>
+    <string name="key_saved">Schlüssel gespeichert</string>
+    <string name="key_missing">Diese AirPods geben keinen Schlüssel heraus</string>
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="key_failed">Die Datei konnte nicht gespeichert werden</string>
 </resources>

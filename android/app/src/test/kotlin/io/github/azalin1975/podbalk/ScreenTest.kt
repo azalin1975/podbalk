@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
+import kotlinx.coroutines.async
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -67,6 +68,36 @@ class ScreenTest {
             val prefix = if (language == "nl") "" else "$language/"
             assertEquals("https://azalin1975.github.io/podbalk-public/$prefix", activity.getString(R.string.website_url))
         }
+    }
+
+    @Test fun keyExport() {
+        for (language in listOf("nl", "en", "de", "fr", "es")) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+            activity.setContent { PodbalkTheme { KeyExportText(false, {}) { } } }
+            shadowOf(Looper.getMainLooper()).idle()
+            save(org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView, "sleutel-$language")
+        }
+    }
+
+    @Test fun keyFileIsWritten() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val target = File(context.cacheDir, "sleutel.json")
+        val keys = AapEvent.Keys("00".repeat(16), "11".repeat(16))
+        fun write() = kotlinx.coroutines.runBlocking { KeyExport.write(context, android.net.Uri.fromFile(target)) }
+        assertEquals(false, write())   // zonder sleutel geen bestand
+        Direct.set(Direct.State(Direct.Status.CONNECTED))
+        val fetched = kotlinx.coroutines.runBlocking {
+            val answer = async(kotlinx.coroutines.Dispatchers.Default) { KeyExport.fetch() }
+            assertEquals(AapCommand.RequestKeys, Direct.commands.receive())
+            KeyExport.answer(keys)
+            answer.await()
+        }
+        assertEquals(true, fetched)
+        assertEquals(true, write())
+        assertEquals(KeyExport.json(keys), target.readText())
+        assertEquals(false, write())   // de sleutel blijft niet hangen
+        Direct.set(Direct.State())
     }
 
     @Test fun firstStartAsksPermission() {

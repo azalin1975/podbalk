@@ -84,4 +84,14 @@
     <string name="thanks_to">Met dank aan %s</string>
     <string name="not_apple">Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.</string>
     <string name="close">Sluiten</string>
+    <string name="key_save">Sleutel voor Windows opslaan</string>
+    <string name="key_save_text" formatted="false">Daarmee toont Podbalk op Windows de batterij per 1%</string>
+    <string name="key_question">Sleutel van je AirPods opslaan?</string>
+    <string name="key_use">Open het bestand daarna in Podbalk op Windows. Dat hoeft maar één keer.</string>
+    <string name="key_warning">Deel het met niemand: wie het heeft, kan je AirPods in de buurt herkennen en hun batterij aflezen. Verwijder het bestand als je het hebt overgezet.</string>
+    <string name="key_saved">Sleutel opgeslagen</string>
+    <string name="key_missing">Deze AirPods geven geen sleutel af</string>
+    <string name="save">Opslaan</string>
+    <string name="cancel">Annuleren</string>
+    <string name="key_failed">Het bestand kon niet worden opgeslagen</string>
 </resources>

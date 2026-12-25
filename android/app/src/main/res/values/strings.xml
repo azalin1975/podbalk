@@ -88,4 +88,14 @@
     <string name="thanks_to">Thanks to %s</string>
     <string name="not_apple">Podbalk is not an Apple product and is not affiliated with Apple. AirPods is a trademark of Apple Inc.</string>
     <string name="close">Close</string>
+    <string name="key_save">Save key for Windows</string>
+    <string name="key_save_text" formatted="false">Lets Podbalk on Windows show the battery in steps of 1%</string>
+    <string name="key_question">Save the key of your AirPods?</string>
+    <string name="key_use">Then open the file in Podbalk on Windows. You only need to do this once.</string>
+    <string name="key_warning">Do not share it with anyone: whoever has it can recognise your AirPods nearby and read their battery. Delete the file once you have transferred it.</string>
+    <string name="key_saved">Key saved</string>
+    <string name="key_missing">These AirPods do not provide a key</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="key_failed">The file could not be saved</string>
 </resources>

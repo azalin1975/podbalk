@@ -39,6 +39,20 @@ class AapTest {
         Direct.set(Direct.State())
     }
 
+    @Test fun keys() {
+        val irk = (0..15).joinToString(" ") { "%02x".format(it) }
+        val enc = List(16) { "aa" }.joinToString(" ")
+        val packet = hex("04 00 04 00 31 00 02 01 00 10 00 $irk 04 00 10 00 $enc")
+        val keys = AapEvent.Keys(irk.replace(" ", ""), enc.replace(" ", ""))
+        assertEquals(keys, Aap.parse(packet))
+        assertEquals("Keys", keys.toString())
+        for (size in 0 until packet.size) assertNull(Aap.parse(packet.copyOf(size)))
+        assertArrayEquals(hex("04 00 04 00 30 00 05 00"), AapCommand.RequestKeys.packet)
+        // Precies wat PodKey.cs op Windows verwacht
+        assertEquals("""{"podbalk_sleutel": 1, "irk": "000102030405060708090a0b0c0d0e0f", "enc": "${"aa".repeat(16)}"}""",
+            KeyExport.json(keys))
+    }
+
     @Test fun incompletePacketsAreHarmless() {
         val battery = hex("04 00 04 00 04 00 03 02 01 63 02 01 04 01 64 01 01 08 01 00 04 01")
         for (size in 0..battery.size) Aap.parse(battery.copyOf(size))

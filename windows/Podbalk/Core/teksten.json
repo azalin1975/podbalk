@@ -203,11 +203,11 @@
     "es": "Batería en pasos del 1 %"
   },
   "key_text": {
-    "nl": "Kies het sleutelbestand dat Podbalk op Ubuntu heeft opgeslagen",
-    "en": "Choose the key file saved by Podbalk on Ubuntu",
-    "de": "Wähle die Schlüsseldatei, die Podbalk unter Ubuntu gespeichert hat",
-    "fr": "Choisissez le fichier de clé enregistré par Podbalk sous Ubuntu",
-    "es": "Elige el archivo de clave guardado por Podbalk en Ubuntu"
+    "nl": "Kies het sleutelbestand dat Podbalk op Ubuntu of Android heeft opgeslagen",
+    "en": "Choose the key file saved by Podbalk on Ubuntu or Android",
+    "de": "Wähle die Schlüsseldatei, die Podbalk unter Ubuntu oder Android gespeichert hat",
+    "fr": "Choisissez le fichier de clé enregistré par Podbalk sous Ubuntu ou Android",
+    "es": "Elige el archivo de clave guardado por Podbalk en Ubuntu o Android"
   },
   "key_present": {
     "nl": "De sleutel van je AirPods is ingesteld",

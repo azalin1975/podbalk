@@ -45,10 +45,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   25 december 2026). Windows laat gewone programma's geen L2CAP-verbinding maken: geluidsmodi en gespreksdetectie
   vragen een stuurprogramma met een handtekening van Microsoft. Vraag gebruikers nooit om Secure Boot uit
   te zetten of de testmodus van Windows aan te zetten.
-- De app leest alleen het Bluetooth-signaal: per 10%, of per 1% met de sleutel van de AirPods. Podbalk op Ubuntu haalt
-  die op en slaat hem als bestand op; op de AirPods 5 blijft hij gelijk na opnieuw koppelen (getest op 25 december 2026).
+- De app leest alleen het Bluetooth-signaal: per 10%, of per 1% met de sleutel van de AirPods. Podbalk op Ubuntu en
+  Android haalt die op en slaat hem als bestand op; op de AirPods 5 blijft hij gelijk na opnieuw koppelen (getest op 25 december 2026).
 - Zet een sleutel nooit in de repo, een logboek of een schermafbeelding. Windows bewaart hem versleuteld (DPAPI) en de
-  Ubuntu-dienst bewaart hem niet.
+  Ubuntu-dienst en de Android-app bewaren hem niet.
 - `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
 

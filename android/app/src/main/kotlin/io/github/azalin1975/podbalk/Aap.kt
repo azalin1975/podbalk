@@ -17,6 +17,10 @@ sealed interface AapEvent {
     data class AdaptiveLevel(val level: Int) : AapEvent
     data class Speech(val speaking: Boolean) : AapEvent
     data class Info(val texts: List<String>) : AapEvent
+    /** Hexadecimaal: irk herkent het wisselende Bluetooth-adres, enc ontsleutelt de batterij in het signaal. */
+    data class Keys(val irk: String, val enc: String) : AapEvent {
+        override fun toString() = "Keys"   // nooit in een logboek
+    }
 }
 
 sealed interface AapCommand {
@@ -27,6 +31,9 @@ sealed interface AapCommand {
     }
     data class SetConversation(val on: Boolean) : AapCommand {
         override val packet get() = Aap.control(Aap.CONVERSATION, if (on) 1 else 2)
+    }
+    data object RequestKeys : AapCommand {
+        override val packet get() = Aap.KEYS
     }
     data class SetAdaptiveLevel(val level: Int) : AapCommand {
         override val packet get() = Aap.control(Aap.ADAPTIVE_LEVEL, level)
@@ -41,6 +48,9 @@ object Aap {
     val HANDSHAKE = bytes(0, 0, 4, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     val FEATURES = bytes(4, 0, 4, 0, 0x4D, 0, 0xFF, 0, 0, 0, 0, 0, 0, 0)
     val NOTIFICATIONS = bytes(4, 0, 4, 0, 0x0F, 0, 0xFF, 0xFF, 0xFF, 0xFF)
+
+    /** Vraagt soort 1 (irk) en 4 (enc). */
+    val KEYS = bytes(4, 0, 4, 0, 0x30, 0, 5, 0)
 
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 
@@ -72,6 +82,18 @@ object Aap {
             // 5 bytes kop, daarna teksten die elk met een nulbyte eindigen
             0x1D -> AapEvent.Info(String(packet, 6, packet.size - 6, Charsets.ISO_8859_1).drop(5)
                 .split('\u0000').take(10).map { String(it.toByteArray(Charsets.ISO_8859_1), Charsets.UTF_8) })
+            0x31 -> {
+                // aantal, en per sleutel: soort, 0, lengte, 0 en de sleutel zelf
+                val keys = HashMap<Int, String>()
+                var at = 7
+                repeat(byte(6)) {
+                    if (at + 4 > packet.size) return@repeat
+                    val end = at + 4 + byte(at + 2)
+                    if (end <= packet.size && end - at == 20) keys[byte(at)] = packet.copyOfRange(at + 4, end).toHexString()
+                    at = end
+                }
+                keys[1]?.let { irk -> keys[4]?.let { enc -> AapEvent.Keys(irk, enc) } }
+            }
             else -> null
         }
     }
