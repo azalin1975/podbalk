@@ -1,0 +1,45 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• De geschatte luistertijd leert van je gebruik. Podbalk meet per geluidsmodus hoelang een volle lading bij jou meegaat.
+• Bij de gegevens van je AirPods zie je hoelang een volle lading meegaat, en of dat gemeten is of een schatting.
+• Nieuw scherm Over Podbalk, met het versienummer, de website en de privacyverklaring.
+
+Het leren werkt met AirPods 5 met draadloos oplaaddoosje, als de bediening op je toestel werkt.
+</nl-NL>
+<en-US>
+New in this version:
+
+• The estimated listening time learns from your use. Podbalk measures how long a full charge lasts for you in each sound mode.
+• The details of your AirPods show how long a full charge lasts, and whether that is measured or an estimate.
+• New About Podbalk screen with the version number, website and privacy policy.
+
+Learning works with AirPods 5 with wireless charging case, if the controls work on your device.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Die geschätzte Wiedergabezeit lernt aus deiner Nutzung. Podbalk misst je Geräuschmodus, wie lange eine volle Ladung bei dir hält.
+• Bei den Daten deiner AirPods siehst du, wie lange eine volle Ladung hält und ob das gemessen oder geschätzt ist.
+• Neue Seite Über Podbalk mit Versionsnummer, Website und Datenschutzerklärung.
+
+Das Lernen klappt mit AirPods 5 mit kabellosem Ladecase, wenn die Steuerung auf deinem Gerät funktioniert.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Le temps d’écoute estimé s’adapte à votre usage. Podbalk mesure la durée d’une pleine charge pour chaque mode d’écoute.
+• Les détails de vos AirPods indiquent cette durée, mesurée ou estimée.
+• Nouvel écran À propos de Podbalk : numéro de version, site web et politique de confidentialité.
+
+Fonctionne avec les AirPods 5 avec boîtier de charge sans fil, si les commandes marchent sur votre appareil.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• El tiempo de escucha estimado aprende de tu uso. Podbalk mide cuánto te dura una carga completa en cada modo de sonido.
+• Los datos de tus AirPods muestran cuánto dura una carga completa y si es un valor medido o estimado.
+• Nueva pantalla Acerca de Podbalk con el número de versión, el sitio web y la política de privacidad.
+
+Funciona con AirPods 5 con estuche de carga inalámbrica, si los controles funcionan en tu dispositivo.
+</es-ES>
