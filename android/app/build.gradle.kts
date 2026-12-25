@@ -7,7 +7,7 @@ android {
     namespace = "io.github.azalin1975.podbalk"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        applicationId = "io.github.azalin1975.podbalk"
+        applicationId = "nl.podbalk"   // ligt vast na de eerste upload naar Google Play
         minSdk = 31
         // Bewust 36: vanaf 37 mag een dienst die op de achtergrond startte het geluid niet dempen,
         // en dat heeft gespreksdetectie nodig. Google Play vraagt (december 2026) minstens 36.
@@ -29,6 +29,7 @@ android {
         // Ook rechtstreeks verbinden, via een verborgen Android-functie. Niet voor Google Play.
         create("volledig") {
             dimension = "verbinding"
+            applicationIdSuffix = ".volledig"   // kan zo naast de Play-versie staan
             versionNameSuffix = "-volledig"
         }
     }
