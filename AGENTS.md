@@ -39,6 +39,11 @@ Verder geldt:
   Behoud dat als je het script aanpast.
 - Verhoog `versionCode` voor elke nieuwe upload naar Google Play.
 - Noem bij het opleveren altijd de volledige bestandsnaam.
+- Maakt de gebruiker een nieuwe Google Play-release of vraagt die erom, lever dan ook release-opmerkingen voor de
+  Play Store in alle talen waarin de app beschikbaar is. Nu is dat alleen Nederlands (`nl-NL`); kijk bij elke
+  release welke talen er in `android/app/src/main/res/values*` staan. Schrijf voor gebruikers wat er nieuw is in de
+  `play`-uitvoering, noem geen functies die alleen in `volledig` zitten, en blijf per taal binnen 500 tekens.
+  Lever ze in het formaat van de Play Console: `<nl-NL>`, de tekst, `</nl-NL>`.
 - De gebruiker typt het wachtwoord van de uploadsleutel zelf in en uploadt zelf naar Google Play.
 
 ## Git en privacy
@@ -47,6 +52,8 @@ Verder geldt:
 - Commit en push alleen als de gebruiker daarom vraagt.
 - Zet nooit sleutels, wachtwoorden, serienummers, Bluetooth-adressen of privé-e-mailadressen in de repo.
   Gebruik voor commits het noreply-adres van GitHub dat in deze repo is ingesteld.
+- Uitzondering: op de openbare website mag het Gmail-adres van de gebruiker als contactadres staan
+  (besloten op 25 december 2026). Voor commits blijft het noreply-adres gelden.
 - Gebruik in tests en schermafbeeldingen verzonnen gegevens.
 
 ## Herkomst
