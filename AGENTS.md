@@ -43,8 +43,12 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 
 - De gebruiker wil op Windows het liefst alles wat op Ubuntu kan, maar zonder Secure Boot uit te zetten (besloten op
   25 december 2026). Windows laat gewone programma's geen L2CAP-verbinding maken: geluidsmodi en gespreksdetectie
-  vragen een stuurprogramma met een handtekening van Microsoft. Vraag gebruikers nooit om Secure Boot uit
-  te zetten of de testmodus van Windows aan te zetten.
+  vragen een eigen driver.
+- Er is één Windows-versie: `Podbalk.exe`, met de experimentele driver erin. Wie hem niet installeert, houdt de gewone
+  app; die moet altijd zonder driver blijven werken en is de aanbevolen keuze (besloten op 25 december 2026).
+- Podbalk zet nooit zelf Secure Boot uit of de testmodus aan. Wie de driver wil, doet dat zelf. Noem overal waar de driver
+  staat dat beide nodig zijn, dat de pc daardoor minder goed beschermd is, en hoe je het terugdraait. Ook met Secure
+  Boot uit laadt Windows de driver niet zonder testmodus.
 - De app leest alleen het Bluetooth-signaal: per 10%, of per 1% met de sleutel van de AirPods. Podbalk op Ubuntu en
   Android haalt die op en slaat hem als bestand op; op de AirPods 5 blijft hij gelijk na opnieuw koppelen (getest op 25 december 2026).
 - Zet een sleutel nooit in de repo, een logboek of een schermafbeelding. Windows bewaart hem versleuteld (DPAPI) en de
@@ -52,9 +56,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - Op verzoek van de gebruiker (25 december 2026) is er een experimentele driver in `windows/Driver`. Hij opent alleen
   het ene L2CAP-kanaal naar de AirPods en geeft pakketten door; alle logica zit in de app. Vindt de app geen driver, dan
   toont hij de bediening niet en werkt hij zoals altijd.
-- De driver heeft nu alleen een testhandtekening. Test hem uitsluitend in een virtuele machine of op een testcomputer en
-  zet hem niet op de website. Aanbieden kan pas als Microsoft hem heeft ondertekend: dat vraagt een EV-certificaat en
-  een account bij het Windows Hardware Developer Program.
+- De driver heeft een testhandtekening met een sleutel die per build wordt gemaakt en weggegooid. Bewaar die nooit: met
+  zo'n sleutel kan iemand anders drivers maken die deze pc's vertrouwen. Zonder testmodus aanbieden kan pas als Microsoft
+  hem ondertekent: dat vraagt een EV-certificaat en een account bij het Windows Hardware Developer Program.
+- Probeer elke nieuwe driver eerst in de test-VM (`windows/Driver/test-vm.sh`), nooit eerst op een gewone pc.
 - Laat de driver nooit zelf een ander adres of kanaal kiezen op verzoek van een programma.
 - `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).

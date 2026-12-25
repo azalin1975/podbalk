@@ -35,7 +35,7 @@ static class Pictures
                 var texts = new Texts(language);
                 void Main(string name, PodState state, BluetoothStatus bluetooth, DirectState? direct = null)
                 {
-                    var window = new MainWindow(texts) { EarPause = true, HasKey = state.Exact };
+                    var window = new MainWindow(texts, offerDriver: true) { EarPause = true, HasKey = state.Exact };
                     window.Update(state, bluetooth, now, direct ?? new());
                     Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"));
                 }
@@ -53,6 +53,9 @@ static class Pictures
                 Main("zoeken", new PodState(), BluetoothStatus.On);
                 Main("uit", new PodState(), BluetoothStatus.Off);
                 Main("geen", new PodState(), BluetoothStatus.Missing);
+                Save(new DriverWindow(texts, new(SecureBoot: true, TestMode: false, Installed: false)), Path.Combine(folder, $"driver-kan-niet-{language}-{theme}.png"));
+                Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: false)), Path.Combine(folder, $"driver-klaar-{language}-{theme}.png"));
+                Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: true)), Path.Combine(folder, $"driver-aanwezig-{language}-{theme}.png"));
                 Save(new AboutWindow(texts), Path.Combine(folder, $"over-{language}-{theme}.png"));
             }
         }

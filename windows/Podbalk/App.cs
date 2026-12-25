@@ -35,6 +35,8 @@ sealed class App : Application
     static int Main(string[] args)
     {
         if (args is ["--beelden", var folder]) return Pictures.Make(folder);
+        if (args is [DriverSetup.InstallOption]) return DriverSetup.Install();
+        if (args is [DriverSetup.RemoveOption]) return DriverSetup.Remove();
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Podbalk.Toon", out var first);
         if (!first)
         {
@@ -69,6 +71,7 @@ sealed class App : Application
         window.KeyRemoved += RemoveKey;
         window.KeyFetched += FetchKey;
         window.Command += link.Send;
+        window.DriverOpened += () => new DriverWindow(texts, DriverSetup.Now(), link) { Owner = window }.ShowDialog();
         window.EarPauseChanged += value =>
         {
             Storage.EarPause = value;

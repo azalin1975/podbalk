@@ -9,5 +9,6 @@ podbalk-sleutel*.json
 # Driver-kit en bouwresultaat
 windows/Driver/packages/
 windows/Driver/x64/
+windows/Driver/pakket/
 windows/Driver/podbalkaap/
 dist/podbalk-driver-test-*.zip

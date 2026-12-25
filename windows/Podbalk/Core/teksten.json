@@ -698,5 +698,124 @@
     "de": "{0} ({1})",
     "fr": "{0} ({1})",
     "es": "{0} ({1})"
+  },
+  "driver_title": {
+    "nl": "Geluidsmodi op Windows (experimenteel)",
+    "en": "Sound modes on Windows (experimental)",
+    "de": "Geräuschmodi unter Windows (experimentell)",
+    "fr": "Modes audio sous Windows (expérimental)",
+    "es": "Modos de sonido en Windows (experimental)"
+  },
+  "driver_text": {
+    "nl": "Met een extra driver kan Podbalk ook hier de geluidsmodi en gespreksdetectie bedienen en de batterij rechtstreeks uitlezen. Zonder driver blijft Podbalk werken zoals je gewend bent.",
+    "en": "With an extra driver, Podbalk can control the sound modes and conversation detection here too, and read the battery directly. Without the driver, Podbalk keeps working as usual.",
+    "de": "Mit einem zusätzlichen Treiber kann Podbalk auch hier die Geräuschmodi und die Gesprächserkennung steuern und den Akku direkt auslesen. Ohne Treiber funktioniert Podbalk wie gewohnt.",
+    "fr": "Avec un pilote supplémentaire, Podbalk peut aussi contrôler ici les modes audio et la détection des conversations, et lire directement la batterie. Sans pilote, Podbalk fonctionne comme d’habitude.",
+    "es": "Con un controlador adicional, Podbalk también puede controlar aquí los modos de sonido y la detección de conversaciones, y leer la batería directamente. Sin el controlador, Podbalk sigue funcionando como siempre."
+  },
+  "driver_boot_off": {
+    "nl": "Secure Boot staat uit",
+    "en": "Secure Boot is off",
+    "de": "Secure Boot ist aus",
+    "fr": "Secure Boot est désactivé",
+    "es": "Secure Boot está desactivado"
+  },
+  "driver_boot_on": {
+    "nl": "Secure Boot staat aan",
+    "en": "Secure Boot is on",
+    "de": "Secure Boot ist an",
+    "fr": "Secure Boot est activé",
+    "es": "Secure Boot está activado"
+  },
+  "driver_test_on": {
+    "nl": "De testmodus van Windows staat aan",
+    "en": "Windows test mode is on",
+    "de": "Der Testmodus von Windows ist an",
+    "fr": "Le mode test de Windows est activé",
+    "es": "El modo de prueba de Windows está activado"
+  },
+  "driver_test_off": {
+    "nl": "De testmodus van Windows staat uit",
+    "en": "Windows test mode is off",
+    "de": "Der Testmodus von Windows ist aus",
+    "fr": "Le mode test de Windows est désactivé",
+    "es": "El modo de prueba de Windows está desactivado"
+  },
+  "driver_how": {
+    "nl": "Voor deze driver moet Secure Boot uit staan én de testmodus aan. Podbalk verandert dat nooit zelf. Wil je het toch, doe dan dit:\n1. Bewaar je BitLocker-herstelsleutel; Windows kan erom vragen.\n2. Zet Secure Boot uit in de UEFI-instellingen van je pc.\n3. Open Terminal als administrator en voer uit: bcdedit /set testsigning on\n4. Start Windows opnieuw op.",
+    "en": "This driver needs Secure Boot off and test mode on. Podbalk never changes this itself. If you still want it, do this:\n1. Save your BitLocker recovery key; Windows may ask for it.\n2. Turn off Secure Boot in the UEFI settings of your PC.\n3. Open Terminal as administrator and run: bcdedit /set testsigning on\n4. Restart Windows.",
+    "de": "Für diesen Treiber muss Secure Boot aus und der Testmodus an sein. Podbalk ändert das nie selbst. Wenn du es trotzdem möchtest:\n1. Sichere deinen BitLocker-Wiederherstellungsschlüssel; Windows fragt eventuell danach.\n2. Schalte Secure Boot in den UEFI-Einstellungen deines PCs aus.\n3. Öffne das Terminal als Administrator und führe aus: bcdedit /set testsigning on\n4. Starte Windows neu.",
+    "fr": "Ce pilote exige que Secure Boot soit désactivé et le mode test activé. Podbalk ne change jamais cela lui-même. Si vous le souhaitez malgré tout :\n1. Conservez votre clé de récupération BitLocker ; Windows peut la demander.\n2. Désactivez Secure Boot dans les réglages UEFI de votre PC.\n3. Ouvrez le Terminal en tant qu’administrateur et exécutez : bcdedit /set testsigning on\n4. Redémarrez Windows.",
+    "es": "Este controlador necesita Secure Boot desactivado y el modo de prueba activado. Podbalk nunca lo cambia por su cuenta. Si aun así lo quieres:\n1. Guarda tu clave de recuperación de BitLocker; Windows puede pedirla.\n2. Desactiva Secure Boot en los ajustes UEFI de tu PC.\n3. Abre Terminal como administrador y ejecuta: bcdedit /set testsigning on\n4. Reinicia Windows."
+  },
+  "driver_risk": {
+    "nl": "Let op: hiermee is je pc minder goed beschermd tegen schadelijke software. Doe dit niet op een pc van je werk of met gevoelige gegevens. De driver heeft geen handtekening van Microsoft; bij het installeren gaat Windows het testcertificaat van Podbalk vertrouwen. Een fout in een driver kan Windows laten vastlopen.",
+    "en": "Please note: this makes your PC less protected against malicious software. Do not do this on a work PC or one with sensitive data. The driver is not signed by Microsoft; installing it makes Windows trust the Podbalk test certificate. A fault in a driver can crash Windows.",
+    "de": "Achtung: Damit ist dein PC schlechter vor Schadsoftware geschützt. Mach das nicht auf einem Arbeits-PC oder mit sensiblen Daten. Der Treiber hat keine Signatur von Microsoft; beim Installieren vertraut Windows dem Testzertifikat von Podbalk. Ein Fehler in einem Treiber kann Windows abstürzen lassen.",
+    "fr": "Attention : votre PC est alors moins bien protégé contre les logiciels malveillants. Ne le faites pas sur un PC professionnel ou contenant des données sensibles. Le pilote n’est pas signé par Microsoft ; à l’installation, Windows fait confiance au certificat de test de Podbalk. Une erreur dans un pilote peut faire planter Windows.",
+    "es": "Atención: así tu PC queda menos protegido frente al software malicioso. No lo hagas en un PC del trabajo o con datos sensibles. El controlador no está firmado por Microsoft; al instalarlo, Windows confía en el certificado de prueba de Podbalk. Un fallo en un controlador puede bloquear Windows."
+  },
+  "driver_undo": {
+    "nl": "Heb je de driver niet meer nodig? Verwijder hem hier. Voer daarna in Terminal als administrator uit: bcdedit /set testsigning off. Start Windows opnieuw op en zet Secure Boot weer aan.",
+    "en": "No longer need the driver? Remove it here. Then run in Terminal as administrator: bcdedit /set testsigning off. Restart Windows and turn Secure Boot back on.",
+    "de": "Brauchst du den Treiber nicht mehr? Entferne ihn hier. Führe danach im Terminal als Administrator aus: bcdedit /set testsigning off. Starte Windows neu und schalte Secure Boot wieder ein.",
+    "fr": "Vous n’avez plus besoin du pilote ? Supprimez-le ici. Exécutez ensuite dans le Terminal en tant qu’administrateur : bcdedit /set testsigning off. Redémarrez Windows et réactivez Secure Boot.",
+    "es": "¿Ya no necesitas el controlador? Elimínalo aquí. Después ejecuta en Terminal como administrador: bcdedit /set testsigning off. Reinicia Windows y vuelve a activar Secure Boot."
+  },
+  "driver_install": {
+    "nl": "Driver installeren",
+    "en": "Install driver",
+    "de": "Treiber installieren",
+    "fr": "Installer le pilote",
+    "es": "Instalar el controlador"
+  },
+  "driver_remove": {
+    "nl": "Driver verwijderen",
+    "en": "Remove driver",
+    "de": "Treiber entfernen",
+    "fr": "Supprimer le pilote",
+    "es": "Eliminar el controlador"
+  },
+  "driver_busy": {
+    "nl": "Even geduld…",
+    "en": "One moment…",
+    "de": "Einen Moment…",
+    "fr": "Un instant…",
+    "es": "Un momento…"
+  },
+  "driver_installed": {
+    "nl": "De driver is geïnstalleerd. Verbind je AirPods met deze computer om ze te bedienen.",
+    "en": "The driver is installed. Connect your AirPods to this computer to control them.",
+    "de": "Der Treiber ist installiert. Verbinde deine AirPods mit diesem Computer, um sie zu steuern.",
+    "fr": "Le pilote est installé. Connectez vos AirPods à cet ordinateur pour les contrôler.",
+    "es": "El controlador está instalado. Conecta tus AirPods a este ordenador para controlarlos."
+  },
+  "driver_removed": {
+    "nl": "De driver en het testcertificaat zijn verwijderd.",
+    "en": "The driver and the test certificate have been removed.",
+    "de": "Der Treiber und das Testzertifikat wurden entfernt.",
+    "fr": "Le pilote et le certificat de test ont été supprimés.",
+    "es": "Se han eliminado el controlador y el certificado de prueba."
+  },
+  "driver_restart": {
+    "nl": "Start Windows opnieuw op om dit af te ronden.",
+    "en": "Restart Windows to finish.",
+    "de": "Starte Windows neu, um dies abzuschließen.",
+    "fr": "Redémarrez Windows pour terminer.",
+    "es": "Reinicia Windows para terminar."
+  },
+  "driver_refused": {
+    "nl": "Er is niets veranderd: Secure Boot moet uit staan en de testmodus aan.",
+    "en": "Nothing was changed: Secure Boot must be off and test mode on.",
+    "de": "Es wurde nichts geändert: Secure Boot muss aus und der Testmodus an sein.",
+    "fr": "Rien n’a été modifié : Secure Boot doit être désactivé et le mode test activé.",
+    "es": "No se ha cambiado nada: Secure Boot debe estar desactivado y el modo de prueba activado."
+  },
+  "driver_failed": {
+    "nl": "Het is niet gelukt (code {0}).",
+    "en": "That did not work (code {0}).",
+    "de": "Das hat nicht geklappt (Code {0}).",
+    "fr": "L’opération a échoué (code {0}).",
+    "es": "No se ha podido completar (código {0})."
   }
 }

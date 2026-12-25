@@ -28,7 +28,7 @@ sealed class MainWindow : Window
 
     public event Action<bool>? EarPauseChanged;
     public bool EarPause { set => earPause.IsChecked = value; }
-    public event Action? KeyChosen, KeyFetched, KeyRemoved;
+    public event Action? KeyChosen, KeyFetched, KeyRemoved, DriverOpened;
     public event Action<AapCommand>? Command;
 
     /// <summary>Is er een sleutel, dan biedt de knop aan hem te verwijderen.</summary>
@@ -48,7 +48,7 @@ sealed class MainWindow : Window
         keyText.Text = texts[hasKey ? "key_present" : canFetch ? "key_fetch_text" : "key_text"];
     }
 
-    public MainWindow(Texts texts)
+    public MainWindow(Texts texts, bool? offerDriver = null)
     {
         this.texts = texts;
         Title = "Podbalk";
@@ -113,6 +113,13 @@ sealed class MainWindow : Window
         var page = new StackPanel { Margin = new Thickness(20, 12, 20, 20) };
         page.Children.Add(content);
         page.Children.Add(empty);
+        if (offerDriver ?? DriverSetup.Available)
+        {
+            var driver = new Button { Content = texts["driver_title"], HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
+            driver.Click += (_, _) => DriverOpened?.Invoke();
+            page.Children.Add(driver);
+            about.Margin = new Thickness(0, 8, 0, 0);
+        }
         page.Children.Add(about);
         // Op een klein of sterk vergroot scherm past niet alles; dan scrolt de inhoud.
         MaxHeight = SystemParameters.WorkArea.Height;

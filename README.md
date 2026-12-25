@@ -44,8 +44,8 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 
 In `windows/` staat een app die bij de klok staat. Die vangt het Bluetooth-signaal van de AirPods op en toont de
 batterij per 10%, of ze opladen, of ze in je oor zitten, wat ze doen (muziek, gesprek), of het deksel open is en een
-schatting van de luistertijd. Geluidsmodi en gespreksdetectie kunnen niet: Windows laat gewone programma's niet
-rechtstreeks met de AirPods verbinden.
+schatting van de luistertijd. Geluidsmodi en gespreksdetectie kunnen alleen met de driver hieronder:
+Windows laat gewone programma's niet rechtstreeks met de AirPods verbinden.
 
 De muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Dat werkt met
 spelers die op de mediatoetsen reageren, en alleen als de AirPods de geluidsuitgang van Windows zijn. Zolang er muziek
@@ -55,9 +55,10 @@ De batterij per 1% staat versleuteld in het signaal. Podbalk op Ubuntu en Androi
 als bestand (**Sleutel voor Windows opslaan**); open dat in Podbalk op Windows. Daarna herkent de app ook je eigen
 AirPods en negeert hij andere. Op Android moet de telefoon daarvoor rechtstreeks met de AirPods verbonden zijn.
 
-In `windows/Driver` staat een experimentele driver. Daarmee kan de app ook op Windows de geluidsmodi en gespreksdetectie
-bedienen en meet hij de batterij rechtstreeks. Hij heeft nog alleen een testhandtekening, dus een gewone Windows-pc laadt
-hem niet; zie `windows/Driver/LEES-MIJ.txt`.
+In `Podbalk.exe` zit ook een experimentele driver (`windows/Driver`). Daarmee kan de app op Windows de geluidsmodi en
+gespreksdetectie bedienen en meet hij de batterij rechtstreeks. Je installeert en verwijdert hem in de app, via
+**Geluidsmodi op Windows (experimenteel)**. De driver heeft geen handtekening van Microsoft. Windows laadt hem daarom alleen
+met Secure Boot uit én de testmodus aan, en dan is je pc minder goed beschermd. Zonder driver werkt de app gewoon.
 
 De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
 Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):

@@ -9,6 +9,7 @@ permissions:
   contents: read
 jobs:
   bouwen:
+    needs: driver
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
@@ -18,16 +19,37 @@ jobs:
           dotnet-version: 10.0.x
       - name: Rekenregels en vertalingen testen
         run: dotnet run --project windows/Tests
+      - uses: actions/download-artifact@v4
+        with:
+          name: driver-pakket
+          path: windows/Driver/pakket
       - name: Bouwen
         shell: pwsh
         run: |
-          dotnet publish windows/Podbalk -c Release -o uit
+          dotnet publish windows/Podbalk -c Release -o uit "-p:DriverPakket=$pwd/windows/Driver/pakket"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $versie = ([xml](Get-Content windows/Podbalk/Podbalk.csproj)).Project.PropertyGroup.Version
           $naam = "podbalk-windows-$versie-$($env:GITHUB_SHA.Substring(0, 7)).exe"
           Move-Item uit/Podbalk.exe $naam
           Get-FileHash $naam | Format-List
           "NAAM=$naam" >> $env:GITHUB_ENV
+      - name: Driver weigeren en verwijderen
+        shell: pwsh
+        run: |
+          function Start-Podbalk($optie) { (Start-Process ./$env:NAAM -ArgumentList $optie -PassThru -Wait).ExitCode }
+          function Tel-Certificaten { @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object Subject -eq 'CN=Podbalk TEST').Count }
+          function Tel-Drivers { @(Get-ChildItem C:\Windows\INF\oem*.inf | Select-String 'podbalkaap.sys' -List).Count }
+          # Deze machine staat niet in de testmodus, dus er mag niets veranderen.
+          $code = Start-Podbalk '--driver-installeren'
+          "installeren: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
+          if ($code -ne 2 -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'Podbalk had moeten weigeren' }
+          foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel windows\Driver\pakket\podbalk-test.cer | Out-Null }
+          pnputil /add-driver windows\Driver\pakket\podbalkaap.inf
+          "klaargezet: $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
+          if ((Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'klaarzetten mislukt' }
+          $code = Start-Podbalk '--driver-verwijderen'
+          "verwijderen: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
+          if ($code -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'verwijderen mislukt' }
       - name: Schermen tekenen
         shell: pwsh
         run: |
@@ -74,8 +96,8 @@ jobs:
           compression-level: 0
           retention-days: 7
 
-  # Experimentele driver voor de rechtstreekse verbinding. Alleen met een testhandtekening: gewone Windows-computers
-  # laden hem niet, daarvoor moet Microsoft hem ondertekenen.
+  # Experimentele driver voor de rechtstreekse verbinding; zit in Podbalk.exe. Alleen met een testhandtekening: Windows
+  # laadt hem alleen in de testmodus, tenzij Microsoft hem ooit ondertekent.
   driver:
     runs-on: windows-2025
     timeout-minutes: 15
@@ -95,7 +117,7 @@ jobs:
         run: |
           $kit = "windows\Driver\packages"
           function Zoek($naam) { (Get-ChildItem $kit -Recurse -Filter $naam | Where-Object FullName -match '\\x64\\' | Select-Object -First 1).FullName }
-          $map = "podbalk-driver-test"
+          $map = "driver-pakket"
           New-Item $map -ItemType Directory | Out-Null
           foreach ($bestand in 'podbalkaap.sys', 'podbalkaap.inf') {
             Copy-Item (Get-ChildItem windows\Driver\x64 -Recurse -Filter $bestand | Select-Object -First 1).FullName $map
@@ -115,17 +137,16 @@ jobs:
           if ($LASTEXITCODE) { throw 'catalogus mislukt' }
           & $signtool sign /fd sha256 /sha1 $cert.Thumbprint "$map\podbalkaap.cat"
           if ($LASTEXITCODE) { throw 'ondertekenen mislukt' }
-          Copy-Item windows\Driver\*.ps1, windows\Driver\LEES-MIJ.txt $map
           Get-FileHash $map\* | Format-Table Hash, Path -AutoSize | Out-String -Width 200
       - name: Pakket aan Windows aanbieden
         shell: pwsh
         run: |
           # Laden kan hier niet, want er is geen Bluetooth. Wel keurt Windows zo het pakket en de catalogus.
-          foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel podbalk-driver-test\podbalk-test.cer | Out-Null }
-          pnputil /add-driver podbalk-driver-test\podbalkaap.inf
+          foreach ($winkel in 'Root', 'TrustedPublisher') { certutil -addstore $winkel driver-pakket\podbalk-test.cer | Out-Null }
+          pnputil /add-driver driver-pakket\podbalkaap.inf
           if ($LASTEXITCODE) { throw 'Windows weigert het pakket' }
       - uses: actions/upload-artifact@v4
         with:
-          name: driver-test
-          path: podbalk-driver-test
+          name: driver-pakket
+          path: driver-pakket
           retention-days: 7

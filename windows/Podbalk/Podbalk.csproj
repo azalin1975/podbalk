@@ -30,6 +30,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Core/teksten.json" LogicalName="teksten.json" />
     <EmbeddedResource Include="podbalk.ico" LogicalName="podbalk.ico" />
+    <!-- De experimentele driver, gebouwd en ondertekend door windows.yml. Zonder die map biedt de app hem niet aan. -->
+    <EmbeddedResource Include="$(DriverPakket)/*.*" LogicalName="driver/%(Filename)%(Extension)" Condition="'$(DriverPakket)' != ''" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
   </ItemGroup>

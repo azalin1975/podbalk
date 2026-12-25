@@ -19,6 +19,8 @@ sealed class Direct
         new BoundedChannelOptions(8) { FullMode = BoundedChannelFullMode.DropOldest });
     readonly object gate = new();
     DirectState state = new();
+    readonly ManualResetEventSlim allowed = new(true), released = new(true);
+    volatile Pipe? open;
 
     /// <summary>Beide komen niet op de draad van het venster binnen.</summary>
     public event Action<DirectState>? Changed;
@@ -27,6 +29,16 @@ sealed class Direct
     public void Send(AapCommand command) => commands.Writer.TryWrite(command);
 
     public void Start() => new Thread(Run) { IsBackground = true, Name = "AirPods" }.Start();
+
+    /// <summary>Laat de driver los en wacht tot dat gebeurd is, zodat Windows hem kan vervangen of verwijderen.</summary>
+    public void Pause()
+    {
+        allowed.Reset();
+        // Het lezen kan net opnieuw beginnen, dus vaker afbreken tot de verbinding echt dicht is.
+        for (var i = 0; i < 100 && !released.Wait(100); i++) open?.Cancel();
+    }
+
+    public void Resume() => allowed.Set();
 
     void Set(Func<DirectState, DirectState> change)
     {
@@ -45,6 +57,7 @@ sealed class Direct
         var failures = 0;
         while (true)
         {
+            allowed.Wait();
             var parts = Parts();
             var part = parts.FirstOrDefault(Connected);
             if (part == null)
@@ -57,14 +70,22 @@ sealed class Direct
             if (failures == 0) Set(_ => new(DirectStatus.Connecting));
             try
             {
+                released.Reset();
+                if (!allowed.IsSet) continue;
                 using var pipe = new Pipe(part);
+                open = pipe;
                 failures = 0;
                 Talk(pipe);
             }
             catch (IOException e)
             {
                 failures++;
-                Set(_ => new(DirectStatus.Failed, e.Message));
+                Set(_ => new(allowed.IsSet ? DirectStatus.Failed : DirectStatus.Idle, e.Message));
+            }
+            finally
+            {
+                open = null;
+                released.Set();
             }
             Thread.Sleep(TimeSpan.FromSeconds(Math.Min(60, 1 << Math.Min(failures, 6))));
         }
@@ -174,6 +195,11 @@ sealed class Direct
         }
 
         static IOException Error(int code) => new(new Win32Exception(code).Message);
+        public void Cancel()
+        {
+            try { CancelIoEx(handle, IntPtr.Zero); }
+            catch (ObjectDisposedException) { }   // net gesloten: dat was de bedoeling
+        }
         public void Dispose() => handle.Dispose();
     }
 
