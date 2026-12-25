@@ -22,7 +22,7 @@ static class DriverSetup
     const int NoDevice = 259;   // pnputil: geen AirPods gekoppeld; Windows gebruikt de driver zodra die er wel zijn
     const string Prefix = "driver/", Inf = "podbalkaap.inf", Certificate = "podbalk-test.cer";
     const string Subject = "CN=Podbalk TEST";   // ook in windows.yml
-    /// <summary>De driver laat alleen dit bestand binnen; alleen beheerders kunnen het vervangen. Ook in podbalkaap.inx.</summary>
+    /// <summary>De driver laat alleen dit bestand binnen; alleen beheerders kunnen het vervangen. Ook in podbalkaap.c.</summary>
     public static readonly string Home = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Podbalk", "Podbalk.exe");
     static readonly StoreName[] Stores = [StoreName.Root, StoreName.TrustedPublisher];

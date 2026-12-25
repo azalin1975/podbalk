@@ -56,7 +56,7 @@ EVT_WDF_IO_QUEUE_IO_WRITE OnWrite;
 EVT_WDF_IO_QUEUE_IO_STOP OnStop;
 EVT_WDF_REQUEST_COMPLETION_ROUTINE OnTransferred;
 EVT_WDF_WORKITEM OnDisconnect;
-static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request);
+static BOOLEAN CallerAllowed(_In_ WDFREQUEST Request);
 
 #ifdef ALLOC_PRAGMA
 #pragma alloc_text(INIT, DriverEntry)
@@ -242,12 +242,13 @@ typedef struct {
 } NAMES;
 
 /*
- * Vergelijkt het programma dat om toegang vraagt met het pad dat de INF in het register zet. Alleen beheerders kunnen
- * dat pad en het bestand daar veranderen. We zoeken via GLOBAL??, want een gebruiker kan C: voor zichzelf omleggen.
+ * Vergelijkt het programma dat om toegang vraagt met Podbalk.exe in Program Files. Alleen beheerders kunnen dat bestand,
+ * en de plek van Program Files in het register, veranderen. We zoeken via GLOBAL??, want een gebruiker kan C: voor zichzelf omleggen.
  */
-static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request)
+static BOOLEAN CallerAllowed(_In_ WDFREQUEST Request)
 {
-    DECLARE_CONST_UNICODE_STRING(valueName, L"Programma");
+    DECLARE_CONST_UNICODE_STRING(valueName, L"ProgramFilesDir");
+    DECLARE_CONST_UNICODE_STRING(keyName, L"\\Registry\\Machine\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion");
     PEPROCESS process = IoGetRequestorProcess(WdfRequestWdmGetIrp(Request));
     PUNICODE_STRING caller = NULL;
     UNICODE_STRING program, path;
@@ -268,7 +269,7 @@ static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request)
 
     status = SeLocateProcessImageName(process, &caller);
     if (NT_SUCCESS(status))
-        status = WdfDriverOpenParametersRegistryKey(WdfDeviceGetDriver(Device), KEY_READ, WDF_NO_OBJECT_ATTRIBUTES, &key);
+        status = WdfRegistryOpenKey(NULL, &keyName, KEY_READ, WDF_NO_OBJECT_ATTRIBUTES, &key);
     if (NT_SUCCESS(status)) status = WdfStringCreate(NULL, WDF_NO_OBJECT_ATTRIBUTES, &value);
     if (NT_SUCCESS(status)) status = WdfRegistryQueryString(key, &valueName, value);
     if (NT_SUCCESS(status)) {
@@ -276,6 +277,7 @@ static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request)
         RtlInitEmptyUnicodeString(&path, names->Path, sizeof(names->Path));
         status = RtlAppendUnicodeToString(&path, L"\\GLOBAL??\\");
         if (NT_SUCCESS(status)) status = RtlAppendUnicodeStringToString(&path, &program);
+        if (NT_SUCCESS(status)) status = RtlAppendUnicodeToString(&path, L"\\Podbalk\\Podbalk.exe");   /* ook in DriverSetup.cs */
     }
     if (NT_SUCCESS(status)) {
         InitializeObjectAttributes(&attributes, &path, OBJ_KERNEL_HANDLE | OBJ_CASE_INSENSITIVE, NULL, NULL);
@@ -300,7 +302,7 @@ VOID OnOpen(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request, _In_ WDFFILEOBJECT F
     NTSTATUS status;
 
     PAGED_CODE();
-    if (!CallerAllowed(Device, Request)) {
+    if (!CallerAllowed(Request)) {
         WdfRequestComplete(Request, STATUS_ACCESS_DENIED);
         return;
     }

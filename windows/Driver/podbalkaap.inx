@@ -46,11 +46,6 @@ ServiceType   = 1
 StartType     = 3
 ErrorControl  = 1
 ServiceBinary = %13%\podbalkaap.sys
-AddReg        = Program
-
-; Alleen dit programma laat de driver binnen. 16422 is Program Files; ook in DriverSetup.cs.
-[Program]
-HKR,Parameters,Programma,,"%16422%\Podbalk\Podbalk.exe"
 
 [Install.NT.Wdf]
 KmdfService = podbalkaap, WdfSection
