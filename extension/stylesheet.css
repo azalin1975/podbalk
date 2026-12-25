@@ -1,0 +1,39 @@
+.podbalk-label { padding-left: 4px; }
+.podbalk-low { color: #ff7b63; }
+
+.podbalk-card { spacing: 16px; padding: 14px 16px 12px 16px; width: 392px; }
+.podbalk-header { spacing: 14px; }
+.podbalk-badge {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+  border-radius: 99px;
+  padding: 10px;
+}
+.podbalk-badge StIcon { icon-size: 22px; }
+.podbalk-title { font-size: 1.35em; font-weight: bold; }
+
+.podbalk-pods { spacing: 28px; }
+.podbalk-pod { spacing: 4px; width: 92px; }
+.podbalk-ring { width: 62px; height: 62px; color: -st-accent-color; }
+.podbalk-ring.charging { color: #2ec27e; }
+.podbalk-ring.low { color: #ff7b63; }
+.podbalk-pod-icon { icon-size: 22px; }
+.podbalk-level { font-weight: bold; font-size: 1.05em; font-feature-settings: "tnum"; }
+.podbalk-bolt { icon-size: 12px; }
+.podbalk-dim { font-size: 0.9em; }
+.podbalk-line { height: 1px; background-color: rgba(128, 128, 128, 0.35); }
+
+.podbalk-modes { spacing: 6px; }
+.podbalk-mode {
+  border-radius: 14px;
+  padding: 10px 2px;
+  background-color: rgba(128, 128, 128, 0.2);
+  transition-duration: 150ms;
+}
+.podbalk-mode:hover, .podbalk-mode:focus { background-color: rgba(128, 128, 128, 0.35); }
+.podbalk-mode:checked { background-color: -st-accent-color; color: -st-accent-fg-color; }
+.podbalk-mode-content { spacing: 5px; }
+.podbalk-mode-content StIcon { icon-size: 18px; }
+.podbalk-mode-content StLabel { font-size: 0.85em; font-weight: bold; }
+
+.podbalk-info-row { padding-top: 3px; padding-bottom: 3px; font-size: 0.92em; }

@@ -1,0 +1,52 @@
+# Podbalk
+
+Batterijstatus en bediening van AirPods in de bovenbalk van Ubuntu (GNOME), met een los app-venster.
+
+## Wat het doet
+
+- Batterij van het linker- en rechteroortje en het oplaaddoosje
+- Geschatte luistertijd, die zich per geluidsmodus aanpast aan het gemeten verbruik
+- Geluidsmodus kiezen: uit, ruisonderdrukking, transparantie of adaptief
+- Gespreksdetectie, en pauzeren als je een oortje uitdoet
+- Melding bij 20% en 10%
+- Alle apparaatinformatie: model, serienummers, firmware en verbinding
+
+De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk onthoudt de laatste meting.
+
+## Installeren
+
+Nodig: GNOME Shell 48 of nieuwer, BlueZ, WirePlumber (`wpctl`), Python 3 met PyGObject, GTK 4 en libadwaita.
+Koppel de AirPods eerst via de Bluetooth-instellingen.
+
+```bash
+./install.sh
+```
+
+Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
+
+```bash
+./install.sh --uninstall
+```
+
+## Opbouw
+
+| Bestand | Rol |
+|---|---|
+| `podbalkd.py` | Achtergronddienst: praat met de AirPods en biedt de status aan via D-Bus (`org.podbalk.Daemon`) |
+| `extension/` | GNOME-extensie met de widget in de bovenbalk |
+| `podbalk-app.py` | App-venster (GTK 4 / libadwaita) |
+| `install.sh` | Installeert alles voor de huidige gebruiker |
+| `test_podbalkd.py` | Tests: `python3 test_podbalkd.py` |
+
+Logboek van de dienst: `journalctl --user -u podbalk`.
+
+## Getest met
+
+AirPods 5 met draadloos oplaaddoosje (A3439), Ubuntu 26.04 en GNOME 50. Andere modellen zijn niet getest.
+
+## Dank en bronnen
+
+De kennis van het AirPods-protocol komt uit de documentatie en broncode van
+[LibrePods](https://github.com/librepods-org/librepods) (GPL-3.0). Modelnummers en batterijduur komen van Apple.
+
+Podbalk is geen product van Apple. AirPods is een handelsmerk van Apple Inc.

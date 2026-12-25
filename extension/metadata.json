@@ -1,0 +1,7 @@
+{
+  "uuid": "podbalk@podbalk.local",
+  "name": "Podbalk",
+  "description": "Batterij en bediening van AirPods in de bovenbalk",
+  "shell-version": ["48", "49", "50"],
+  "version-name": "1.0"
+}

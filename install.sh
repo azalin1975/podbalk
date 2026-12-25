@@ -1,0 +1,62 @@
+#!/bin/bash
+# Installeert Podbalk voor de huidige gebruiker (geen sudo). Verwijderen: ./install.sh --uninstall
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+APP="$DATA/podbalk"
+EXT="$DATA/gnome-shell/extensions/podbalk@podbalk.local"
+UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/podbalk.service"
+DESKTOP="$DATA/applications/org.podbalk.App.desktop"
+
+if [ "${1:-}" = "--uninstall" ]; then
+    systemctl --user disable --now podbalk.service || true
+    gnome-extensions disable podbalk@podbalk.local || true
+    rm -rf "$APP" "$EXT"
+    rm -f "$UNIT" "$DESKTOP"
+    systemctl --user daemon-reload
+    echo "Podbalk is verwijderd."
+    exit
+fi
+
+mkdir -p "$APP" "$EXT/icons" "$APP/icons" "$(dirname "$UNIT")" "$(dirname "$DESKTOP")"
+install -m 755 podbalkd.py podbalk-app.py "$APP/"
+install -m 644 extension/{metadata.json,extension.js,stylesheet.css} "$EXT/"
+install -m 644 extension/icons/*.svg "$EXT/icons/"
+install -m 644 extension/icons/*.svg "$APP/icons/"
+cat > "$UNIT" <<EOF
+[Unit]
+Description=Podbalk: AirPods-status
+PartOf=graphical-session.target
+After=graphical-session.target
+[Service]
+ExecStart=/usr/bin/python3 -W ignore::DeprecationWarning %h/${APP#"$HOME"/}/podbalkd.py
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=graphical-session.target
+EOF
+cat > "$DESKTOP" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Podbalk
+Comment=Batterij en bediening van AirPods
+Exec=/usr/bin/python3 "$APP/podbalk-app.py"
+Icon=audio-headphones
+Categories=Settings;AudioVideo;Audio;
+Keywords=AirPods;Bluetooth;batterij;
+EOF
+systemctl --user daemon-reload
+systemctl --user reenable podbalk.service
+systemctl --user restart podbalk.service
+# GNOME laadt een nieuwe extensie onder Wayland pas na opnieuw inloggen; zet hem nu vast aan.
+python3 - <<'EOF'
+from gi.repository import Gio
+s = Gio.Settings.new("org.gnome.shell")
+uuid = "podbalk@podbalk.local"
+enabled = s.get_strv("enabled-extensions")
+if uuid not in enabled:
+    s.set_strv("enabled-extensions", [*enabled, uuid])
+s.set_strv("disabled-extensions", [u for u in s.get_strv("disabled-extensions") if u != uuid])
+Gio.Settings.sync()
+EOF
+echo "Klaar. Log uit en weer in om de (nieuwe) widget in de bovenbalk te zien."
