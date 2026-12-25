@@ -53,7 +53,7 @@ de AirPods op en toont de batterij per 10%. Er zijn twee uitvoeringen:
 ```bash
 cd android
 ./gradlew assembleVolledigDebug testVolledigDebugUnitTest   # test-APK en tests
-./onderteken.sh                                             # ondertekende AAB (play) voor Google Play
+./onderteken.sh   # ondertekende AAB voor Google Play: dist/podbalk-play-<versie>-<commit>.aab
 ```
 
 Nodig: JDK 21 en de Android SDK, met `JAVA_HOME` en `ANDROID_HOME` ingesteld.

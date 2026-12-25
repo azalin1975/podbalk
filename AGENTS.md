@@ -1,0 +1,54 @@
+# Afspraken voor Podbalk
+
+Leg elke nieuwe afspraak met de gebruiker meteen in dit bestand vast. Vervalt of verandert een afspraak,
+pas hem hier dan aan in plaats van er een tweede naast te zetten.
+
+## Taal en weergave
+
+- Alle teksten in de app, de widgets en de documentatie zijn Nederlands.
+- De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
+  zijn of er één ontbreekt. Een wisselende weergave is onrustig.
+- De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
+- Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
+
+## Android-uitvoeringen
+
+| Uitvoering | App-ID | Verbinding |
+|---|---|---|
+| `play` | `nl.podbalk` | alleen officiële Android-functies, voor Google Play |
+| `volledig` | `nl.podbalk.volledig` | ook rechtstreeks, via een verborgen Android-functie |
+
+- De app-ID `nl.podbalk` ligt vast na de eerste upload naar Google Play. Wijzig hem niet.
+- De verborgen functie en haar bibliotheek horen alleen in `volledig`. Verberg het gebruik ervan nooit voor Google.
+- `targetSdk` blijft 36 zolang gespreksdetectie het geluid vanaf de achtergrond moet kunnen dempen, tenzij
+  Google Play een hogere versie eist.
+
+## Releasebestanden
+
+Zet in de naam van elk releasebestand altijd de versie en de korte commit-hash (7 tekens), zodat er nooit
+per ongeluk een verkeerde versie wordt geüpload:
+
+- AAB voor Google Play: `podbalk-play-<versie>-<commit>.aab`
+- APK: `podbalk-<uitvoering>-<versie>-<commit>.apk`, met `play` of `volledig` als uitvoering
+
+Verder geldt:
+
+- Bouw een releasebestand alleen van gecommitte code, anders klopt de hash niet.
+- Releasebestanden komen in `dist/`. AAB's en APK's gaan niet in git; het .deb-pakket wel.
+- `android/onderteken.sh` regelt de naam van de AAB en stopt bij niet-gecommitte wijzigingen in `android/`.
+  Behoud dat als je het script aanpast.
+- Verhoog `versionCode` voor elke nieuwe upload naar Google Play.
+- Noem bij het opleveren altijd de volledige bestandsnaam.
+- De gebruiker typt het wachtwoord van de uploadsleutel zelf in en uploadt zelf naar Google Play.
+
+## Git en privacy
+
+- De repo `podbalk` is privé. De openbare website staat in de aparte repo `podbalk-public`.
+- Commit en push alleen als de gebruiker daarom vraagt.
+- Zet nooit sleutels, wachtwoorden, serienummers, Bluetooth-adressen of privé-e-mailadressen in de repo.
+  Gebruik voor commits het noreply-adres van GitHub dat in deze repo is ingesteld.
+- Gebruik in tests en schermafbeeldingen verzonnen gegevens.
+
+## Herkomst
+
+De protocolkennis komt van LibrePods (GPL-3.0); de code is zelf geschreven. Houd de vermelding in `README.md`.
