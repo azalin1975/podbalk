@@ -8,6 +8,8 @@ Eerste versie van Podbalk.
 • Twee widgets: 4x2 en 3x1
 • Geen account, geen reclame, geen internettoegang
 
+Let op: de bediening gebruikt een niet-officiële Android-functie en werkt daarom misschien niet op elk toestel.
+
 Getest met AirPods 5 op een Samsung Galaxy S23+.
 </nl-NL>
 <en-US>
@@ -19,6 +21,8 @@ First version of Podbalk.
 • Estimated listening time
 • Two widgets: 4x2 and 3x1
 • No account, no ads, no internet access
+
+Please note: the controls use an unofficial Android function, so they may not work on every device.
 
 Tested with AirPods 5 on a Samsung Galaxy S23+.
 </en-US>
@@ -32,6 +36,8 @@ Erste Version von Podbalk.
 • Zwei Widgets: 4x2 und 3x1
 • Kein Konto, keine Werbung, kein Internetzugriff
 
+Hinweis: Die Steuerung nutzt eine inoffizielle Android-Funktion und klappt daher evtl. nicht auf jedem Gerät.
+
 Getestet mit AirPods 5 auf einem Samsung Galaxy S23+.
 </de-DE>
 <fr-FR>
@@ -44,6 +50,8 @@ Première version de Podbalk.
 • Deux widgets : 4x2 et 3x1
 • Pas de compte, pas de publicité, pas d’accès à Internet
 
+À noter : les commandes utilisent une fonction Android non officielle et peuvent ne pas marcher sur tous les appareils.
+
 Testé avec des AirPods 5 sur un Samsung Galaxy S23+.
 </fr-FR>
 <es-ES>
@@ -55,6 +63,8 @@ Primera versión de Podbalk.
 • Tiempo de escucha estimado
 • Dos widgets: 4x2 y 3x1
 • Sin cuenta, sin anuncios y sin acceso a internet
+
+Nota: los controles usan una función no oficial de Android y puede que no funcionen en todos los dispositivos.
 
 Probado con AirPods 5 en un Samsung Galaxy S23+.
 </es-ES>

@@ -40,13 +40,14 @@ Alternatieve tekst (Nederlands; vertaal per taal als je hem invult):
 |---|---|
 | Privacybeleid | https://azalin1975.github.io/podbalk-public/privacy/ |
 | Advertenties | Nee, de app bevat geen advertenties |
-| App-toegang | Alle functies zijn beschikbaar zonder speciale toegang (geen account). Zie de toelichting hieronder |
+| Inloggegevens (Sign-in details, eerder App-toegang) | Geen account nodig. Zie de toelichting hieronder |
 | Doelgroep | Voorstel: 13 jaar en ouder. De app is niet gericht op kinderen |
 | Advertentie-ID | Nee, de app gebruikt geen advertentie-ID |
 | Nieuwsapp, overheidsapp | Nee |
 | Financiële functies, gezondheid | Geen |
 
-Toelichting voor de beoordelaars, als de console daar ruimte voor geeft (Engels, want zij lezen meestal geen Nederlands):
+Toelichting voor de beoordelaars (Engels). Er is geen los berichtveld. De verborgen functie staat daarom in de verklaring
+over de voorgronddienst hieronder. Biedt "Inloggegevens" een veld "Any other instructions", zet daar dan ook dit:
 
 > No account is needed. Podbalk shows the battery level that nearby AirPods broadcast over Bluetooth. Without
 > AirPods nearby, the app shows "Searching for AirPods…". Allow "Nearby devices" on first start.
@@ -63,12 +64,18 @@ Die laatste alinea noemt de verborgen functie open en eerlijk. Wijst Google de a
 De app gebruikt `FOREGROUND_SERVICE_CONNECTED_DEVICE`. De console vraagt daarvoor een verklaring en een link naar een video.
 
 - Taak: verbinding met een extern apparaat via Bluetooth (connected device).
-- Beschrijving:
+- Beschrijving van de functie:
 
-> Podbalk keeps a Bluetooth connection open to the user's AirPods while they are connected to the phone. This is needed to
-> show the live battery level, to switch noise control modes from the notification, and to lower the volume when the
-> AirPods report that the user is speaking. The service starts when AirPods connect and stops when they disconnect. If it
-> were interrupted, the controls and conversation detection would stop working.
+> Podbalk keeps a Bluetooth connection open to the user's AirPods while they are connected to the phone. It shows the live
+> battery level, switches noise control modes from the notification, and lowers the volume when the AirPods report that
+> the user is speaking. The service starts when AirPods connect and stops when they disconnect. Android has no public API
+> for this L2CAP channel, so the app calls the non-SDK method BluetoothDevice.createL2capSocket through the open source
+> library AndroidHiddenApiBypass. The app has no internet permission and collects no data.
+
+- Gevolg als de taak wordt uitgesteld of onderbroken:
+
+> The Bluetooth connection to the AirPods closes. The battery level in the notification stops updating, and the noise
+> control buttons and conversation detection stop working until the AirPods reconnect.
 
 - Video (zelf opnemen, ongeveer 30 seconden): AirPods verbinden, de melding tonen, van modus wisselen via de melding,
   AirPods opbergen en laten zien dat de melding verdwijnt. Zet hem bijvoorbeeld als niet-vermelde video op YouTube.
