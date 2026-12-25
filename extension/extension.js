@@ -332,11 +332,9 @@ class PodbalkIndicator extends PanelMenu.Button {
         }
 
         const pods = ['left', 'right'].filter(key => state[`${key}_online`]);
-        const levels = pods.map(key => state[`${key}_level`]);
-        if (levels.length === 2 && levels[0] !== levels[1])
-            this._label.text = `L ${levels[0]}%  R ${levels[1]}%`;
-        else
-            this._label.text = levels.length ? `${levels[0]}%` : '–';
+        // Altijd dezelfde opbouw, zodat de bovenbalk niet verspringt.
+        const level = key => state[`${key}_online`] ? `${state[`${key}_level`]}%` : '–';
+        this._label.text = `L ${level('left')}  R ${level('right')}`;
         toggleClass(this._label, 'podbalk-low', pods.some(
             key => state[`${key}_level`] <= LOW && !state[`${key}_charging`]));
 
