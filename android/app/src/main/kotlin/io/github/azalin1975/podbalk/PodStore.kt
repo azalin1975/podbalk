@@ -48,6 +48,7 @@ class PodStore private constructor(private val context: Context) {
         putLong("case_seen", s.caseSeen)
         putInt("rssi", s.rssi)
         putBoolean("exact", s.exact)
+        for ((mode, hours) in s.hours) putFloat("hours_${mode.name}", hours.toFloat())
     }
 
     private fun load(): PodState {
@@ -58,6 +59,11 @@ class PodStore private constructor(private val context: Context) {
             prefs.getBoolean("left_ear", false), prefs.getBoolean("right_ear", false),
             prefs.getLong("seen", 0), prefs.getLong("case_seen", 0), prefs.getInt("rssi", 0),
             prefs.getBoolean("exact", false),
+            NoiseMode.entries.mapNotNull { mode ->
+                // Via tekst, zodat 5,3 niet als 5,300000190734863 terugkomt.
+                prefs.getFloat("hours_${mode.name}", 0f).toString().toDouble()
+                    .takeIf { it in UsageMeter.HOURS }?.let { mode to it }
+            }.toMap(),
         )
     }
 

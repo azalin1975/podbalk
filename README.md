@@ -42,6 +42,8 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 
 ## Android
 
+Met een rechtstreekse verbinding leert de app net als op Ubuntu per geluidsmodus hoelang een volle lading meegaat.
+
 In `android/` staat een aparte app met widget voor Android 12 en nieuwer. Die vangt het Bluetooth-signaal van
 de AirPods op en toont de batterij per 10%. Er zijn drie uitvoeringen:
 

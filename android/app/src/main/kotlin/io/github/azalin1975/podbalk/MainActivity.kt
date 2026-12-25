@@ -242,6 +242,9 @@ fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(),
                         add(R.string.in_ears to texts.getString(
                             listOf(R.string.ears_none, R.string.ears_one, R.string.ears_both)[it]))
                     }
+                    if (state.model == PodState.AIRPODS_5) direct.mode?.let {
+                        add(R.string.full_charge to texts.fullCharge(state, it))
+                    }
                     direct.info.forEach { add(it) }
                 } else {
                     add(R.string.left to ear(state.leftInEar, state.left))

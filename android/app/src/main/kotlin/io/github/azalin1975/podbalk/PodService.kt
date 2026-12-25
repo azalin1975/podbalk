@@ -14,6 +14,8 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.IntentCompat
 import kotlinx.coroutines.CoroutineScope
@@ -46,11 +48,25 @@ class PodService : Service() {
         .setOnAudioFocusChangeListener { }
         .build()
 
+    private val usage = UsageMeter()
+    @Volatile private var playing = false
+    private val playback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = setPlaying(configs)
+    }
+
+    /** Android geeft hier alleen spelers die nu geluid maken, zonder te zeggen van welke app ze zijn. */
+    private fun setPlaying(configs: List<AudioPlaybackConfiguration>) {
+        playing = configs.any { it.audioAttributes.usage in LISTENING }
+        if (!playing) usage.reset()
+    }
+
     override fun onBind(intent: Intent?) = null
 
     override fun onCreate() {
         super.onCreate()
         audio = getSystemService(AudioManager::class.java)
+        audio.registerAudioPlaybackCallback(playback, null)
+        setPlaying(audio.activePlaybackConfigurations)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW))
         scope.launch {
@@ -121,6 +137,7 @@ class PodService : Service() {
         // Oude opdrachten niet alsnog uitvoeren
         @Suppress("ControlFlowWithEmptyBody")
         while (Direct.commands.tryReceive().isSuccess) { }
+        usage.reset()
         Direct.set(Direct.State(Direct.Status.CONNECTED))
         Scanner.stopBackground(this)
         val sender = scope.launch {
@@ -150,6 +167,19 @@ class PodService : Service() {
         if (event is AapEvent.Info && event.texts.getOrNull(1) in AIRPODS_5_NUMBERS)
             store.update(store.state.value.copy(model = PodState.AIRPODS_5))
         Direct.handle(event)
+        if (event is AapEvent.Battery) learn(event)
+        if (event is AapEvent.InEar && event.count == 0) usage.reset()
+    }
+
+    /** Meet alleen verbruik zolang er echt geluisterd wordt. */
+    private fun learn(battery: AapEvent.Battery) {
+        val store = PodStore.get(this)
+        val pods = store.state.value
+        val direct = Direct.state.value
+        val mode = direct.mode ?: return
+        if (!playing || (direct.inEar ?: 0) == 0 || pods.model != PodState.AIRPODS_5) return
+        val hours = usage.sample(mode, battery, SystemClock.elapsedRealtime(), pods.fullCharge(mode)) ?: return
+        store.update(pods.copy(hours = pods.hours + (mode to hours)))
     }
 
     private fun giveUp(reason: String) {
@@ -159,6 +189,7 @@ class PodService : Service() {
     }
 
     override fun onDestroy() {
+        audio.unregisterAudioPlaybackCallback(playback)
         scope.cancel()
         try {
             socket?.close()   // onderbreekt ook een lopende connect() of read()
@@ -199,6 +230,8 @@ class PodService : Service() {
         private const val NOTIFICATION = 1
         private const val EXTRA_MODE = "mode"
         private const val MAX_FAILURES = 5
+        private val LISTENING = setOf(
+            AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME, AudioAttributes.USAGE_UNKNOWN)
         private val AIRPODS_5_NUMBERS = setOf("A3439", "A3440", "A3441")
 
         /** False als rechtstreeks verbinden niet kan; de aanroeper valt dan terug op het signaal. */

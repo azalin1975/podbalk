@@ -49,7 +49,8 @@ class ScreenTest {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val direct = Direct.State(Direct.Status.CONNECTED, mode = NoiseMode.ADAPTIVE, conversation = true,
             adaptiveLevel = 50, inEar = 2, info = listOf(R.string.model_number to "A3439", R.string.firmware to "90.1"))
-        val exact = state.copy(left = Reading(88, false), right = Reading(87, false), exact = true)
+        val exact = state.copy(left = Reading(88, false), right = Reading(87, false), exact = true,
+            hours = mapOf(NoiseMode.ADAPTIVE to 5.31))
         activity.setContent { PodbalkTheme { Surface { PodScreen(exact, now, direct) } } }
         shadowOf(Looper.getMainLooper()).idle()
         save(activity.window.decorView, "app-verbonden")
@@ -93,12 +94,21 @@ class ScreenTest {
         }
     }
 
+    @Test fun fullChargeNamesItsSource() {
+        val learned = state.copy(hours = mapOf(NoiseMode.ANC to 5.31))
+        val resources = RuntimeEnvironment.getApplication().resources
+        assertEquals("5,3 uur (gemeten)", resources.fullCharge(learned, NoiseMode.ANC))
+        assertEquals("7 uur (volgens Apple)", resources.fullCharge(learned, NoiseMode.OFF))
+        assertEquals("5 uur (schatting)", resources.fullCharge(learned, NoiseMode.ADAPTIVE))
+    }
+
     @Test fun storeSurvivesRestart() {
         val context: Application = RuntimeEnvironment.getApplication()
         // Niet via get(): die houdt één exemplaar vast, ook over tests heen.
         val constructor = PodStore::class.java.getDeclaredConstructor(android.content.Context::class.java)
         constructor.isAccessible = true
-        constructor.newInstance(context).update(state)
-        assertEquals(state, constructor.newInstance(context).state.value)
+        val learned = state.copy(hours = mapOf(NoiseMode.ANC to 5.31, NoiseMode.OFF to 6.8))
+        constructor.newInstance(context).update(learned)
+        assertEquals(learned, constructor.newInstance(context).state.value)
     }
 }

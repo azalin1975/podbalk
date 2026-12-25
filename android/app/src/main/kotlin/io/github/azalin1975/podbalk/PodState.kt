@@ -15,6 +15,8 @@ data class PodState(
     val rssi: Int = 0,
     /** Afkomstig van de rechtstreekse verbinding: per 1% in plaats van per 10%. */
     val exact: Boolean = false,
+    /** Gemeten uren per volle lading; alleen modi waarvoor al iets geleerd is. */
+    val hours: Map<NoiseMode, Double> = emptyMap(),
 ) {
     fun merge(packet: ProximityPacket, rssi: Int, now: Long): PodState {
         val caseKnown = packet.case.level != null
@@ -34,6 +36,7 @@ data class PodState(
             seen = now,
             caseSeen = if (caseKnown) now else if (sameModel) caseSeen else 0,
             rssi = rssi,
+            hours = hours,
         )
     }
 
@@ -49,16 +52,16 @@ data class PodState(
         exact = true,
     )
 
-    /**
-     * Luistertijd in halve uren, van en tot. Zonder bekende geluidsmodus een bereik: van Apples cijfer
-     * met ruisonderdrukking (5 uur) tot dat met alles uit (7 uur).
-     */
+    /** Uren per volle lading: gemeten, of anders Apples cijfer. Voor transparantie en adaptief geldt dat met ANC. */
+    fun fullCharge(mode: NoiseMode) = hours[mode] ?: if (mode == NoiseMode.OFF) 7.0 else 5.0
+
+    /** Luistertijd in halve uren, van en tot. Zonder bekende geluidsmodus een bereik: van ANC tot alles uit. */
     fun listeningTime(mode: NoiseMode? = null): IntRange? {
         if (model != AIRPODS_5) return null
         val level = listOf(left, right).filter { !it.charging }.mapNotNull { it.level }.minOrNull() ?: return null
-        val low = (level * (if (mode == NoiseMode.OFF) 7 else 5) / 100.0 * 2).roundToInt()
-        val high = (level * (if (mode == null || mode == NoiseMode.OFF) 7 else 5) / 100.0 * 2).roundToInt()
-        return low..high
+        val times = (if (mode != null) listOf(mode) else listOf(NoiseMode.ANC, NoiseMode.OFF))
+            .map { (level * fullCharge(it) / 100 * 2).roundToInt() }
+        return times.min()..times.max()
     }
 
     companion object {

@@ -69,6 +69,11 @@
     <string name="minutes_ago">%d min ago</string>
     <string name="hours_ago">%d h ago</string>
     <string name="hours">%s hours</string>
+    <string name="full_charge">Full charge in this mode</string>
+    <string name="with_source" translatable="false">%1$s (%2$s)</string>
+    <string name="source_measured">measured</string>
+    <string name="source_apple">according to Apple</string>
+    <string name="source_estimate">estimate</string>
     <plurals name="days_ago">
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>

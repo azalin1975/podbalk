@@ -66,6 +66,10 @@
     <string name="minutes_ago">vor %d Min.</string>
     <string name="hours_ago">vor %d Std.</string>
     <string name="hours">%s Stunden</string>
+    <string name="full_charge">Volle Ladung in diesem Modus</string>
+    <string name="source_measured">gemessen</string>
+    <string name="source_apple">laut Apple</string>
+    <string name="source_estimate">Schätzung</string>
     <plurals name="days_ago">
         <item quantity="one">vor %d Tag</item>
         <item quantity="other">vor %d Tagen</item>

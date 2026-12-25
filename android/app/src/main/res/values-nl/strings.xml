@@ -66,6 +66,10 @@
     <string name="minutes_ago">%d min geleden</string>
     <string name="hours_ago">%d uur geleden</string>
     <string name="hours">%s uur</string>
+    <string name="full_charge">Volle lading in deze modus</string>
+    <string name="source_measured">gemeten</string>
+    <string name="source_apple">volgens Apple</string>
+    <string name="source_estimate">schatting</string>
     <plurals name="days_ago">
         <item quantity="one">%d dag geleden</item>
         <item quantity="other">%d dagen geleden</item>

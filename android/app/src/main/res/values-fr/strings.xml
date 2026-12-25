@@ -66,6 +66,10 @@
     <string name="minutes_ago">il y a %d min</string>
     <string name="hours_ago">il y a %d h</string>
     <string name="hours">%s heures</string>
+    <string name="full_charge">Pleine charge dans ce mode</string>
+    <string name="source_measured">mesuré</string>
+    <string name="source_apple">selon Apple</string>
+    <string name="source_estimate">estimation</string>
     <plurals name="days_ago">
         <item quantity="one">il y a %d jour</item>
         <item quantity="many">il y a %d jours</item>

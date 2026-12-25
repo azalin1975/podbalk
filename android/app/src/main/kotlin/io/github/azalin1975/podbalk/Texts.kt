@@ -17,6 +17,17 @@ fun Resources.listeningTime(halves: IntRange): String {
     }
 }
 
+/** Bijvoorbeeld "5,3 uur (gemeten)". */
+fun Resources.fullCharge(state: PodState, mode: NoiseMode): String {
+    val hours = NumberFormat.getInstance(configuration.locales[0]).apply { maximumFractionDigits = 1 }
+        .format(state.fullCharge(mode))
+    return getString(R.string.with_source, getString(R.string.hours, hours), getString(when {
+        mode in state.hours -> R.string.source_measured
+        mode == NoiseMode.ANC || mode == NoiseMode.OFF -> R.string.source_apple
+        else -> R.string.source_estimate
+    }))
+}
+
 fun Resources.age(milliseconds: Long): String {
     val minutes = (milliseconds / 60_000).toInt()
     val days = minutes / (24 * 60)

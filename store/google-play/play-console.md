@@ -85,8 +85,8 @@ De app gebruikt `FOREGROUND_SERVICE_CONNECTED_DEVICE`. De console vraagt daarvoo
 - Verzamelt of deelt de app vereiste typen gebruikersgegevens? **Nee.**
 
 De app heeft geen internetrecht en stuurt niets van het toestel. Serienummers van de AirPods staan alleen in het
-werkgeheugen zolang ze verbonden zijn. De laatste batterijstand blijft in de eigen opslag
-van de app; gegevens die alleen op het toestel worden verwerkt, tellen voor Google niet als verzamelen.
+werkgeheugen zolang ze verbonden zijn. De laatste batterijstand en de geleerde batterijduur
+per geluidsmodus blijven in de eigen opslag van de app; gegevens die alleen op het toestel worden verwerkt, tellen voor Google niet als verzamelen.
 
 ## Classificatie van content
 

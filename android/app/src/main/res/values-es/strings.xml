@@ -66,6 +66,10 @@
     <string name="minutes_ago">hace %d min</string>
     <string name="hours_ago">hace %d h</string>
     <string name="hours">%s horas</string>
+    <string name="full_charge">Carga completa en este modo</string>
+    <string name="source_measured">medido</string>
+    <string name="source_apple">según Apple</string>
+    <string name="source_estimate">estimación</string>
     <plurals name="days_ago">
         <item quantity="one">hace %d día</item>
         <item quantity="many">hace %d días</item>
