@@ -703,14 +703,14 @@
     "nl": "Geluidsmodi op Windows (experimenteel)",
     "en": "Sound modes on Windows (experimental)",
     "de": "Geräuschmodi unter Windows (experimentell)",
-    "fr": "Modes audio sous Windows (expérimental)",
+    "fr": "Modes d’écoute sous Windows (expérimental)",
     "es": "Modos de sonido en Windows (experimental)"
   },
   "driver_text": {
     "nl": "Met een extra driver kan Podbalk ook hier de geluidsmodi en gespreksdetectie bedienen en de batterij rechtstreeks uitlezen. Zonder driver blijft Podbalk werken zoals je gewend bent.",
     "en": "With an extra driver, Podbalk can control the sound modes and conversation detection here too, and read the battery directly. Without the driver, Podbalk keeps working as usual.",
     "de": "Mit einem zusätzlichen Treiber kann Podbalk auch hier die Geräuschmodi und die Gesprächserkennung steuern und den Akku direkt auslesen. Ohne Treiber funktioniert Podbalk wie gewohnt.",
-    "fr": "Avec un pilote supplémentaire, Podbalk peut aussi contrôler ici les modes audio et la détection des conversations, et lire directement la batterie. Sans pilote, Podbalk fonctionne comme d’habitude.",
+    "fr": "Avec un pilote supplémentaire, Podbalk peut aussi contrôler ici les modes d’écoute et la détection des conversations, et lire directement la batterie. Sans pilote, Podbalk fonctionne comme d’habitude.",
     "es": "Con un controlador adicional, Podbalk también puede controlar aquí los modos de sonido y la detección de conversaciones, y leer la batería directamente. Sin el controlador, Podbalk sigue funcionando como siempre."
   },
   "driver_boot_off": {
