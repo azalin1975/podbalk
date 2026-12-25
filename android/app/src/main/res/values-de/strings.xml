@@ -62,6 +62,8 @@
     <string name="conversation">Gesprächserkennung</string>
     <string name="conversation_text">Leiser, sobald du sprichst</string>
     <string name="conversation_speaking">Du sprichst: Der Ton ist leiser</string>
+    <string name="ear_pause">Pause beim Herausnehmen</string>
+    <string name="ear_pause_text">Spielt weiter, wenn du sie wieder einsetzt</string>
     <string name="just_now">gerade eben</string>
     <string name="minutes_ago">vor %d Min.</string>
     <string name="hours_ago">vor %d Std.</string>

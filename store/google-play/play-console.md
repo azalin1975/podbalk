@@ -67,8 +67,8 @@ De app gebruikt `FOREGROUND_SERVICE_CONNECTED_DEVICE`. De console vraagt daarvoo
 - Beschrijving van de functie:
 
 > Podbalk keeps a Bluetooth connection open to the user's AirPods while they are connected to the phone. It shows the live
-> battery level, switches noise control modes from the notification, and lowers the volume when the AirPods report that
-> the user is speaking. The service starts when AirPods connect and stops when they disconnect. Android has no public API
+> battery level, switches noise control modes from the notification, lowers the volume when the AirPods report that
+> the user is speaking, and pauses playback when an earbud is taken out. The service starts when AirPods connect and stops when they disconnect. Android has no public API
 > for this L2CAP channel, so the app calls the non-SDK method BluetoothDevice.createL2capSocket through the open source
 > library AndroidHiddenApiBypass. The app has no internet permission and collects no data.
 

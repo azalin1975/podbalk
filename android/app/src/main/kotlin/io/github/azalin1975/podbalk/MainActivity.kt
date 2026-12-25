@@ -166,7 +166,11 @@ private fun App() {
                     stringResource(R.string.searching), stringResource(R.string.searching_text), openAbout)
                 else {
                     val direct by Direct.state.collectAsStateWithLifecycle()
-                    PodScreen(state, now, direct, openAbout, { saveKey = true }) { Direct.send(it) }
+                    var earPause by remember { mutableStateOf(EarPause.enabled(context)) }
+                    PodScreen(state, now, direct, openAbout, { saveKey = true }, earPause, {
+                        EarPause.enable(context, it)
+                        earPause = it
+                    }) { Direct.send(it) }
                 }
             }
         }
@@ -202,7 +206,8 @@ internal fun Badge() = Box(
 @Composable
 fun PodScreen(
     state: PodState, now: Long, direct: Direct.State = Direct.State(), onAbout: () -> Unit = {},
-    onSaveKey: () -> Unit = {}, send: (AapCommand) -> Unit = {},
+    onSaveKey: () -> Unit = {}, earPause: Boolean = true, onEarPause: (Boolean) -> Unit = {},
+    send: (AapCommand) -> Unit = {},
 ) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val fresh = state.isFresh(now)
@@ -242,7 +247,7 @@ fun PodScreen(
         }
         Spacer(Modifier.height(24.dp))
         if (DirectSocket.AVAILABLE) {
-            Controls(direct, onSaveKey, send)
+            Controls(direct, earPause, onEarPause, onSaveKey, send)
             Spacer(Modifier.height(16.dp))
         }
         Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {

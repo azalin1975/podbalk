@@ -12,17 +12,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import androidx.core.content.IntentCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -48,6 +52,7 @@ class PodService : Service() {
         .setOnAudioFocusChangeListener { }
         .build()
 
+    private val ears = Channel<Int>(Channel.CONFLATED)   // alleen de nieuwste stand telt
     private val usage = UsageMeter()
     @Volatile private var playing = false
     private val playback = object : AudioManager.AudioPlaybackCallback() {
@@ -76,6 +81,7 @@ class PodService : Service() {
                 getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification())
             }
         }
+        scope.launch { followEars() }
         // Tijdelijk de audiofocus vragen laat Android de speler zelf dempen, en ook weer herstellen.
         scope.launch {
             Direct.state.map { it.speaking }.distinctUntilChanged().collect { speaking ->
@@ -138,6 +144,7 @@ class PodService : Service() {
         @Suppress("ControlFlowWithEmptyBody")
         while (Direct.commands.tryReceive().isSuccess) { }
         usage.reset()
+        EarPause.current.restart()
         Direct.set(Direct.State(Direct.Status.CONNECTED))
         Scanner.stopBackground(this)
         val sender = scope.launch {
@@ -169,7 +176,70 @@ class PodService : Service() {
             store.update(store.state.value.copy(model = PodState.AIRPODS_5))
         Direct.handle(event)
         if (event is AapEvent.Battery) learn(event)
-        if (event is AapEvent.InEar && event.count == 0) usage.reset()
+        if (event is AapEvent.InEar) {
+            if (event.count == 0) usage.reset()
+            ears.trySend(event.count)
+        }
+    }
+
+    /** Pauzeert als er een oortje uitgaat, en speelt verder als het weer in zit. */
+    private suspend fun followEars() {
+        val ear = EarPause.current
+        for (count in ears) {
+            var inEar: Int? = count
+            while (inEar != null) {
+                val action = ear.update(inEar, SystemClock.elapsedRealtime())
+                if (!EarPause.enabled(this)) break
+                when (action) {
+                    EarPause.Action.NONE -> break
+                    EarPause.Action.PAUSE -> {
+                        if (pauseMusic()) ear.paused(SystemClock.elapsedRealtime())
+                        break
+                    }
+                    EarPause.Action.RESUME -> {
+                        if (onAirPods()) {
+                            if (!musicPlaying()) press(KeyEvent.KEYCODE_MEDIA_PLAY)
+                            ear.forget()
+                            break
+                        }
+                        // Net verbonden: Android zet het geluid zo om. Tot dan niet afspelen, want dat klinkt door de luidspreker.
+                        delay(1_000)
+                        if (Direct.state.value.status != Direct.Status.CONNECTED) break
+                        inEar = ears.tryReceive().getOrNull() ?: inEar
+                    }
+                }
+            }
+        }
+    }
+
+    /** False als er niets te pauzeren viel; dan begint er later ook niets vanzelf. */
+    private suspend fun pauseMusic(): Boolean {
+        if (!musicPlaying() || !onAirPods()) return false
+        press(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        repeat(10) {   // sommige spelers laten het geluid eerst wegsterven
+            delay(300)
+            if (!musicPlaying()) return true
+        }
+        return false
+    }
+
+    private fun musicPlaying() =
+        audio.activePlaybackConfigurations.any { it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA }
+
+    /** Android kan het adres deels verbergen; het einde blijft staan. */
+    private fun onAirPods(): Boolean {
+        val address = socket?.remoteDevice?.address?.takeLast(5) ?: return false
+        val outputs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) audio.getAudioDevicesForAttributes(MUSIC)
+            else audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList()
+        return outputs.any {
+            it.type in setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET) &&
+                it.address.endsWith(address, ignoreCase = true)
+        }
+    }
+
+    /** Dezelfde opdracht als een knop op een koptelefoon; Android geeft hem aan de laatst gebruikte speler. */
+    private fun press(key: Int) {
+        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) audio.dispatchMediaKeyEvent(KeyEvent(action, key))
     }
 
     /** Meet alleen verbruik zolang er echt geluisterd wordt. */
@@ -231,6 +301,7 @@ class PodService : Service() {
         private const val NOTIFICATION = 1
         private const val EXTRA_MODE = "mode"
         private const val MAX_FAILURES = 5
+        private val MUSIC = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
         private val LISTENING = setOf(
             AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME, AudioAttributes.USAGE_UNKNOWN)
         private val AIRPODS_5_NUMBERS = setOf("A3439", "A3440", "A3441")

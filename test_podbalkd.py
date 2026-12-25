@@ -10,6 +10,7 @@ BATTERY = bytes.fromhex("04000400040003020164020104016302010801000401")
 def daemon():
     d = p.Daemon.__new__(p.Daemon)
     d.state, d.ear_pause, d.paused, d.warned = p.empty_state(), True, [], {}
+    d.paused_at, d.paused_by, d.resuming, d.resume_at = 0, None, 0, 0
     d.address, d.cases, d.usage = 'AA', {}, p.Usage()
     d.save_memory, d.publish = mock.Mock(), mock.Mock()
     d.info, d.bluez = {}, {"modalias": "bluetooth:v004Cp2030d215E", "codec": 2}
@@ -39,6 +40,24 @@ class Tests(unittest.TestCase):
         d.players.return_value = []
         d.on_ear(0); d.on_ear(1); self.assertEqual(d.media.call_count, 1)
         d.on_ear(2); d.media.assert_called_with(["speler"], "Play")
+    def test_resume_after_case(self):
+        """In het doosje valt de verbinding weg; daarna gaat de muziek pas verder als het geluid weer naar de AirPods gaat."""
+        d = daemon(); d.generation = d.watch = d.retry = 0; d.sock = None
+        d.wpctl = mock.Mock(return_value="id 5 luidsprekers")
+        d.on_ear(2); d.on_ear(1); d.players.return_value = []; d.on_ear(0)
+        d.close(); d.state = p.empty_state(); d.address = None; d.address = "AA"
+        with mock.patch.object(p.GLib, "timeout_add_seconds", return_value=7) as later:
+            d.on_ear(1); later.assert_not_called()
+            d.close(); d.state = p.empty_state()
+            d.on_ear(2); later.assert_called_once()
+            self.assertEqual(d.media.call_count, 1)
+            d.wpctl.return_value = "bluez_output.AA"
+            d.resume_on_airpods(); d.media.assert_called_with(["speler"], "Play")
+            d.resume_on_airpods(); self.assertEqual(d.media.call_count, 2)
+    def test_no_resume_when_late_or_other_airpods(self):
+        for change in ({"paused_at": -1e9}, {"paused_by": "BB"}):
+            d = daemon(); d.on_ear(2); d.on_ear(1); d.__dict__.update(change)
+            d.on_ear(2); self.assertEqual((d.media.call_count, d.paused), (1, []))
     def test_control(self):
         d = daemon(); d.on_control(p.parse(p.control(p.CTL_MODE, 2))[1])
         self.assertEqual(d.state["mode"], "anc")

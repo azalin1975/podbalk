@@ -1,0 +1,35 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• Je muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet.
+
+Dit werkt als de bediening op je toestel werkt en je speler naar de knoppen van een koptelefoon luistert. Uitzetten kan met de schakelaar Pauzeren bij uitdoen.
+</nl-NL>
+<en-US>
+New in this version:
+
+• Your music pauses when you take an earbud out and resumes when you put it back in within ten minutes.
+
+This works if the controls work on your device and your player responds to headphone buttons. You can turn it off with the Pause when taken out switch.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Deine Musik pausiert, wenn du einen Ohrhörer herausnimmst, und spielt weiter, wenn du ihn innerhalb von zehn Minuten wieder einsetzt.
+
+Das klappt, wenn die Steuerung auf deinem Gerät funktioniert und dein Player auf Kopfhörertasten reagiert. Ausschalten kannst du es mit dem Schalter „Pause beim Herausnehmen“.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Votre musique se met en pause quand vous retirez un écouteur et reprend si vous le remettez dans les dix minutes.
+
+Cela fonctionne si les commandes marchent sur votre appareil et si votre lecteur réagit aux boutons d’un casque. Vous pouvez le désactiver avec l’option Pause au retrait.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• Tu música se pausa cuando te quitas un auricular y continúa si te lo vuelves a poner antes de diez minutos.
+
+Funciona si los controles funcionan en tu dispositivo y tu reproductor responde a los botones de unos auriculares. Puedes desactivarlo con el interruptor Pausar al quitártelos.
+</es-ES>

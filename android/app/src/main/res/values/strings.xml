@@ -65,6 +65,8 @@
     <string name="conversation">Conversation detection</string>
     <string name="conversation_text">Lowers the volume as soon as you speak</string>
     <string name="conversation_speaking">You are speaking: the volume is lowered</string>
+    <string name="ear_pause">Pause when taken out</string>
+    <string name="ear_pause_text">Resumes when you put them back in</string>
     <string name="just_now">just now</string>
     <string name="minutes_ago">%d min ago</string>
     <string name="hours_ago">%d h ago</string>

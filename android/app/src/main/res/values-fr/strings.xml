@@ -62,6 +62,8 @@
     <string name="conversation">Détection des conversations</string>
     <string name="conversation_text">Baisse le son dès que vous parlez</string>
     <string name="conversation_speaking">Vous parlez : le son est baissé</string>
+    <string name="ear_pause">Pause au retrait</string>
+    <string name="ear_pause_text">Reprend quand vous les remettez</string>
     <string name="just_now">à l’instant</string>
     <string name="minutes_ago">il y a %d min</string>
     <string name="hours_ago">il y a %d h</string>
