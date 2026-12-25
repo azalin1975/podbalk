@@ -44,6 +44,7 @@ class PodService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var connection: Job? = null
     @Volatile private var socket: BluetoothSocket? = null
+    private var link: AudioLink? = null
     private lateinit var audio: AudioManager
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(AudioAttributes.Builder()
@@ -100,20 +101,29 @@ class PodService : Service() {
         val device = intent?.let {
             IntentCompat.getParcelableExtra(it, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
         }
-        if (device != null && connection?.isActive != true) connection = scope.launch { run(device) }
+        if (device != null && connection?.isActive != true) {
+            link?.close()
+            val audioLink = AudioLink(this, device, ::closeSocket)
+            link = audioLink
+            connection = scope.launch { run(device, audioLink) }
+        }
         if (connection == null) stopSelf()
         return START_NOT_STICKY
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun run(device: BluetoothDevice) {
+    private suspend fun run(device: BluetoothDevice, link: AudioLink) {
         var failures = 0
         while (scope.isActive) {
             Direct.set(Direct.State(Direct.Status.CONNECTING))
+            // Nooit zelf de AirPods roepen: dat zou ze bij een ander apparaat weghalen.
+            if (!link.await()) return stopSelf()
             try {
                 val current = DirectSocket.create(device)
                 socket = current
                 current.use {
+                    // Liet Android ze net los, dan was er nog geen socket om te sluiten.
+                    if (!link.connected()) throw IOException("net losgelaten")
                     it.connect()
                     failures = 0
                     talk(it)
@@ -259,14 +269,20 @@ class PodService : Service() {
         stopSelf()
     }
 
-    override fun onDestroy() {
-        audio.unregisterAudioPlaybackCallback(playback)
-        scope.cancel()
+    /** Onderbreekt ook een lopende connect() of read(). */
+    private fun closeSocket() {
         try {
-            socket?.close()   // onderbreekt ook een lopende connect() of read()
+            socket?.close()
         } catch (e: IOException) {
             Log.i(TAG, "sluiten: ${e.message}")
         }
+    }
+
+    override fun onDestroy() {
+        audio.unregisterAudioPlaybackCallback(playback)
+        scope.cancel()
+        closeSocket()
+        link?.close()
         audio.abandonAudioFocusRequest(focus)
         getSystemService(NotificationManager::class.java).cancel(NOTIFICATION)
         if (Direct.state.value.status != Direct.Status.FAILED) Direct.set(Direct.State())

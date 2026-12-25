@@ -1,0 +1,30 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• Podbalk houdt je AirPods niet meer vast. Verbind je ze met een ander apparaat, dan haalt de app ze niet meer terug naar je telefoon.
+• Je muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Uitzetten kan met de schakelaar Pauzeren bij uitdoen.
+</nl-NL>
+<en-US>
+New in this version:
+
+• Podbalk no longer holds on to your AirPods. When you connect them to another device, the app no longer pulls them back to your phone.
+• Your music pauses when you take an earbud out and resumes when you put it back in within ten minutes. You can turn it off with the Pause when taken out switch.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Podbalk hält deine AirPods nicht mehr fest. Verbindest du sie mit einem anderen Gerät, holt die App sie nicht mehr zu deinem Smartphone zurück.
+• Deine Musik pausiert, wenn du einen Ohrhörer herausnimmst, und spielt weiter, wenn du ihn innerhalb von zehn Minuten wieder einsetzt. Ausschalten kannst du es mit dem Schalter „Pause beim Herausnehmen“.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Podbalk ne retient plus vos AirPods. Si vous les connectez à un autre appareil, l’app ne les ramène plus vers votre téléphone.
+• Votre musique se met en pause quand vous retirez un écouteur et reprend si vous le remettez dans les dix minutes. Vous pouvez le désactiver avec l’option Pause au retrait.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• Podbalk ya no retiene tus AirPods. Si los conectas a otro dispositivo, la app ya no los devuelve a tu teléfono.
+• Tu música se pausa cuando te quitas un auricular y continúa si te lo vuelves a poner antes de diez minutos. Puedes desactivarlo con el interruptor Pausar al quitártelos.
+</es-ES>

@@ -136,6 +136,10 @@ class ConnectionReceiver : BroadcastReceiver() {
             BluetoothDevice.TRANSPORT_LE) return
         when (intent.action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> device?.let { Scanner.follow(context, it) }
+            // Het geluid kan ook later pas verbonden worden dan Bluetooth zelf.
+            in AudioLink.ACTIONS ->
+                if (intent.getIntExtra(BluetoothProfile.EXTRA_STATE, 0) == BluetoothProfile.STATE_CONNECTED)
+                    device?.let { Scanner.follow(context, it) }
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                 PodService.stop(context)
                 Scanner.stopBackground(context)

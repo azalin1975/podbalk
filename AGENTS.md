@@ -36,6 +36,8 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - De app-ID `nl.podbalk` ligt vast na de eerste upload naar Google Play. Wijzig hem niet.
 - De verborgen functie en haar bibliotheek horen alleen in `play` en `volledig`, via `android/app/src/direct`. Verberg
   het gebruik ervan nooit voor Google.
+- Verbind op geen enkel platform zelf met AirPods die niet al met dat apparaat verbonden zijn, en laat los zodra het geluid
+  naar een ander apparaat gaat. Op Android bewaakt `AudioLink.kt` dat; een eigen poging haalt ze bij het andere apparaat weg.
 - `targetSdk` blijft 36 zolang gespreksdetectie het geluid vanaf de achtergrond moet kunnen dempen, tenzij
   Google Play een hogere versie eist.
 
