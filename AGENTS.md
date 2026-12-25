@@ -63,6 +63,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   hem ondertekent: dat vraagt een EV-certificaat en een account bij het Windows Hardware Developer Program.
 - Probeer elke nieuwe driver eerst in de test-VM (`windows/Driver/test-vm.sh`), nooit eerst op een gewone pc.
 - Laat de driver nooit zelf een ander adres of kanaal kiezen op verzoek van een programma.
+- De driver laat alleen `C:\Program Files\Podbalk\Podbalk.exe` binnen; het installeren van de driver zet Podbalk daar neer.
+  Dat houdt andere programma's tegen, maar niet schadelijke software die zich op Podbalk zelf richt en het proces van
+  Podbalk misbruikt. Beloof dus niet dat niemand anders bij de AirPods kan.
+- Het testcertificaat is 20 jaar geldig. Dat kan alleen omdat de sleutel na elke build verdwijnt.
 - `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
 

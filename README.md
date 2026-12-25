@@ -58,7 +58,8 @@ AirPods en negeert hij andere. Op Android moet de telefoon daarvoor rechtstreeks
 In `Podbalk.exe` zit ook een experimentele driver (`windows/Driver`). Daarmee kan de app op Windows de geluidsmodi en
 gespreksdetectie bedienen en meet hij de batterij rechtstreeks. Je installeert en verwijdert hem in de app, via
 **Geluidsmodi op Windows (experimenteel)**. De driver heeft geen handtekening van Microsoft. Windows laadt hem daarom alleen
-met Secure Boot uit én de testmodus aan, en dan is je pc minder goed beschermd. Zonder driver werkt de app gewoon.
+met Secure Boot uit én de testmodus aan, en dan is je pc minder goed beschermd. Bij het installeren van de driver komt
+Podbalk ook in `C:\Program Files\Podbalk`, want de driver laat andere programma's niet toe. Zonder driver werkt de app gewoon.
 
 De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
 Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
