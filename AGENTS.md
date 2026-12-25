@@ -15,6 +15,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
   zijn of er één ontbreekt, en in elke taal. Een wisselende weergave is onrustig.
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
+- Alle versies hebben een scherm "Over Podbalk" met het versienummer, de maker en koppelingen naar de website, de
+  privacyverklaring en de meldingenpagina, in de taal van de gebruiker. Op Android is het ook bereikbaar voordat je
+  toestemming geeft. Het versienummer op Ubuntu staat alleen in `extension/metadata.json`.
+- Podbalk heeft op Ubuntu hetzelfde icoon als op Android: wit op blauw (#0073E5), in `org.podbalk.App.svg`.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
 
 ## Android-uitvoeringen

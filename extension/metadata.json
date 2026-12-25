@@ -3,5 +3,5 @@
   "name": "Podbalk",
   "description": "Battery and controls for AirPods in the top bar",
   "shell-version": ["48", "49", "50"],
-  "version-name": "1.2.1"
+  "version-name": "1.3.0"
 }

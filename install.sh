@@ -7,23 +7,25 @@ APP="$DATA/podbalk"
 EXT="$DATA/gnome-shell/extensions/podbalk@podbalk.local"
 UNIT="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/podbalk.service"
 DESKTOP="$DATA/applications/org.podbalk.App.desktop"
+ICON="$DATA/icons/hicolor/scalable/apps/org.podbalk.App.svg"
 
 if [ "${1:-}" = "--uninstall" ]; then
     systemctl --user disable --now podbalk.service || true
     gnome-extensions disable podbalk@podbalk.local || true
     rm -rf "$APP" "$EXT"
-    rm -f "$UNIT" "$DESKTOP"
+    rm -f "$UNIT" "$DESKTOP" "$ICON"
     systemctl --user daemon-reload
     echo "Podbalk is verwijderd."
     exit
 fi
 
-mkdir -p "$APP" "$EXT/icons" "$APP/icons" "$(dirname "$UNIT")" "$(dirname "$DESKTOP")"
+mkdir -p "$APP" "$EXT/icons" "$APP/icons" "$(dirname "$UNIT")" "$(dirname "$DESKTOP")" "$(dirname "$ICON")"
 install -m 755 podbalkd.py podbalk-app.py "$APP/"
-install -m 644 podbalk_teksten.py extension/teksten.json "$APP/"
+install -m 644 podbalk_teksten.py extension/{teksten,metadata}.json "$APP/"
 install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
 install -m 644 extension/icons/*.svg "$EXT/icons/"
 install -m 644 extension/icons/*.svg "$APP/icons/"
+install -m 644 org.podbalk.App.svg "$ICON"
 cat > "$UNIT" <<EOF
 [Unit]
 Description=Podbalk: AirPods-status
@@ -46,9 +48,18 @@ Comment[de]=Akku und Steuerung für AirPods
 Comment[fr]=Batterie et commandes des AirPods
 Comment[es]=Batería y controles de los AirPods
 Exec=/usr/bin/python3 "$APP/podbalk-app.py"
-Icon=audio-headphones
+Icon=org.podbalk.App
 Categories=AudioVideo;Audio;
 Keywords=AirPods;Bluetooth;battery;batterij;Akku;batterie;batería;
+Actions=about;
+
+[Desktop Action about]
+Name=About Podbalk
+Name[nl]=Over Podbalk
+Name[de]=Über Podbalk
+Name[fr]=À propos de Podbalk
+Name[es]=Acerca de Podbalk
+Exec=/usr/bin/python3 "$APP/podbalk-app.py" --about
 EOF
 systemctl --user daemon-reload
 systemctl --user reenable podbalk.service

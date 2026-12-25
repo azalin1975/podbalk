@@ -74,4 +74,14 @@
         <item quantity="one">%d dag geleden</item>
         <item quantity="other">%d dagen geleden</item>
     </plurals>
+    <string name="website_url">https://azalin1975.github.io/podbalk-public/</string>
+    <string name="about">Over Podbalk</string>
+    <string name="version">Versie %s</string>
+    <string name="made_by">Gemaakt door %s</string>
+    <string name="website">Website</string>
+    <string name="privacy_policy">Privacyverklaring</string>
+    <string name="report_issue">Vraag stellen of fout melden</string>
+    <string name="thanks_to">Met dank aan %s</string>
+    <string name="not_apple">Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.</string>
+    <string name="close">Sluiten</string>
 </resources>

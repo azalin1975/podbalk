@@ -249,6 +249,11 @@ class PodbalkIndicator extends PanelMenu.Button {
             this.menu.close();
             Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.activate();
         });
+        advanced.menu.addAction(_('Over Podbalk'), () => {
+            this.menu.close();
+            Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.get_app_info()
+                .launch_action('about', global.create_app_launch_context(0, -1));
+        });
         this._advanced = advanced;
 
         this._info = new PopupMenu.PopupSubMenuMenuItem(_('Alle informatie'), true);

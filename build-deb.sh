@@ -2,8 +2,8 @@
 # Bouwt dist/podbalk_<versie>_<commit>_all.deb. Installeren: sudo apt install ./dist/<bestand>
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-VERSION=1.2.1
-SOURCES=(podbalkd.py podbalk-app.py podbalk_teksten.py extension README.md build-deb.sh)
+VERSION="$(python3 -c 'import json; print(json.load(open("extension/metadata.json"))["version-name"])')"
+SOURCES=(podbalkd.py podbalk-app.py podbalk_teksten.py extension org.podbalk.App.svg README.md build-deb.sh)
 # De commit in de naam moet precies zeggen wat erin zit, dus bouw alleen vastgelegde code.
 if [ -n "$(git status --porcelain -- "${SOURCES[@]}")" ]; then
     echo "Er zijn wijzigingen die nog niet zijn gecommit. Commit ze eerst:" >&2
@@ -17,15 +17,17 @@ chmod 755 "$ROOT"
 APP="$ROOT/usr/share/podbalk"
 EXT="$ROOT/usr/share/gnome-shell/extensions/podbalk@podbalk.local"
 UNITS="$ROOT/usr/lib/systemd/user"
+ICONS="$ROOT/usr/share/icons/hicolor/scalable/apps"
 umask 022
-mkdir -p "$APP/icons" "$EXT/icons" "$UNITS/graphical-session.target.wants" \
+mkdir -p "$APP/icons" "$EXT/icons" "$ICONS" "$UNITS/graphical-session.target.wants" \
     "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/doc/podbalk" "$ROOT/DEBIAN"
 
 install -m 755 podbalkd.py podbalk-app.py "$APP/"
-install -m 644 podbalk_teksten.py extension/teksten.json "$APP/"
+install -m 644 podbalk_teksten.py extension/{teksten,metadata}.json "$APP/"
 install -m 644 extension/icons/*.svg "$APP/icons/"
 install -m 644 extension/icons/*.svg "$EXT/icons/"
 install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
+install -m 644 org.podbalk.App.svg "$ICONS/"
 install -m 644 README.md "$ROOT/usr/share/doc/podbalk/"
 ln -s ../share/podbalk/podbalk-app.py "$ROOT/usr/bin/podbalk"
 ln -s ../podbalk.service "$UNITS/graphical-session.target.wants/podbalk.service"
@@ -52,9 +54,18 @@ Comment[de]=Akku und Steuerung für AirPods
 Comment[fr]=Batterie et commandes des AirPods
 Comment[es]=Batería y controles de los AirPods
 Exec=/usr/bin/podbalk
-Icon=audio-headphones
+Icon=org.podbalk.App
 Categories=AudioVideo;Audio;
 Keywords=AirPods;Bluetooth;battery;batterij;Akku;batterie;batería;
+Actions=about;
+
+[Desktop Action about]
+Name=About Podbalk
+Name[nl]=Over Podbalk
+Name[de]=Über Podbalk
+Name[fr]=À propos de Podbalk
+Name[es]=Acerca de Podbalk
+Exec=/usr/bin/podbalk --about
 EOF
 cat > "$ROOT/DEBIAN/control" <<EOF
 Package: podbalk

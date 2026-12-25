@@ -77,5 +77,11 @@
   "Nog ongeveer {} luisteren": {"en": "About {} of listening left", "de": "Noch etwa {} Wiedergabe", "fr": "Encore environ {} d’écoute", "es": "Quedan unas {} de escucha"},
   "{}, laadt op": {"en": "{}, charging", "de": "{}, lädt", "fr": "{}, en charge", "es": "{}, cargando"},
   "Podbalk openen": {"en": "Open Podbalk", "de": "Podbalk öffnen", "fr": "Ouvrir Podbalk", "es": "Abrir Podbalk"},
-  "Laden…": {"en": "Loading…", "de": "Laden…", "fr": "Chargement…", "es": "Cargando…"}
+  "Laden…": {"en": "Loading…", "de": "Laden…", "fr": "Chargement…", "es": "Cargando…"},
+  "Over Podbalk": {"en": "About Podbalk", "de": "Über Podbalk", "fr": "À propos de Podbalk", "es": "Acerca de Podbalk"},
+  "Privacyverklaring": {"en": "Privacy policy", "de": "Datenschutzerklärung", "fr": "Politique de confidentialité", "es": "Política de privacidad"},
+  "Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.": {"en": "Podbalk is not an Apple product and is not affiliated with Apple. AirPods is a trademark of Apple Inc.", "de": "Podbalk ist kein Apple-Produkt und steht in keiner Verbindung zu Apple. AirPods ist eine Marke von Apple Inc.", "fr": "Podbalk n’est pas un produit Apple et n’est pas affilié à Apple. AirPods est une marque d’Apple Inc.", "es": "Podbalk no es un producto de Apple ni está afiliado a Apple. AirPods es una marca de Apple Inc."},
+  "Batterij en bediening van AirPods": {"en": "Battery and controls for AirPods", "de": "Akku und Steuerung für AirPods", "fr": "Batterie et commandes des AirPods", "es": "Batería y controles de los AirPods"},
+  "Met dank aan": {"en": "Thanks to", "de": "Dank an", "fr": "Merci à", "es": "Gracias a"},
+  "Hoofdmenu": {"en": "Main menu", "de": "Hauptmenü", "fr": "Menu principal", "es": "Menú principal"}
 }

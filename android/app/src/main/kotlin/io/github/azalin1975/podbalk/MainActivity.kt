@@ -36,9 +36,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -97,6 +99,8 @@ private fun App() {
     }
     var setup by remember { mutableStateOf(check()) }
     var denied by remember { mutableStateOf(false) }
+    var about by remember { mutableStateOf(false) }
+    val openAbout = { about = true }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         setup = check()
         denied = setup == Setup.PERMISSION
@@ -136,6 +140,7 @@ private fun App() {
             Setup.PERMISSION -> Message(
                 stringResource(R.string.bluetooth_title),
                 stringResource(R.string.bluetooth_text),
+                openAbout,
                 stringResource(if (denied) R.string.open_settings else R.string.allow),
             ) {
                 if (denied) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -144,7 +149,7 @@ private fun App() {
             }
             Setup.BLUETOOTH_OFF -> Message(
                 stringResource(R.string.bluetooth_off), stringResource(R.string.bluetooth_off_text),
-                stringResource(R.string.turn_on),
+                openAbout, stringResource(R.string.turn_on),
             ) { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
             Setup.READY -> {
                 val state by store.state.collectAsStateWithLifecycle()
@@ -156,18 +161,21 @@ private fun App() {
                     }
                 }
                 if (state.seen == 0L) Message(
-                    stringResource(R.string.searching), stringResource(R.string.searching_text))
+                    stringResource(R.string.searching), stringResource(R.string.searching_text), openAbout)
                 else {
                     val direct by Direct.state.collectAsStateWithLifecycle()
-                    PodScreen(state, now, direct) { Direct.send(it) }
+                    PodScreen(state, now, direct, openAbout) { Direct.send(it) }
                 }
             }
         }
     }
+    if (about) AboutDialog { about = false }
 }
 
 @Composable
-private fun Message(title: String, text: String, button: String? = null, onClick: () -> Unit = {}) {
+private fun Message(
+    title: String, text: String, onAbout: () -> Unit, button: String? = null, onClick: () -> Unit = {},
+) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(32.dp),
         Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -177,18 +185,22 @@ private fun Message(title: String, text: String, button: String? = null, onClick
         Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(text, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (button != null) Button(onClick) { Text(button) }
+        TextButton(onAbout) { Text(stringResource(R.string.about)) }
     }
 }
 
 @Composable
-private fun Badge() = Box(
+internal fun Badge() = Box(
     Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary, CircleShape), Alignment.Center,
 ) {
     Icon(painterResource(R.drawable.ic_pods), null, Modifier.size(28.dp), MaterialTheme.colorScheme.onPrimary)
 }
 
 @Composable
-fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(), send: (AapCommand) -> Unit = {}) {
+fun PodScreen(
+    state: PodState, now: Long, direct: Direct.State = Direct.State(), onAbout: () -> Unit = {},
+    send: (AapCommand) -> Unit = {},
+) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val fresh = state.isFresh(now)
     val texts = LocalResources.current
@@ -200,11 +212,12 @@ fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(),
             Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
         ) {
             Badge()
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text("AirPods", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(if (fresh) texts.getString(R.string.nearby)
                     else texts.getString(R.string.last_seen, texts.age(now - state.seen)), color = dim)
             }
+            IconButton(onAbout) { Icon(painterResource(R.drawable.ic_info), stringResource(R.string.about), tint = dim) }
         }
         Spacer(Modifier.height(32.dp))
         Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), Arrangement.SpaceEvenly) {

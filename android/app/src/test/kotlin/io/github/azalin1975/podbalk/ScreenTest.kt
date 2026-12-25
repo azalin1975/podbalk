@@ -56,6 +56,19 @@ class ScreenTest {
         save(activity.window.decorView, "app-verbonden")
     }
 
+    @Test fun about() {
+        for (language in listOf("nl", "en", "de", "fr", "es")) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+            activity.setContent { PodbalkTheme { AboutDialog { } } }
+            shadowOf(Looper.getMainLooper()).idle()
+            val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+            save(dialog.window!!.decorView, "over-$language")
+            val prefix = if (language == "nl") "" else "$language/"
+            assertEquals("https://azalin1975.github.io/podbalk-public/$prefix", activity.getString(R.string.website_url))
+        }
+    }
+
     @Test fun firstStartAsksPermission() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()

@@ -75,4 +75,14 @@
         <item quantity="many">hace %d días</item>
         <item quantity="other">hace %d días</item>
     </plurals>
+    <string name="website_url">https://azalin1975.github.io/podbalk-public/es/</string>
+    <string name="about">Acerca de Podbalk</string>
+    <string name="version">Versión %s</string>
+    <string name="made_by">Creado por %s</string>
+    <string name="website">Sitio web</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="report_issue">Hacer una pregunta o informar de un problema</string>
+    <string name="thanks_to">Gracias a %s</string>
+    <string name="not_apple">Podbalk no es un producto de Apple ni está afiliado a Apple. AirPods es una marca de Apple Inc.</string>
+    <string name="close">Cerrar</string>
 </resources>

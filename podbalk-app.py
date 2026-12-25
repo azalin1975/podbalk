@@ -1,7 +1,9 @@
 #!/usr/bin/python3
 """Podbalk-venster: toont en bedient dezelfde gegevens als de widget in de bovenbalk."""
+import json
 import math
 import os
+import sys
 import time
 
 import gi
@@ -9,12 +11,17 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gsk, Gtk
 
-from podbalk_teksten import _
+from podbalk_teksten import _, language
 
 BUS, PATH = "org.podbalk.Daemon", "/org/podbalk/Daemon"
 HERE = os.path.dirname(os.path.realpath(__file__))
 ICONS = next(d for d in (os.path.join(HERE, "icons"), os.path.join(HERE, "extension", "icons"))
              if os.path.isdir(d))
+with open(next(f for f in (os.path.join(HERE, "metadata.json"), os.path.join(HERE, "extension", "metadata.json"))
+               if os.path.exists(f)), encoding="utf-8") as f:
+    VERSION = json.load(f)["version-name"]
+WEBSITE = "https://azalin1975.github.io/podbalk-public/" + ("" if language == "nl" else f"{language}/")
+ISSUES = "https://github.com/azalin1975/podbalk-public/issues"
 LOW = 20
 EXTENSION = "podbalk@podbalk.local"
 PODS = [("left", _("Links")), ("right", _("Rechts")), ("case", _("Doosje"))]
@@ -114,10 +121,35 @@ class Pod(Gtk.Box):
 
 class App(Adw.Application):
     def __init__(self):
-        super().__init__(application_id="org.podbalk.App")
+        super().__init__(application_id="org.podbalk.App", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.window = None
         self.updating = False
         self.state = None
+
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        about = Gio.SimpleAction(name="about")
+        about.connect("activate", lambda *_args: self.show_about())
+        self.add_action(about)
+
+    def do_command_line(self, command_line):
+        self.activate()
+        if "--about" in command_line.get_arguments():
+            self.show_about()
+        return 0
+
+    def show_about(self):
+        """Versie, maker en koppelingen; de vaste opschriften vertaalt GNOME zelf."""
+        about = Adw.AboutDialog(
+            application_name="Podbalk", application_icon="org.podbalk.App", version=VERSION,
+            developer_name="Alex van Niel", copyright="© 2026 Alex van Niel",
+            website=WEBSITE, issue_url=ISSUES,
+            comments="\n\n".join((
+                _("Batterij en bediening van AirPods"),
+                _("Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc."))))
+        about.add_link(_("Privacyverklaring"), WEBSITE + "privacy/")
+        about.add_acknowledgement_section(_("Met dank aan"), ["LibrePods https://github.com/librepods-org/librepods"])
+        about.present(self.window)
 
     def do_activate(self):
         if self.window:
@@ -211,7 +243,12 @@ class App(Adw.Application):
         self.stack.add_named(page, "page")
         self.toasts = Adw.ToastOverlay(child=self.stack)
         view = Adw.ToolbarView(content=self.toasts)
-        view.add_top_bar(Adw.HeaderBar())
+        menu = Gio.Menu()
+        menu.append(_("Over Podbalk"), "app.about")
+        bar = Adw.HeaderBar()
+        bar.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, primary=True,
+                                    tooltip_text=_("Hoofdmenu")))
+        view.add_top_bar(bar)
         view.add_top_bar(self.widget_banner())
         self.window.set_content(view)
         Adw.StyleManager.get_default().connect(
@@ -338,4 +375,4 @@ class App(Adw.Application):
 
 
 if __name__ == "__main__":
-    raise SystemExit(App().run())
+    raise SystemExit(App().run(sys.argv))
