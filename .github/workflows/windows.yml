@@ -81,10 +81,51 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Driver-kit ophalen
+        run: nuget restore windows\Driver\packages.config -PackagesDirectory windows\Driver\packages
       - name: Driver bouwen
         shell: pwsh
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           & "$vs\MSBuild\Current\Bin\amd64\MSBuild.exe" windows\Driver\podbalkaap.vcxproj /p:Configuration=Release /p:Platform=x64 /v:m /nologo
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Get-ChildItem windows\Driver -Recurse -Include *.sys, *.inf, *.cat | Select-Object FullName, Length | Format-List
+          Get-ChildItem windows\Driver\x64 -Recurse -File | Select-Object -ExpandProperty FullName
+      - name: Pakket controleren en van een testhandtekening voorzien
+        shell: pwsh
+        run: |
+          $kit = "windows\Driver\packages"
+          function Zoek($naam) { (Get-ChildItem $kit -Recurse -Filter $naam | Where-Object FullName -match '\\x64\\' | Select-Object -First 1).FullName }
+          $map = "podbalk-driver-test"
+          New-Item $map -ItemType Directory | Out-Null
+          foreach ($bestand in 'podbalkaap.sys', 'podbalkaap.inf') {
+            Copy-Item (Get-ChildItem windows\Driver\x64 -Recurse -Filter $bestand | Select-Object -First 1).FullName $map
+          }
+          $infverif = Zoek 'infverif.exe'
+          & $infverif /w /v "$map\podbalkaap.inf"
+          if ($LASTEXITCODE) { throw 'INF afgekeurd' }
+          # Eenmalige sleutel: hij verdwijnt met deze machine, dus niemand kan er later iets mee ondertekenen.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Podbalk TEST' -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddMonths(6)
+          Export-Certificate $cert -FilePath "$map\podbalk-test.cer" | Out-Null
+          $signtool = Zoek 'signtool.exe'
+          if (-not $signtool) { $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object FullName -match '\\x64\\' | Select-Object -Last 1).FullName }
+          & $signtool sign /fd sha256 /sha1 $cert.Thumbprint "$map\podbalkaap.sys"
+          if ($LASTEXITCODE) { throw 'ondertekenen mislukt' }
+          $inf2cat = (Get-ChildItem $kit -Recurse -Filter inf2cat.exe | Select-Object -First 1).FullName
+          & $inf2cat /driver:$map /os:10_CO_X64,10_NI_X64,10_GE_X64 /uselocaltime
+          if ($LASTEXITCODE) { throw 'catalogus mislukt' }
+          & $signtool sign /fd sha256 /sha1 $cert.Thumbprint "$map\podbalkaap.cat"
+          if ($LASTEXITCODE) { throw 'ondertekenen mislukt' }
+          Copy-Item windows\Driver\*.ps1, windows\Driver\LEES-MIJ.txt $map
+          Get-FileHash $map\* | Format-Table Hash, Path -AutoSize | Out-String -Width 200
+      - name: Pakket aan Windows aanbieden
+        shell: pwsh
+        run: |
+          # Laden kan hier niet, want er is geen Bluetooth. Wel keurt Windows zo het pakket en de catalogus.
+          foreach ($winkel in 'Root', 'TrustedPublisher') { Import-Certificate podbalk-driver-test\podbalk-test.cer -CertStoreLocation Cert:\LocalMachine\$winkel | Out-Null }
+          pnputil /add-driver podbalk-driver-test\podbalkaap.inf
+          if ($LASTEXITCODE) { throw 'Windows weigert het pakket' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driver-test
+          path: podbalk-driver-test
+          retention-days: 7

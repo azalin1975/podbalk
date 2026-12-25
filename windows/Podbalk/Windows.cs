@@ -21,11 +21,15 @@ sealed class MainWindow : Window
     readonly TextBlock precision = Ui.Text(13), keyText = Ui.Text(12, secondary: true);
     readonly Button key = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
     readonly PodView left, right, box;
-    bool hasKey;
+    readonly Controls controls;
+    readonly StackPanel info = new();
+    string shownInfo = "";
+    bool hasKey, canFetch;
 
     public event Action<bool>? EarPauseChanged;
     public bool EarPause { set => earPause.IsChecked = value; }
-    public event Action? KeyChosen, KeyRemoved;
+    public event Action? KeyChosen, KeyFetched, KeyRemoved;
+    public event Action<AapCommand>? Command;
 
     /// <summary>Is er een sleutel, dan biedt de knop aan hem te verwijderen.</summary>
     public bool HasKey
@@ -33,9 +37,15 @@ sealed class MainWindow : Window
         set
         {
             hasKey = value;
-            key.Content = texts[value ? "key_remove" : "key_choose"];
-            keyText.Text = texts[value ? "key_present" : "key_text"];
+            ShowKey();
         }
+    }
+
+    /// <summary>Met een rechtstreekse verbinding kan de sleutel bij de AirPods zelf vandaan komen.</summary>
+    void ShowKey()
+    {
+        key.Content = texts[hasKey ? "key_remove" : canFetch ? "key_fetch" : "key_choose"];
+        keyText.Text = texts[hasKey ? "key_present" : canFetch ? "key_fetch_text" : "key_text"];
     }
 
     public MainWindow(Texts texts)
@@ -59,12 +69,15 @@ sealed class MainWindow : Window
         content.Children.Add(title);
         content.Children.Add(subtitle);
         content.Children.Add(Ui.Card(battery));
+        controls = new Controls(texts, command => Command?.Invoke(command));
+        content.Children.Add(controls);
         var details = new StackPanel();
         details.Children.Add(Row(texts["activity"], activity));
         details.Children.Add(Row(texts["lid"], lid));
         details.Children.Add(Row(texts["model"], model));
         details.Children.Add(Row(texts["signal"], signal));
         details.Children.Add(Row(texts["precision"], precision));
+        details.Children.Add(info);
         content.Children.Add(Ui.Card(details));
         var pause = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
         pause.Children.Add(Ui.Text(13, text: texts["ear_pause"]));
@@ -80,7 +93,7 @@ sealed class MainWindow : Window
         keyInfo.Children.Add(keyText);
         foreach (TextBlock line in keyInfo.Children)
             (line.HorizontalAlignment, line.TextAlignment) = (HorizontalAlignment.Left, TextAlignment.Left);
-        key.Click += (_, _) => (hasKey ? KeyRemoved : KeyChosen)?.Invoke();
+        key.Click += (_, _) => (hasKey ? KeyRemoved : canFetch ? KeyFetched : KeyChosen)?.Invoke();
         var keyRow = new DockPanel();
         DockPanel.SetDock(key, Dock.Right);
         keyRow.Children.Add(key);
@@ -106,8 +119,11 @@ sealed class MainWindow : Window
         Content = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
     }
 
-    public void Update(PodState state, BluetoothStatus bluetooth, DateTimeOffset now)
+    public void Update(PodState state, BluetoothStatus bluetooth, DateTimeOffset now, DirectState direct)
     {
+        canFetch = direct.Connected;
+        ShowKey();
+        controls.Update(direct);
         var problem = bluetooth switch
         {
             BluetoothStatus.Off => "bluetooth_off",
@@ -126,13 +142,13 @@ sealed class MainWindow : Window
 
         var fresh = state.IsFresh(now);
         title.Text = "AirPods";
-        subtitle.Text = fresh ? texts["nearby"] : texts.Format("last_seen", texts.Age(now - state.Seen!.Value));
+        subtitle.Text = direct.Connected ? texts["connected"] : fresh ? texts["nearby"] : texts.Format("last_seen", texts.Age(now - state.Seen!.Value));
         string Note(Reading pod, bool inEar) => !fresh || pod.Level == null ? "" :
             texts[pod.Charging ? "charging" : inEar ? "in_ear" : "not_in_ear"];
         left.Update(state.Left, fresh, Note(state.Left, state.LeftInEar));
         right.Update(state.Right, fresh, Note(state.Right, state.RightInEar));
         box.Update(state.Case, state.CaseIsFresh(now), state.CaseIsFresh(now) && state.Case.Charging ? texts["charging"] : "");
-        time.Text = texts.ListeningTime(state) ?? "";
+        time.Text = texts.ListeningTime(state, direct.Connected ? direct.Mode : null) ?? "";
         time.Visibility = time.Text == "" ? Visibility.Collapsed : Visibility.Visible;
         caseInfo.Text = state.CaseSeen is { } seen ? texts.Format("case_measured", texts.Age(now - seen)) : texts["case_unknown"];
         activity.Text = texts.Activity(state, now);
@@ -140,6 +156,19 @@ sealed class MainWindow : Window
         model.Text = texts.Model(state.Model);
         precision.Text = texts[state.Exact ? "precision_1" : "precision_10"];
         signal.Text = $"{state.Rssi} dBm";
+        ShowInfo(state, direct);
+    }
+
+    void ShowInfo(PodState state, DirectState direct)
+    {
+        var rows = new List<(string, string)>();
+        if (direct is { Connected: true, Mode: { } mode } && state.Model == PodState.AirPods5) rows.Add(("full_charge", texts.FullCharge(state, mode)));
+        if (direct.Connected) rows.AddRange(direct.Details);
+        var text = string.Join("\n", rows);
+        if (text == shownInfo) return;
+        shownInfo = text;
+        info.Children.Clear();
+        foreach (var (name, value) in rows) info.Children.Add(Row(texts[name], Ui.Text(13, text: value)));
     }
 
     static Grid Row(string label, TextBlock value)

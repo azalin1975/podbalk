@@ -18,6 +18,12 @@ sealed class App : Application
     readonly Scanner scanner = new();
     readonly Media media = new();
     readonly EarPause ear = new();
+    readonly Direct link = new();
+    readonly Ducking ducking = new();
+    readonly UsageMeter usage = new();
+    readonly LowBattery low = new();
+    DirectState direct = new();
+    bool playing, fetching;
     MainWindow window = null!;
     Tray tray = null!;
     PodState state = Storage.Load(), saved = new();
@@ -60,6 +66,8 @@ sealed class App : Application
         window.HasKey = known != null;
         window.KeyChosen += ChooseKey;
         window.KeyRemoved += RemoveKey;
+        window.KeyFetched += FetchKey;
+        window.Command += link.Send;
         window.EarPauseChanged += value =>
         {
             Storage.EarPause = value;
@@ -72,19 +80,22 @@ sealed class App : Application
         tray.About += () => { ShowWindow(); new AboutWindow(texts) { Owner = window }.ShowDialog(); };
         tray.Quit += () => { quitting = true; Shutdown(); };
         SessionEnding += (_, _) => quitting = true;
-        Exit += (_, _) => { Storage.Save(state); tray.Dispose(); };
+        Exit += (_, _) => { ducking.Stop(); Storage.Save(state); tray.Dispose(); };
         ThreadPool.RegisterWaitForSingleObject(show, (_, _) => Dispatcher.BeginInvoke(ShowWindow), null, -1, false);
 
         scanner.Received += (packet, rssi) => Dispatcher.BeginInvoke(() =>
         {
-            state = state.Merge(packet, rssi, DateTimeOffset.UtcNow);
+            state = direct.Connected ? state.MergeDetails(packet, rssi, DateTimeOffset.UtcNow) : state.Merge(packet, rssi, DateTimeOffset.UtcNow);
             Refresh();
-            _ = CheckEars();
+            if (!direct.Connected) _ = CheckEars(state.InEar);
         });
+        link.Changed += value => Dispatcher.BeginInvoke(() => { direct = value; if (!value.Connected) LinkLost(); Refresh(); });
+        link.Received += message => Dispatcher.BeginInvoke(() => Handle(message));
         scanner.StatusChanged += value => Dispatcher.BeginInvoke(() => { bluetooth = value; Refresh(); });
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         clock.Tick += (_, _) =>
         {
+            if (direct.Connected) state = state with { Seen = DateTimeOffset.UtcNow };
             if (state != saved) Storage.Save(saved = state);
             Refresh();
             _ = Follow();
@@ -93,13 +104,70 @@ sealed class App : Application
         Refresh();
         if (!background) ShowWindow();
         _ = Task.Run(scanner.Run);
+        link.Start();
+    }
+
+    void Handle(AapEvent message)
+    {
+        var now = DateTimeOffset.UtcNow;
+        switch (message)
+        {
+            case AapEvent.Battery battery:
+                state = state.Merge(battery, now);
+                if (low.Update(battery) is { } level) tray.Tell(texts["low_battery"] + "\n" + texts.Format("low_battery_text", level));
+                Learn(battery, now);
+                break;
+            case AapEvent.Info info when new DirectState().Handle(info).IsAirPods5:
+                state = state with { Model = PodState.AirPods5 };
+                break;
+            case AapEvent.InEar ear:
+                state = ear.Count switch
+                {
+                    0 => state with { LeftInEar = false, RightInEar = false },
+                    2 => state with { LeftInEar = true, RightInEar = true },
+                    _ => state,   // welk oortje het is, vertelt het signaal
+                };
+                if (ear.Count == 0) usage.Reset();
+                _ = CheckEars(ear.Count);
+                break;
+            case AapEvent.Speech speech:
+                if (!speech.Speaking) ducking.Stop();
+                else _ = Duck();
+                break;
+            case AapEvent.Keys keys when fetching:
+                fetching = false;
+                UseKey(keys.Json);
+                break;
+        }
+        Refresh();
+    }
+
+    void LinkLost()
+    {
+        ducking.Stop();
+        usage.Reset();
+        fetching = false;
+    }
+
+    /// <summary>Alleen als het geluid echt naar de AirPods gaat, en de drager intussen nog praat.</summary>
+    async Task Duck()
+    {
+        if (await Media.OnAirPodsNow() && direct.Speaking) ducking.Start();
+    }
+
+    /// <summary>Meet alleen verbruik zolang er echt geluisterd wordt.</summary>
+    void Learn(AapEvent.Battery battery, DateTimeOffset now)
+    {
+        if (!playing || direct.InEar is null or 0 || direct.Mode is not { } mode || state.Model != PodState.AirPods5) return;
+        if (usage.Sample(mode, battery, now, state.FullCharge(mode)) is { } hours)
+            state = state with { Hours = new(state.Hours) { [mode] = hours } };
     }
 
     void Refresh()
     {
         var now = DateTimeOffset.UtcNow;
         tray.Update(state, bluetooth, now);
-        if (window.IsVisible) window.Update(state, bluetooth, now);
+        if (window.IsVisible) window.Update(state, bluetooth, now, direct);
     }
 
     void Listen() => scanner.Continuous = window.IsVisible || following;
@@ -107,15 +175,18 @@ sealed class App : Application
     /// <summary>Om op tijd te pauzeren luisteren we door zolang er muziek op de AirPods speelt of op hervatten wacht.</summary>
     async Task Follow()
     {
-        following = Storage.EarPause && (ear.Waiting(DateTimeOffset.UtcNow) || await Media.PlayingOnAirPods());
+        playing = (Storage.EarPause || direct.Connected) && await Media.PlayingOnAirPods();
+        if (!playing) usage.Reset();
+        // Rechtstreeks verbonden melden de AirPods het zelf meteen als er een oortje uitgaat.
+        following = !direct.Connected && Storage.EarPause && (playing || ear.Waiting(DateTimeOffset.UtcNow));
         Listen();
     }
 
-    async Task CheckEars()
+    async Task CheckEars(int count)
     {
         if (busy || !Storage.EarPause) return;
         var now = DateTimeOffset.UtcNow;
-        var action = ear.Update(state.InEar, now);
+        var action = ear.Update(count, now);
         if (action == EarAction.None) return;
         busy = true;
         try
@@ -130,11 +201,30 @@ sealed class App : Application
     {
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Podbalk (*.json)|*.json", Title = texts["key_choose"] };
         if (dialog.ShowDialog(window) != true) return;
-        string message;
         try
         {
             var file = new System.IO.FileInfo(dialog.FileName);
-            var json = file.Length < 4096 ? System.IO.File.ReadAllText(dialog.FileName) : "";
+            UseKey(file.Length < 4096 ? System.IO.File.ReadAllText(dialog.FileName) : "");
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { MessageBox.Show(window, e.Message, "Podbalk"); }
+    }
+
+    /// <summary>Vraagt de sleutel op bij de AirPods zelf; <see cref="Handle"/> krijgt het antwoord.</summary>
+    async void FetchKey()
+    {
+        fetching = true;
+        link.Send(new AapCommand.RequestKeys());
+        await Task.Delay(5_000);
+        if (!fetching) return;
+        fetching = false;
+        MessageBox.Show(window, texts["key_missing"], "Podbalk");
+    }
+
+    void UseKey(string json)
+    {
+        string message;
+        try
+        {
             if (PodKey.Parse(json) is { } key)
             {
                 Storage.SaveKey(json);
@@ -165,7 +255,7 @@ sealed class App : Application
     void ShowWindow()
     {
         window.MaxHeight = SystemParameters.WorkArea.Height;
-        window.Update(state, bluetooth, DateTimeOffset.UtcNow);
+        window.Update(state, bluetooth, DateTimeOffset.UtcNow, direct);
         var place = !window.IsVisible;
         window.Show();
         window.WindowState = WindowState.Normal;

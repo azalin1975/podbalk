@@ -18,6 +18,28 @@ public record PodState
     public DateTimeOffset? CaseSeen { get; init; }
     public int Rssi { get; init; }
     public bool Exact { get; init; }
+    /// <summary>Geleerde uren per volle lading; zie <see cref="UsageMeter"/>.</summary>
+    public Dictionary<NoiseMode, double> Hours { get; init; } = [];
+
+    /// <summary>Tot er iets geleerd is: volgens Apple 7 uur met alles uit en 5 uur met ruisonderdrukking; de rest is een schatting.</summary>
+    public double FullCharge(NoiseMode mode) => Hours.TryGetValue(mode, out var hours) ? hours : mode == NoiseMode.Off ? 7 : 5;
+
+    /// <summary>Een stand van de rechtstreekse verbinding: per 1%, en alleen van wat bereikbaar is.</summary>
+    public PodState Merge(AapEvent.Battery battery, DateTimeOffset now) => this with
+    {
+        Left = battery.Left ?? Reading.Unknown,
+        Right = battery.Right ?? Reading.Unknown,
+        Case = battery.Case ?? Case with { Charging = false },
+        CaseSeen = battery.Case != null ? now : CaseSeen,
+        Seen = now,
+        Exact = true,
+    };
+
+    /// <summary>Met een rechtstreekse verbinding telt het signaal alleen nog voor wat daar niet in staat.</summary>
+    public PodState MergeDetails(ProximityPacket packet, int rssi, DateTimeOffset now) => packet.Model != Model ? this : Merge(packet, rssi, now) with
+    {
+        Left = Left, Right = Right, Case = Case, CaseSeen = CaseSeen, Exact = Exact,
+    };
 
     public PodState Merge(ProximityPacket packet, int rssi, DateTimeOffset now)
     {
@@ -38,6 +60,7 @@ public record PodState
             CaseSeen = caseKnown ? now : sameModel ? CaseSeen : null,
             Rssi = rssi,
             Exact = packet.Exact,
+            Hours = Hours,
         };
     }
 
@@ -49,15 +72,16 @@ public record PodState
     public bool? Lid(DateTimeOffset now) => Seen is { } seen && now - seen < LidFresh ? LidOpen : null;
 
     /// <summary>
-    /// Luistertijd in halve uren. Windows kan de geluidsmodus niet uitlezen, dus altijd een bereik:
+    /// Luistertijd in halve uren. Zonder rechtstreekse verbinding is de geluidsmodus onbekend; dan is het een bereik
     /// van ruisonderdrukking (5 uur) tot alles uit (7 uur), volgens Apple.
     /// </summary>
-    public (int From, int To)? ListeningTime()
+    public (int From, int To)? ListeningTime(NoiseMode? mode = null)
     {
         if (Model != AirPods5) return null;
         var levels = new[] { Left, Right }.Where(r => !r.Charging && r.Level != null).Select(r => r.Level!.Value).ToList();
         if (levels.Count == 0) return null;
         int Halves(double hours) => (int)Math.Floor(levels.Min() * hours / 100 * 2 + 0.5);
+        if (mode is { } known) return (Halves(FullCharge(known)), Halves(FullCharge(known)));
         return (Halves(5), Halves(7));
     }
 }

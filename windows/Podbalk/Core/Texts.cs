@@ -51,14 +51,19 @@ public class Texts
 
     public string Lid(PodState state, DateTimeOffset now) => state.Lid(now) is { } open ? this[open ? "lid_open" : "lid_closed"] : "–";
 
-    public string? ListeningTime(PodState state)
+    public string? ListeningTime(PodState state, NoiseMode? mode = null)
     {
-        if (state.ListeningTime() is not var (from, to)) return null;
+        if (state.ListeningTime(mode) is not var (from, to)) return null;
         if (to <= 1) return this["less_than_half_hour"];
         object Hours(int halves) => halves / 2.0;
         var hours = from == to ? Format("hours", Hours(from)) : Format("hours", Format("range", Hours(from), Hours(to)));
         return Format("time_left", hours);
     }
+
+    public static string ModeKey(NoiseMode mode) => "mode_" + mode.ToString().ToLowerInvariant();
+
+    public string FullCharge(PodState state, NoiseMode mode) => Format("source", Format("hours", Math.Round(state.FullCharge(mode), 1)),
+        this[state.Hours.ContainsKey(mode) ? "source_measured" : mode is NoiseMode.Off or NoiseMode.Anc ? "source_apple" : "source_estimate"]);
 
     /// <summary>Links en rechts staan er altijd allebei in, ook als er één ontbreekt.</summary>
     public string Tray(PodState state) =>

@@ -41,7 +41,10 @@ Same("deksel verouderd", null, first.Lid(At(60)));
 Same("deksel zonder oortje erin", null, later.Lid(At(600)));
 Same("oude opslag", Activity.Unknown, System.Text.Json.JsonSerializer.Deserialize<PodState>("{\"Model\":8240}")!.Activity);
 Same("andere AirPods", null, later.Merge(ProximityPacket.Parse(bothInEar)! with { Model = 1 }, -50, At(700)).Case.Level);
-Same("opslaan en laden", later, System.Text.Json.JsonSerializer.Deserialize<PodState>(System.Text.Json.JsonSerializer.Serialize(later)));
+var stored = later with { Hours = new() { [NoiseMode.Anc] = 5.31 } };
+var loaded = System.Text.Json.JsonSerializer.Deserialize<PodState>(System.Text.Json.JsonSerializer.Serialize(stored))!;
+Same("opslaan en laden", stored, loaded with { Hours = stored.Hours });
+Same<double?>("geleerde uren bewaard", 5.31, loaded.FullCharge(NoiseMode.Anc));
 
 PodState With(int? level) => new() { Model = PodState.AirPods5, Left = new(level, false), Right = new(100, false) };
 Same("100%", (10, 14), With(100).ListeningTime());
@@ -112,6 +115,58 @@ Same("vreemde eerst", true, own.Accept(-40, At(0)));
 Same("eigen, zwak", true, own.Accept(-90, At(1), isOwn: true));
 Same("vreemde daarna", false, own.Accept(-40, At(300)));
 Same("eigen lang weg", true, own.Accept(-40, At(700)));
+
+// Pakketten zoals AirPods 5 ze op Linux stuurden; gelijk aan AapTest.kt.
+static byte[] Hex(string text) => Convert.FromHexString(text.Replace(" ", ""));
+static AapEvent? Aap_(string text) => Aap.Parse(Hex(text));
+const string batteryPacket = "04 00 04 00 04 00 03 02 01 63 02 01 04 01 64 01 01 08 01 00 04 01";
+Same<AapEvent?>("batterij", new AapEvent.Battery(new(100, true), new(99, false), null), Aap_(batteryPacket));
+Same<AapEvent?>("modus", new AapEvent.Mode(NoiseMode.Transparency), Aap_("04 00 04 00 09 00 0d 03 00 00 00"));
+Same<AapEvent?>("onbekende modus", null, Aap_("04 00 04 00 09 00 0d 09 00 00 00"));
+Same<AapEvent?>("gespreksdetectie", new AapEvent.Conversation(false), Aap_("04 00 04 00 09 00 28 02 00 00 00"));
+Same<AapEvent?>("adaptief", new AapEvent.AdaptiveLevel(50), Aap_("04 00 04 00 09 00 2e 32 00 00 00"));
+Same<AapEvent?>("beide in", new AapEvent.InEar(2), Aap_("04 00 04 00 06 00 00 00"));
+Same<AapEvent?>("een in", new AapEvent.InEar(1), Aap_("04 00 04 00 06 00 00 02"));
+Same<AapEvent?>("praat", new AapEvent.Speech(true), Aap_("04 00 04 00 4b 00 02 00 01 01"));
+Same<AapEvent?>("praat niet", new AapEvent.Speech(false), Aap_("04 00 04 00 4b 00 02 00 01 09"));
+Same("modus zetten", "0400040009000D04000000", Convert.ToHexString(new AapCommand.SetMode(NoiseMode.Adaptive).Packet));
+Same("gespreksdetectie aan", "04000400090028010000 00".Replace(" ", ""), Convert.ToHexString(new AapCommand.SetConversation(true).Packet));
+Same("sleutel vragen", "0400040030000500", Convert.ToHexString(new AapCommand.RequestKeys().Packet));
+var keysPacket = "04 00 04 00 31 00 02 01 00 10 00 000102030405060708090a0b0c0d0e0f 04 00 10 00 " + string.Concat(Enumerable.Repeat("aa", 16));
+var directKeys = Aap_(keysPacket) as AapEvent.Keys;
+Same("sleutels", "000102030405060708090a0b0c0d0e0f", directKeys?.Irk);
+Same("sleutels bruikbaar", true, PodKey.Parse(directKeys!.Json) != null);
+Same("sleutels niet in tekst", "Keys", directKeys.ToString());
+var infoPacket = Hex("04 00 04 00 1d 00 02 d5 00 04 00").Concat(System.Text.Encoding.UTF8.GetBytes("AirPods\0A3439\0Apple Inc.\0SERIE\090.1\090.1\01.0.0\0x\0LINKS\0RECHTS\0rest")).ToArray();
+var told = new DirectState(DirectStatus.Connected).Handle(Aap.Parse(infoPacket)!);
+Same("gegevens", "model_number=A3439 firmware=90.1 serial=SERIE serial_left=LINKS serial_right=RECHTS", string.Join(" ", told.Details.Select(d => $"{d.Key}={d.Value}")));
+Same("model uit gegevens", true, told.IsAirPods5);
+Same("geen gegevens", "", string.Join("", new DirectState().Details));
+foreach (var whole in new[] { Hex(batteryPacket), Hex(keysPacket), infoPacket })
+    for (var size = 0; size < whole.Length; size++) Aap.Parse(whole.AsSpan(0, size));   // mag nooit een fout geven
+for (var op = 0; op <= 0x60; op++)
+    for (var size = 5; size < 14; size++)
+        foreach (var fill in new byte[] { 0, 0xFF })
+            Aap.Parse([.. new byte[] { 4, 0, 4, 0, (byte)op, 0 }.Concat(Enumerable.Repeat(fill, 12)).Take(size)]);
+Same("eigen wijziging", true, told.Sent(new AapCommand.SetConversation(true)).Conversation);
+Same("modus wacht op bevestiging", null, told.Sent(new AapCommand.SetMode(NoiseMode.Anc)).Mode);
+Same<ulong?>("adres", 0x001122334455, Aap.Address(@"\\?\bthenum#{74ec2172-0bad-4d01-8f77-997b2be0722a}_vid&0001004c_pid&2030#8&1a2b3c4d&0&001122334455_c00000000#{6f0b2b0e-6c0a-4c55-9e0d-5a3b5c1f7a41}"));
+Same<ulong?>("geen adres", null, Aap.Address(@"\\?\usb#vid_8087&pid_0026#5"));
+
+var linkedState = later.Merge(new AapEvent.Battery(new(88, false), new(87, false), null), At(900));
+Same("precies", "88 87 50 True", $"{linkedState.Left.Level} {linkedState.Right.Level} {linkedState.Case.Level} {linkedState.Exact}");
+var detailed = linkedState.MergeDetails(ProximityPacket.Parse(rightSends)!, -50, At(901));
+Same("signaal laat stand met rust", "88 87 50 True -50", $"{detailed.Left.Level} {detailed.Right.Level} {detailed.Case.Level} {detailed.Exact} {detailed.Rssi}");
+Same("luistertijd met modus", (9, 9), linkedState.ListeningTime(NoiseMode.Anc));
+
+static AapEvent.Battery Pods(int left, int right) => new(new(left, false), new(right, false), null);
+var meter = new UsageMeter();
+double? learned = null;
+for (var percent = 80; percent >= 74; percent--) learned = meter.Sample(NoiseMode.Anc, Pods(percent, 90), At((80 - percent) * 180), 5);
+Same<double?>("geleerd", 5, learned);   // 5% in 15 minuten is 5 uur per volle lading
+Same<double?>("andere modus begint opnieuw", null, meter.Sample(NoiseMode.Off, Pods(73, 90), At(9999), 7));
+var warn = new LowBattery();
+Same("waarschuwingen", "- 20 - 10 - - 19", string.Join(" ", new[] { 21, 20, 15, 10, 9, 60, 19 }.Select(level => warn.Update(Pods(level, 90))?.ToString() ?? "-")));
 
 var paired = PairedModels.Parse(["{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2030", "Dev_001122334455",
     "{0000110b-0000-1000-8000-00805f9b34fb}_VID&00010075_PID&a013", "{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004C_PID&7805"]);

@@ -33,14 +33,21 @@ static class Pictures
             foreach (var language in Texts.Languages)
             {
                 var texts = new Texts(language);
-                void Main(string name, PodState state, BluetoothStatus bluetooth)
+                void Main(string name, PodState state, BluetoothStatus bluetooth, DirectState? direct = null)
                 {
                     var window = new MainWindow(texts) { EarPause = true, HasKey = state.Exact };
-                    window.Update(state, bluetooth, now);
+                    window.Update(state, bluetooth, now, direct ?? new());
                     Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"));
                 }
                 Main("hoofd", wearing, BluetoothStatus.On);
                 Main("precies", exact, BluetoothStatus.On);
+                var linked = new DirectState(DirectStatus.Connected)
+                {
+                    Mode = NoiseMode.Adaptive, AdaptiveLevel = 50, Conversation = true, InEar = 2,
+                    Info = ["AirPods", "A3439", "Apple Inc.", "", "90.1"],
+                };
+                Main("bediening", exact with { Hours = new() { [NoiseMode.Adaptive] = 5.31 } }, BluetoothStatus.On, linked);
+                Main("los", wearing, BluetoothStatus.On, new(DirectStatus.Idle));
                 Main("laden", charging, BluetoothStatus.On);
                 Main("oud", wearing with { Seen = now.AddHours(-3), CaseSeen = null, Case = Reading.Unknown }, BluetoothStatus.On);
                 Main("zoeken", new PodState(), BluetoothStatus.On);

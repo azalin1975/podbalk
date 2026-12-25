@@ -446,5 +446,250 @@
     "de": "Schließen",
     "fr": "Fermer",
     "es": "Cerrar"
+  },
+  "modes": {
+    "nl": "Geluidsmodi",
+    "en": "Sound modes",
+    "de": "Geräuschmodi",
+    "fr": "Modes d’écoute",
+    "es": "Modos de sonido"
+  },
+  "mode_off": {
+    "nl": "Uit",
+    "en": "Off",
+    "de": "Aus",
+    "fr": "Désactivé",
+    "es": "Desactivado"
+  },
+  "mode_anc": {
+    "nl": "ANC",
+    "en": "ANC",
+    "de": "ANC",
+    "fr": "ANC",
+    "es": "ANC"
+  },
+  "mode_transparency": {
+    "nl": "Transparant",
+    "en": "Transparent",
+    "de": "Transparenz",
+    "fr": "Transparence",
+    "es": "Ambiente"
+  },
+  "mode_adaptive": {
+    "nl": "Adaptief",
+    "en": "Adaptive",
+    "de": "Adaptiv",
+    "fr": "Adaptatif",
+    "es": "Adaptativo"
+  },
+  "connecting_long": {
+    "nl": "Verbinden met je AirPods…",
+    "en": "Connecting to your AirPods…",
+    "de": "Verbindung mit deinen AirPods wird hergestellt…",
+    "fr": "Connexion à vos AirPods…",
+    "es": "Conectando con tus AirPods…"
+  },
+  "connect_failed_reason": {
+    "nl": "Verbinden lukt niet ({0})",
+    "en": "Could not connect ({0})",
+    "de": "Verbindung fehlgeschlagen ({0})",
+    "fr": "Échec de la connexion ({0})",
+    "es": "No se ha podido conectar ({0})"
+  },
+  "adaptive_level": {
+    "nl": "Omgevingsgeluid bij Adaptief",
+    "en": "Ambient sound in Adaptive",
+    "de": "Umgebungsgeräusche bei Adaptiv",
+    "fr": "Sons ambiants en mode Adaptatif",
+    "es": "Sonido ambiente en Adaptativo"
+  },
+  "level_less": {
+    "nl": "Minder",
+    "en": "Less",
+    "de": "Weniger",
+    "fr": "Moins",
+    "es": "Menos"
+  },
+  "level_default": {
+    "nl": "Standaard",
+    "en": "Default",
+    "de": "Standard",
+    "fr": "Standard",
+    "es": "Estándar"
+  },
+  "level_more": {
+    "nl": "Meer",
+    "en": "More",
+    "de": "Mehr",
+    "fr": "Plus",
+    "es": "Más"
+  },
+  "conversation": {
+    "nl": "Gespreksdetectie",
+    "en": "Conversation detection",
+    "de": "Gesprächserkennung",
+    "fr": "Détection des conversations",
+    "es": "Detección de conversaciones"
+  },
+  "conversation_text": {
+    "nl": "Geluid zachter zodra je praat",
+    "en": "Lowers the volume as soon as you speak",
+    "de": "Leiser, sobald du sprichst",
+    "fr": "Baisse le son dès que vous parlez",
+    "es": "Baja el volumen en cuanto hablas"
+  },
+  "conversation_speaking": {
+    "nl": "Je praat: het geluid staat zachter",
+    "en": "You are speaking: the volume is lowered",
+    "de": "Du sprichst: Der Ton ist leiser",
+    "fr": "Vous parlez : le son est baissé",
+    "es": "Estás hablando: el volumen está más bajo"
+  },
+  "connected": {
+    "nl": "Verbonden",
+    "en": "Connected",
+    "de": "Verbunden",
+    "fr": "Connecté",
+    "es": "Conectado"
+  },
+  "in_ears": {
+    "nl": "In je oren",
+    "en": "In your ears",
+    "de": "In den Ohren",
+    "fr": "Dans vos oreilles",
+    "es": "En tus oídos"
+  },
+  "ears_none": {
+    "nl": "Geen",
+    "en": "None",
+    "de": "Keiner",
+    "fr": "Aucun",
+    "es": "Ninguno"
+  },
+  "ears_one": {
+    "nl": "Eén oortje",
+    "en": "One earbud",
+    "de": "Ein Ohrhörer",
+    "fr": "Un écouteur",
+    "es": "Un auricular"
+  },
+  "ears_both": {
+    "nl": "Beide oortjes",
+    "en": "Both earbuds",
+    "de": "Beide Ohrhörer",
+    "fr": "Les deux écouteurs",
+    "es": "Los dos auriculares"
+  },
+  "model_number": {
+    "nl": "Modelnummer",
+    "en": "Model number",
+    "de": "Modellnummer",
+    "fr": "Numéro de modèle",
+    "es": "Número de modelo"
+  },
+  "firmware": {
+    "nl": "Firmware",
+    "en": "Firmware",
+    "de": "Firmware",
+    "fr": "Firmware",
+    "es": "Firmware"
+  },
+  "serial": {
+    "nl": "Serienummer",
+    "en": "Serial number",
+    "de": "Seriennummer",
+    "fr": "Numéro de série",
+    "es": "Número de serie"
+  },
+  "serial_left": {
+    "nl": "Serienummer links",
+    "en": "Serial number left",
+    "de": "Seriennummer links",
+    "fr": "Numéro de série gauche",
+    "es": "Número de serie izquierdo"
+  },
+  "serial_right": {
+    "nl": "Serienummer rechts",
+    "en": "Serial number right",
+    "de": "Seriennummer rechts",
+    "fr": "Numéro de série droite",
+    "es": "Número de serie derecho"
+  },
+  "full_charge": {
+    "nl": "Volle lading in deze modus",
+    "en": "Full charge in this mode",
+    "de": "Volle Ladung in diesem Modus",
+    "fr": "Pleine charge dans ce mode",
+    "es": "Carga completa en este modo"
+  },
+  "source_measured": {
+    "nl": "gemeten",
+    "en": "measured",
+    "de": "gemessen",
+    "fr": "mesuré",
+    "es": "medido"
+  },
+  "source_apple": {
+    "nl": "volgens Apple",
+    "en": "according to Apple",
+    "de": "laut Apple",
+    "fr": "selon Apple",
+    "es": "según Apple"
+  },
+  "source_estimate": {
+    "nl": "schatting",
+    "en": "estimate",
+    "de": "Schätzung",
+    "fr": "estimation",
+    "es": "estimación"
+  },
+  "key_missing": {
+    "nl": "Deze AirPods geven geen sleutel af",
+    "en": "These AirPods do not provide a key",
+    "de": "Diese AirPods geben keinen Schlüssel heraus",
+    "fr": "Ces AirPods ne fournissent pas de clé",
+    "es": "Estos AirPods no facilitan ninguna clave"
+  },
+  "connect_first": {
+    "nl": "Verbind je AirPods met deze computer om ze te bedienen.",
+    "en": "Connect your AirPods to this computer to control them.",
+    "de": "Verbinde deine AirPods mit diesem Computer, um sie zu steuern.",
+    "fr": "Connectez vos AirPods à cet ordinateur pour les contrôler.",
+    "es": "Conecta tus AirPods a este ordenador para controlarlos."
+  },
+  "low_battery": {
+    "nl": "AirPods bijna leeg",
+    "en": "AirPods battery low",
+    "de": "AirPods fast leer",
+    "fr": "AirPods presque déchargés",
+    "es": "AirPods con poca batería"
+  },
+  "low_battery_text": {
+    "nl": "Nog {0}% batterij over.",
+    "en": "{0}% battery left.",
+    "de": "Noch {0} % Akku übrig.",
+    "fr": "Il reste {0} % de batterie.",
+    "es": "Queda un {0} % de batería."
+  },
+  "key_fetch": {
+    "nl": "Ophalen",
+    "en": "Get",
+    "de": "Abrufen",
+    "fr": "Récupérer",
+    "es": "Obtener"
+  },
+  "key_fetch_text": {
+    "nl": "Haal de sleutel op bij je AirPods, ook voor als ze niet verbonden zijn",
+    "en": "Get the key from your AirPods, also for when they are not connected",
+    "de": "Rufe den Schlüssel von deinen AirPods ab, auch für die Zeit ohne Verbindung",
+    "fr": "Récupérez la clé de vos AirPods, utile aussi quand ils ne sont pas connectés",
+    "es": "Obtén la clave de tus AirPods, también para cuando no estén conectados"
+  },
+  "source": {
+    "nl": "{0} ({1})",
+    "en": "{0} ({1})",
+    "de": "{0} ({1})",
+    "fr": "{0} ({1})",
+    "es": "{0} ({1})"
   }
 }

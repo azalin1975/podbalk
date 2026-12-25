@@ -1,0 +1,9 @@
+Podbalk-driver, TESTVERSIE
+
+Alleen voor een virtuele machine of testcomputer. Gebruik hem niet op je gewone pc.
+
+Deze driver heeft een testhandtekening. Windows laadt hem alleen in de testmodus, en die werkt niet
+samen met Secure Boot. Op een gewone Windows-pc blijft Secure Boot aan; daar werkt deze driver dus niet.
+
+Installeren:  PowerShell als administrator, .\installeer-test.ps1
+Verwijderen:  PowerShell als administrator, .\verwijder-test.ps1

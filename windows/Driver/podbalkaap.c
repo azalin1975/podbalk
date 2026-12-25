@@ -19,7 +19,6 @@
 #define TAG 'klbP'
 #define PSM_AAP 0x1001
 #define CONNECT_TIMEOUT_S 15
-#define CLOSE_TIMEOUT_S 5
 
 /* {6F0B2B0E-6C0A-4C55-9E0D-5A3B5C1F7A41}; ook in Direct.cs */
 DEFINE_GUID(GUID_PODBALK_AAP, 0x6f0b2b0e, 0x6c0a, 0x4c55, 0x9e, 0x0d, 0x5a, 0x3b, 0x5c, 0x1f, 0x7a, 0x41);
@@ -31,6 +30,7 @@ typedef struct {
     BTH_PROFILE_DRIVER_INTERFACE Bth;
     BTH_ADDR Address;
     WDFWORKITEM Disconnect;
+    struct _BRB_L2CA_CLOSE_CHANNEL *Close;   /* vooraf gemaakt: sluiten mag nooit mislukken door te weinig geheugen */
     volatile LONG InUse;            /* een programma tegelijk */
     volatile LONG State;            /* ChannelClosed, ChannelOpening of ChannelOpen */
     volatile LONG RemoteGone;       /* de AirPods verbraken de verbinding */
@@ -46,6 +46,7 @@ WDF_DECLARE_CONTEXT_TYPE_WITH_NAME(TRANSFER, GetTransfer)
 DRIVER_INITIALIZE DriverEntry;
 EVT_WDF_DRIVER_DEVICE_ADD OnDeviceAdd;
 EVT_WDF_DEVICE_SELF_MANAGED_IO_INIT OnStart;
+EVT_WDF_DEVICE_CONTEXT_DESTROY OnDestroy;
 EVT_WDF_DEVICE_FILE_CREATE OnOpen;
 EVT_WDF_FILE_CLEANUP OnCleanup;
 EVT_WDF_FILE_CLOSE OnClose;
@@ -96,6 +97,7 @@ NTSTATUS OnDeviceAdd(_In_ WDFDRIVER Driver, _Inout_ PWDFDEVICE_INIT Init)
     WdfDeviceInitSetRequestAttributes(Init, &attributes);
 
     WDF_OBJECT_ATTRIBUTES_INIT_CONTEXT_TYPE(&attributes, DEVICE);
+    attributes.EvtDestroyCallback = OnDestroy;
     status = WdfDeviceCreate(&Init, &attributes, &device);
     if (!NT_SUCCESS(status)) return status;
     context = GetDevice(device);
@@ -104,6 +106,9 @@ NTSTATUS OnDeviceAdd(_In_ WDFDRIVER Driver, _Inout_ PWDFDEVICE_INIT Init)
     status = WdfFdoQueryForInterface(device, &GUID_BTHDDI_PROFILE_DRIVER_INTERFACE, (PINTERFACE)&context->Bth,
         sizeof(context->Bth), BTHDDI_PROFILE_DRIVER_INTERFACE_VERSION_FOR_QI, NULL);
     if (!NT_SUCCESS(status)) return status;
+
+    context->Close = (struct _BRB_L2CA_CLOSE_CHANNEL *)context->Bth.BthAllocateBrb(BRB_L2CA_CLOSE_CHANNEL, TAG);
+    if (context->Close == NULL) return STATUS_INSUFFICIENT_RESOURCES;
 
     WDF_WORKITEM_CONFIG_INIT(&work, OnDisconnect);
     WDF_OBJECT_ATTRIBUTES_INIT(&attributes);
@@ -119,6 +124,12 @@ NTSTATUS OnDeviceAdd(_In_ WDFDRIVER Driver, _Inout_ PWDFDEVICE_INIT Init)
     if (!NT_SUCCESS(status)) return status;
 
     return WdfDeviceCreateDeviceInterface(device, &GUID_PODBALK_AAP, NULL);
+}
+
+VOID OnDestroy(_In_ WDFOBJECT Object)
+{
+    PDEVICE context = GetDevice(Object);
+    if (context->Close != NULL) context->Bth.BthFreeBrb((PBRB)context->Close);
 }
 
 /* Vraagt bij Windows op bij welke AirPods dit apparaat hoort. */
@@ -137,14 +148,15 @@ NTSTATUS OnStart(_In_ WDFDEVICE Device)
     return status;
 }
 
+/* Seconds 0: wachten tot Windows klaar is. */
 static NTSTATUS SendBrb(_In_ PDEVICE Context, _In_ PBRB Brb, _In_ ULONG Size, _In_ LONGLONG Seconds)
 {
     WDF_MEMORY_DESCRIPTOR brb;
     WDF_REQUEST_SEND_OPTIONS options;
 
     WDF_MEMORY_DESCRIPTOR_INIT_BUFFER(&brb, Brb, Size);
-    WDF_REQUEST_SEND_OPTIONS_INIT(&options, WDF_REQUEST_SEND_OPTION_TIMEOUT);
-    WDF_REQUEST_SEND_OPTIONS_SET_TIMEOUT(&options, WDF_REL_TIMEOUT_IN_SEC(Seconds));
+    WDF_REQUEST_SEND_OPTIONS_INIT(&options, 0);
+    if (Seconds > 0) WDF_REQUEST_SEND_OPTIONS_SET_TIMEOUT(&options, WDF_REL_TIMEOUT_IN_SEC(Seconds));
     return WdfIoTargetSendInternalIoctlOthersSynchronously(Context->Target, NULL, IOCTL_INTERNAL_BTH_SUBMIT_BRB,
         &brb, NULL, NULL, &options, NULL);
 }
@@ -152,15 +164,11 @@ static NTSTATUS SendBrb(_In_ PDEVICE Context, _In_ PBRB Brb, _In_ ULONG Size, _I
 /* Sluit het kanaal precies een keer, wie er ook als eerste om vraagt. Lopende lees- en schrijfacties eindigen dan. */
 static VOID CloseChannel(_In_ PDEVICE Context)
 {
-    struct _BRB_L2CA_CLOSE_CHANNEL *brb;
-
     if (InterlockedCompareExchange(&Context->State, ChannelClosed, ChannelOpen) != ChannelOpen) return;
-    brb = (struct _BRB_L2CA_CLOSE_CHANNEL *)Context->Bth.BthAllocateBrb(BRB_L2CA_CLOSE_CHANNEL, TAG);
-    if (brb == NULL) return;    /* Windows ruimt het kanaal op zodra de AirPods de verbinding verbreken */
-    brb->BtAddress = Context->Address;
-    brb->ChannelHandle = Context->Channel;
-    (VOID)SendBrb(Context, (PBRB)brb, sizeof(*brb), CLOSE_TIMEOUT_S);
-    Context->Bth.BthFreeBrb((PBRB)brb);
+    Context->Bth.BthReuseBrb((PBRB)Context->Close, BRB_L2CA_CLOSE_CHANNEL);
+    Context->Close->BtAddress = Context->Address;
+    Context->Close->ChannelHandle = Context->Channel;
+    (VOID)SendBrb(Context, (PBRB)Context->Close, sizeof(*Context->Close), 0);
 }
 
 VOID OnDisconnect(_In_ WDFWORKITEM WorkItem)

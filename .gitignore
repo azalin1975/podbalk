@@ -5,3 +5,8 @@ dist/*.apk
 dist/*.aab
 dist/*.exe
 podbalk-sleutel*.json
+
+# Driver-kit en bouwresultaat
+windows/Driver/packages/
+windows/Driver/x64/
+windows/Driver/podbalkaap/

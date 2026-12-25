@@ -17,6 +17,8 @@ sealed class Media
     /// <summary>Speelt er iets, en gaat het geluid naar de AirPods? Anders luistert iemand via de luidsprekers.</summary>
     public static Task<bool> PlayingOnAirPods() => Try(async () => (await Playing()).Count > 0 && await OnAirPods());
 
+    public static Task<bool> OnAirPodsNow() => Try(OnAirPods);
+
     /// <summary>Geeft terug of er echt iets is gepauzeerd.</summary>
     public Task<bool> Pause() => Try(async () =>
     {
