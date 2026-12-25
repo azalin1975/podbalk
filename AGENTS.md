@@ -96,6 +96,10 @@ Verder geldt:
 - Simple Analytics staat op elke pagina in alle talen: het telscript en de zichtbare badge in de footer. De badge is
   verplicht.
 - Gebruik geen paars en geen verloopjes.
+- Op elke pagina staan de datum en tijd waarop haar inhoud voor het laatst is gewijzigd, in Nederlandse tijd. Op de
+  privacypagina's staat dat bovenaan, zonder versienummer of "geldig vanaf"-datum (besloten op 25 december 2026).
+- Elke nieuwe versie krijgt een stukje op de pagina "Wijzigingen", in vijf talen, tegelijk met de download. De privacypagina
+  bevat geen versienieuws, alleen wat er voor de gegevens van de gebruiker verandert (besloten op 25 december 2026).
 
 ## Downloads op de website
 
