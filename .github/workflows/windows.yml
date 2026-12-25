@@ -73,3 +73,18 @@ jobs:
           path: podbalk-windows-*.exe
           compression-level: 0
           retention-days: 7
+
+  # Experimentele driver voor de rechtstreekse verbinding. Alleen met een testhandtekening: gewone Windows-computers
+  # laden hem niet, daarvoor moet Microsoft hem ondertekenen.
+  driver:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Driver bouwen
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          & "$vs\MSBuild\Current\Bin\amd64\MSBuild.exe" windows\Driver\podbalkaap.vcxproj /p:Configuration=Release /p:Platform=x64 /v:m /nologo
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem windows\Driver -Recurse -Include *.sys, *.inf, *.cat | Select-Object FullName, Length | Format-List
