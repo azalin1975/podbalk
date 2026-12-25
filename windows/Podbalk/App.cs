@@ -164,6 +164,7 @@ sealed class App : Application
     /// <summary>Rechtsonder, vlak boven de klok.</summary>
     void ShowWindow()
     {
+        window.MaxHeight = SystemParameters.WorkArea.Height;
         window.Update(state, bluetooth, DateTimeOffset.UtcNow);
         var place = !window.IsVisible;
         window.Show();

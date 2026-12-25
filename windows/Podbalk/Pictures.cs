@@ -62,7 +62,7 @@ static class Pictures
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        var page = (FrameworkElement)window.Content;
+        var page = (FrameworkElement)(window.Content is System.Windows.Controls.ScrollViewer scroll ? scroll.Content : window.Content);
         var visual = new DrawingVisual();
         var size = new Size(page.ActualWidth + page.Margin.Left + page.Margin.Right, page.ActualHeight + page.Margin.Top + page.Margin.Bottom);
         using (var context = visual.RenderOpen())

@@ -101,7 +101,9 @@ sealed class MainWindow : Window
         page.Children.Add(content);
         page.Children.Add(empty);
         page.Children.Add(about);
-        Content = page;
+        // Op een klein of sterk vergroot scherm past niet alles; dan scrolt de inhoud.
+        MaxHeight = SystemParameters.WorkArea.Height;
+        Content = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
     }
 
     public void Update(PodState state, BluetoothStatus bluetooth, DateTimeOffset now)
