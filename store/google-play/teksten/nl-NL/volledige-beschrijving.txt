@@ -1,0 +1,32 @@
+Podbalk laat op je Android-telefoon zien hoe vol je AirPods zijn: links, rechts en het oplaaddoosje, elk met een eigen percentage.
+
+WAT JE ZIET
+• De batterij van je linker- en rechteroortje
+• De batterij van het doosje, met het tijdstip van de laatste meting
+• Of een oortje of het doosje oplaadt
+• Of je oortjes in zijn
+• Een schatting van hoelang je nog kunt luisteren (voor AirPods 5)
+
+WIDGETS VOOR JE BEGINSCHERM
+• 4x2: drie duidelijke ringen met percentages
+• 3x1: dezelfde standen, maar dan compact
+De widgets worden bijgewerkt zolang je AirPods met je telefoon verbonden zijn. Ze volgen de kleuren en de lichte of donkere modus van je telefoon.
+
+JE GEGEVENS BLIJVEN OP JE TOESTEL
+• Geen account
+• Geen reclame
+• Geen analytics
+• Geen toegang tot je locatie
+• Geen internettoegang: de app vraagt dat recht niet eens aan
+Podbalk bewaart alleen de laatste stand, op je eigen toestel.
+
+GOED OM TE WETEN
+• Podbalk leest het Bluetooth-signaal dat AirPods zelf uitzenden. Daarin staat de batterij in stappen van 10%, dus nauwkeuriger kan de app het niet tonen.
+• De stand van het doosje komt alleen binnen als er een oortje in ligt.
+• Podbalk toont informatie. Geluidsmodi zoals ruisonderdrukking bedien je er niet mee.
+• Getest met AirPods 5 met draadloos oplaaddoosje op een Samsung Galaxy S23+ met Android 17. Andere modellen AirPods zijn niet getest.
+• Je hebt Android 12 of nieuwer nodig, met Bluetooth aan. Bij de eerste start vraagt Podbalk toegang tot apparaten in de buurt.
+
+Vragen of een fout gevonden? Mail naar het contactadres op deze pagina.
+
+Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.
