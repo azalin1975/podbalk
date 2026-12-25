@@ -31,7 +31,7 @@ typedef struct {
     BTH_ADDR Address;
     WDFWORKITEM Disconnect;
     struct _BRB_L2CA_CLOSE_CHANNEL *Close;   /* vooraf gemaakt: sluiten mag nooit mislukken door te weinig geheugen */
-    volatile LONG InUse;            /* een programma tegelijk */
+    PVOID volatile Owner;           /* het bestand dat de verbinding heeft: een programma tegelijk */
     volatile LONG State;            /* ChannelClosed, ChannelOpening of ChannelOpen */
     volatile LONG RemoteGone;       /* de AirPods verbraken de verbinding */
     L2CAP_CHANNEL_HANDLE Channel;
@@ -206,7 +206,10 @@ static NTSTATUS OpenChannel(_In_ WDFDEVICE Device, _In_ PDEVICE Context)
     brb->ConfigOut.Mtu.Max = L2CAP_DEFAULT_MTU;
     brb->ConfigOut.Mtu.Min = L2CAP_MIN_MTU;
     brb->ConfigOut.Mtu.Preferred = L2CAP_DEFAULT_MTU;
-    brb->ConfigIn = brb->ConfigOut;
+    brb->ConfigIn.Flags = CFG_MTU;
+    brb->ConfigIn.Mtu.Max = L2CAP_DEFAULT_MTU;
+    brb->ConfigIn.Mtu.Min = L2CAP_MIN_MTU;
+    brb->ConfigIn.Mtu.Preferred = L2CAP_DEFAULT_MTU;
     brb->CallbackFlags = CALLBACK_DISCONNECT;
     brb->Callback = &OnIndication;
     brb->CallbackContext = Context;
@@ -235,9 +238,8 @@ VOID OnOpen(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request, _In_ WDFFILEOBJECT F
     PDEVICE context = GetDevice(Device);
     NTSTATUS status;
 
-    UNREFERENCED_PARAMETER(File);
     PAGED_CODE();
-    if (InterlockedCompareExchange(&context->InUse, TRUE, FALSE)) {
+    if (InterlockedCompareExchangePointer(&context->Owner, File, NULL) != NULL) {
         WdfRequestComplete(Request, STATUS_SHARING_VIOLATION);
         return;
     }
@@ -245,7 +247,7 @@ VOID OnOpen(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request, _In_ WDFFILEOBJECT F
     if (!NT_SUCCESS(status)) {
         /* Na een mislukte poging roept Windows OnCleanup en OnClose niet aan. */
         WdfWorkItemFlush(context->Disconnect);
-        InterlockedExchange(&context->InUse, FALSE);
+        InterlockedExchangePointer(&context->Owner, NULL);
     }
     WdfRequestComplete(Request, status);
 }
@@ -255,6 +257,7 @@ VOID OnCleanup(_In_ WDFFILEOBJECT File)
     PDEVICE context = GetDevice(WdfFileObjectGetDevice(File));
 
     PAGED_CODE();
+    if (context->Owner != File) return;
     CloseChannel(context);
     WdfWorkItemFlush(context->Disconnect);
 }
@@ -262,7 +265,7 @@ VOID OnCleanup(_In_ WDFFILEOBJECT File)
 /* Komt pas als alle lees- en schrijfacties klaar zijn; daarna mag een volgend programma. */
 VOID OnClose(_In_ WDFFILEOBJECT File)
 {
-    InterlockedExchange(&GetDevice(WdfFileObjectGetDevice(File))->InUse, FALSE);
+    InterlockedCompareExchangePointer(&GetDevice(WdfFileObjectGetDevice(File))->Owner, NULL, File);
 }
 
 static VOID Transfer(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request, _In_ PVOID Buffer, _In_ size_t Size, _In_ ULONG Flags)
