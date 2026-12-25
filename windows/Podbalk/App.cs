@@ -37,6 +37,12 @@ sealed class App : Application
         if (args is ["--beelden", var folder]) return Pictures.Make(folder);
         if (args is [DriverSetup.InstallOption]) return DriverSetup.Install();
         if (args is [DriverSetup.RemoveOption]) return DriverSetup.Remove();
+        if (args is [DriverSetup.AfterOption, var id, .. var rest])
+        {
+            WaitFor(int.Parse(id, CultureInfo.InvariantCulture));
+            args = rest;
+        }
+        if (DriverSetup.ShouldMove() && DriverSetup.Move(args)) return 0;
         using var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Podbalk.Toon", out var first);
         if (!first)
         {
@@ -46,6 +52,21 @@ sealed class App : Application
         var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown, ThemeMode = ThemeMode.System };
         app.Startup += (_, _) => app.Begin(show, args.Contains(Storage.BackgroundOption));
         return app.Run();
+    }
+
+    static void WaitFor(int process)
+    {
+        try { System.Diagnostics.Process.GetProcessById(process).WaitForExit(20_000); }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { }   // al gestopt
+    }
+
+    /// <summary>Na het installeren gaat Podbalk verder vanuit Program Files, want alleen daar laat de driver het toe.</summary>
+    void OpenDriver()
+    {
+        new DriverWindow(texts, DriverSetup.Now(), link) { Owner = window }.ShowDialog();
+        if (!DriverSetup.ShouldMove() || !DriverSetup.Move()) return;
+        quitting = true;
+        Shutdown();
     }
 
     void Begin(EventWaitHandle show, bool background)
@@ -71,7 +92,7 @@ sealed class App : Application
         window.KeyRemoved += RemoveKey;
         window.KeyFetched += FetchKey;
         window.Command += link.Send;
-        window.DriverOpened += () => new DriverWindow(texts, DriverSetup.Now(), link) { Owner = window }.ShowDialog();
+        window.DriverOpened += OpenDriver;
         window.EarPauseChanged += value =>
         {
             Storage.EarPause = value;

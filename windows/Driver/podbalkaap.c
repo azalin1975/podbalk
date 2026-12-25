@@ -4,9 +4,9 @@
  *
  * Openen van het apparaat maakt de verbinding, lezen en schrijven gaan per pakket, sluiten verbreekt haar.
  * Er kan een programma tegelijk mee werken. De driver kiest zelf adres en kanaal: een programma kan er dus
- * geen andere Bluetooth-apparaten mee bereiken.
+ * geen andere Bluetooth-apparaten mee bereiken. Alleen Podbalk.exe in Program Files mag hem openen; zie CallerAllowed.
  */
-#include <ntddk.h>
+#include <ntifs.h>
 #include <wdf.h>
 #include <initguid.h>
 #include <bthdef.h>
@@ -19,6 +19,7 @@
 #define TAG 'klbP'
 #define PSM_AAP 0x1001
 #define CONNECT_TIMEOUT_S 15
+#define OBJECT_NAME_INFORMATION_CLASS ((OBJECT_INFORMATION_CLASS)1)   /* ObjectNameInformation */
 
 /* {6F0B2B0E-6C0A-4C55-9E0D-5A3B5C1F7A41}; ook in Direct.cs */
 DEFINE_GUID(GUID_PODBALK_AAP, 0x6f0b2b0e, 0x6c0a, 0x4c55, 0x9e, 0x0d, 0x5a, 0x3b, 0x5c, 0x1f, 0x7a, 0x41);
@@ -55,10 +56,12 @@ EVT_WDF_IO_QUEUE_IO_WRITE OnWrite;
 EVT_WDF_IO_QUEUE_IO_STOP OnStop;
 EVT_WDF_REQUEST_COMPLETION_ROUTINE OnTransferred;
 EVT_WDF_WORKITEM OnDisconnect;
+static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request);
 
 #ifdef ALLOC_PRAGMA
 #pragma alloc_text(INIT, DriverEntry)
 #pragma alloc_text(PAGE, OnDeviceAdd)
+#pragma alloc_text(PAGE, CallerAllowed)
 #pragma alloc_text(PAGE, OnOpen)
 #pragma alloc_text(PAGE, OnCleanup)
 #pragma alloc_text(PAGE, OnDisconnect)
@@ -233,12 +236,74 @@ static NTSTATUS OpenChannel(_In_ WDFDEVICE Device, _In_ PDEVICE Context)
     return status;
 }
 
+typedef struct {
+    WCHAR Path[512];
+    union { OBJECT_NAME_INFORMATION Name; UCHAR Space[1024]; } Real;
+} NAMES;
+
+/*
+ * Vergelijkt het programma dat om toegang vraagt met het pad dat de INF in het register zet. Alleen beheerders kunnen
+ * dat pad en het bestand daar veranderen. We zoeken via GLOBAL??, want een gebruiker kan C: voor zichzelf omleggen.
+ */
+static BOOLEAN CallerAllowed(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request)
+{
+    DECLARE_CONST_UNICODE_STRING(valueName, L"Programma");
+    PEPROCESS process = IoGetRequestorProcess(WdfRequestWdmGetIrp(Request));
+    PUNICODE_STRING caller = NULL;
+    UNICODE_STRING program, path;
+    WDFKEY key = NULL;
+    WDFSTRING value = NULL;
+    HANDLE file = NULL;
+    OBJECT_ATTRIBUTES attributes;
+    IO_STATUS_BLOCK io;
+    ULONG length;
+    NAMES *names;
+    BOOLEAN allowed = FALSE;
+    NTSTATUS status;
+
+    PAGED_CODE();
+    if (process == NULL) return FALSE;
+    names = (NAMES *)ExAllocatePool2(POOL_FLAG_PAGED, sizeof(*names), TAG);
+    if (names == NULL) return FALSE;
+
+    status = SeLocateProcessImageName(process, &caller);
+    if (NT_SUCCESS(status))
+        status = WdfDriverOpenParametersRegistryKey(WdfDeviceGetDriver(Device), KEY_READ, WDF_NO_OBJECT_ATTRIBUTES, &key);
+    if (NT_SUCCESS(status)) status = WdfStringCreate(NULL, WDF_NO_OBJECT_ATTRIBUTES, &value);
+    if (NT_SUCCESS(status)) status = WdfRegistryQueryString(key, &valueName, value);
+    if (NT_SUCCESS(status)) {
+        WdfStringGetUnicodeString(value, &program);
+        RtlInitEmptyUnicodeString(&path, names->Path, sizeof(names->Path));
+        status = RtlAppendUnicodeToString(&path, L"\\GLOBAL??\\");
+        if (NT_SUCCESS(status)) status = RtlAppendUnicodeStringToString(&path, &program);
+    }
+    if (NT_SUCCESS(status)) {
+        InitializeObjectAttributes(&attributes, &path, OBJ_KERNEL_HANDLE | OBJ_CASE_INSENSITIVE, NULL, NULL);
+        status = ZwOpenFile(&file, FILE_READ_ATTRIBUTES | SYNCHRONIZE, &attributes, &io,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_NON_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
+    }
+    if (NT_SUCCESS(status)) {
+        status = ZwQueryObject(file, OBJECT_NAME_INFORMATION_CLASS, &names->Real, sizeof(names->Real), &length);
+        allowed = NT_SUCCESS(status) && RtlEqualUnicodeString(&names->Real.Name.Name, caller, TRUE);
+        ZwClose(file);
+    }
+    if (value != NULL) WdfObjectDelete(value);
+    if (key != NULL) WdfRegistryClose(key);
+    if (caller != NULL) ExFreePool(caller);
+    ExFreePoolWithTag(names, TAG);
+    return allowed;
+}
+
 VOID OnOpen(_In_ WDFDEVICE Device, _In_ WDFREQUEST Request, _In_ WDFFILEOBJECT File)
 {
     PDEVICE context = GetDevice(Device);
     NTSTATUS status;
 
     PAGED_CODE();
+    if (!CallerAllowed(Device, Request)) {
+        WdfRequestComplete(Request, STATUS_ACCESS_DENIED);
+        return;
+    }
     if (InterlockedCompareExchangePointer(&context->Owner, File, NULL) != NULL) {
         WdfRequestComplete(Request, STATUS_SHARING_VIOLATION);
         return;

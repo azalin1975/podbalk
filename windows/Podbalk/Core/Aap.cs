@@ -98,7 +98,7 @@ public enum DirectStatus
 {
     /// <summary>De driver is er niet; dan toont Podbalk de bediening niet.</summary>
     NoDriver,
-    Idle, Connecting, Connected, Failed,
+    Idle, Connecting, Connected, Failed, Denied,
 }
 
 /// <summary>Stand van de rechtstreekse verbinding, gelijk aan Direct.State van de Android-app.</summary>

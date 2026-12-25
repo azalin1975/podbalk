@@ -82,6 +82,11 @@ sealed class Direct
                 failures++;
                 Set(_ => new(allowed.IsSet ? DirectStatus.Failed : DirectStatus.Idle, e.Message));
             }
+            catch (UnauthorizedAccessException)
+            {
+                failures++;
+                Set(_ => new(DirectStatus.Denied));
+            }
             finally
             {
                 open = null;
@@ -164,7 +169,10 @@ sealed class Direct
         public Pipe(string part)
         {
             handle = CreateFileW(part, 0xC0000000, 0, IntPtr.Zero, 3, 0x40000000, IntPtr.Zero);   // lezen en schrijven, bestaand, overlapped
-            if (handle.IsInvalid) throw Error(Marshal.GetLastPInvokeError());
+            if (!handle.IsInvalid) return;
+            var error = Marshal.GetLastPInvokeError();
+            // De driver laat alleen Podbalk in Program Files binnen.
+            throw error == AccessDenied ? new UnauthorizedAccessException() : Error(error);
         }
 
         public int Read(byte[] buffer, int timeout) => Transfer(buffer, timeout, ReadFile);
@@ -203,7 +211,7 @@ sealed class Direct
         public void Dispose() => handle.Dispose();
     }
 
-    const int BufferTooSmall = 0x1A, IoPending = 997;
+    const int BufferTooSmall = 0x1A, IoPending = 997, AccessDenied = 5;
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     static extern int CM_Get_Device_Interface_List_SizeW(out int size, ref Guid kind, string? device, int flags);

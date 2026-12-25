@@ -707,11 +707,11 @@
     "es": "Modos de sonido en Windows (experimental)"
   },
   "driver_text": {
-    "nl": "Met een extra driver kan Podbalk ook hier de geluidsmodi en gespreksdetectie bedienen en de batterij rechtstreeks uitlezen. Zonder driver blijft Podbalk werken zoals je gewend bent.",
-    "en": "With an extra driver, Podbalk can control the sound modes and conversation detection here too, and read the battery directly. Without the driver, Podbalk keeps working as usual.",
-    "de": "Mit einem zusätzlichen Treiber kann Podbalk auch hier die Geräuschmodi und die Gesprächserkennung steuern und den Akku direkt auslesen. Ohne Treiber funktioniert Podbalk wie gewohnt.",
-    "fr": "Avec un pilote supplémentaire, Podbalk peut aussi contrôler ici les modes d’écoute et la détection des conversations, et lire directement la batterie. Sans pilote, Podbalk fonctionne comme d’habitude.",
-    "es": "Con un controlador adicional, Podbalk también puede controlar aquí los modos de sonido y la detección de conversaciones, y leer la batería directamente. Sin el controlador, Podbalk sigue funcionando como siempre."
+    "nl": "Met een extra driver kan Podbalk ook hier de geluidsmodi en gespreksdetectie bedienen en de batterij rechtstreeks uitlezen. Zonder driver blijft Podbalk werken zoals je gewend bent. Podbalk komt daarbij in Program Files te staan; de driver laat andere programma's niet toe.",
+    "en": "With an extra driver, Podbalk can control the sound modes and conversation detection here too, and read the battery directly. Without the driver, Podbalk keeps working as usual. This also puts Podbalk in Program Files; the driver does not admit other programs.",
+    "de": "Mit einem zusätzlichen Treiber kann Podbalk auch hier die Geräuschmodi und die Gesprächserkennung steuern und den Akku direkt auslesen. Ohne Treiber funktioniert Podbalk wie gewohnt. Dabei wird Podbalk in Program Files abgelegt; andere Programme lässt der Treiber nicht zu.",
+    "fr": "Avec un pilote supplémentaire, Podbalk peut aussi contrôler ici les modes d’écoute et la détection des conversations, et lire directement la batterie. Sans pilote, Podbalk fonctionne comme d’habitude. Podbalk est alors aussi placé dans Program Files ; le pilote n’accepte pas les autres programmes.",
+    "es": "Con un controlador adicional, Podbalk también puede controlar aquí los modos de sonido y la detección de conversaciones, y leer la batería directamente. Sin el controlador, Podbalk sigue funcionando como siempre. Podbalk también se coloca en Program Files; el controlador no admite otros programas."
   },
   "driver_boot_off": {
     "nl": "Secure Boot staat uit",
@@ -817,5 +817,19 @@
     "de": "Das hat nicht geklappt (Code {0}).",
     "fr": "L’opération a échoué (code {0}).",
     "es": "No se ha podido completar (código {0})."
+  },
+  "driver_other": {
+    "nl": "De driver hoort bij een ander exemplaar van Podbalk. Installeer hem opnieuw om hem met dit exemplaar te gebruiken.",
+    "en": "The driver belongs to another copy of Podbalk. Install it again to use it with this copy.",
+    "de": "Der Treiber gehört zu einer anderen Kopie von Podbalk. Installiere ihn erneut, um ihn mit dieser Kopie zu verwenden.",
+    "fr": "Le pilote est lié à une autre copie de Podbalk. Réinstallez-le pour l’utiliser avec cette copie.",
+    "es": "El controlador pertenece a otra copia de Podbalk. Vuelve a instalarlo para usarlo con esta copia."
+  },
+  "driver_kept": {
+    "nl": "Podbalk zelf blijft staan: {0}",
+    "en": "Podbalk itself stays in place: {0}",
+    "de": "Podbalk selbst bleibt erhalten: {0}",
+    "fr": "Podbalk reste en place : {0}",
+    "es": "Podbalk permanece en su sitio: {0}"
   }
 }

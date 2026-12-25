@@ -69,15 +69,15 @@ sealed class DriverWindow : Window
         testMode.Text = (now.TestMode ? "✓  " : "✗  ") + texts[now.TestMode ? "driver_test_on" : "driver_test_off"];
         advice.Text = texts[now.Installed ? "driver_undo" : "driver_how"];
         advice.Visibility = now.Installed || !now.Ready ? Visibility.Visible : Visibility.Collapsed;
-        action.Content = texts[now.Installed ? "driver_remove" : "driver_install"];
+        action.Content = texts[now.Installed && !now.Replace ? "driver_remove" : "driver_install"];
         action.IsEnabled = now.Installed || now.Ready;
-        if (result.Text == "" && now.Installed) result.Text = texts["driver_installed"];
+        if (result.Text == "" && now.Installed) result.Text = texts[now.Replace ? "driver_other" : "driver_installed"];
         result.Visibility = result.Text == "" ? Visibility.Collapsed : Visibility.Visible;
     }
 
     async void Act()
     {
-        var removing = state.Installed;
+        var removing = state.Installed && !state.Replace;
         action.IsEnabled = close.IsEnabled = false;
         result.Text = texts["driver_busy"];
         result.Visibility = Visibility.Visible;
@@ -95,7 +95,8 @@ sealed class DriverWindow : Window
             result.Text = code switch
             {
                 null => "",
-                DriverSetup.Done => texts[removing ? "driver_removed" : "driver_installed"],
+                DriverSetup.Done when !removing => texts["driver_installed"],
+                DriverSetup.Done => texts["driver_removed"] + (DriverSetup.AtHome ? " " + texts.Format("driver_kept", DriverSetup.Home) : ""),
                 DriverSetup.Restart => texts["driver_restart"],
                 DriverSetup.Refused => texts["driver_refused"],
                 _ => texts.Format("driver_failed", code),

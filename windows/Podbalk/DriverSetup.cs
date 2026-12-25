@@ -17,23 +17,52 @@ namespace Podbalk;
 /// </summary>
 static class DriverSetup
 {
-    public const string InstallOption = "--driver-installeren", RemoveOption = "--driver-verwijderen";
+    public const string InstallOption = "--driver-installeren", RemoveOption = "--driver-verwijderen", AfterOption = "--na";
     public const int Done = 0, Refused = 2, Restart = 3010;
     const int NoDevice = 259;   // pnputil: geen AirPods gekoppeld; Windows gebruikt de driver zodra die er wel zijn
     const string Prefix = "driver/", Inf = "podbalkaap.inf", Certificate = "podbalk-test.cer";
     const string Subject = "CN=Podbalk TEST";   // ook in windows.yml
+    /// <summary>De driver laat alleen dit bestand binnen; alleen beheerders kunnen het vervangen. Ook in podbalkaap.inx.</summary>
+    public static readonly string Home = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Podbalk", "Podbalk.exe");
     static readonly StoreName[] Stores = [StoreName.Root, StoreName.TrustedPublisher];
 
-    public sealed record State(bool SecureBoot, bool TestMode, bool Installed)
+    public sealed record State(bool SecureBoot, bool TestMode, bool Installed, bool AtHome = true)
     {
         public bool Ready => !SecureBoot && TestMode;
+        /// <summary>De driver hoort bij een ander exemplaar van Podbalk; opnieuw installeren maakt dit het toegelaten exemplaar.</summary>
+        public bool Replace => Installed && !AtHome && Ready;
     }
 
     /// <summary>Een exe die zonder driver is gebouwd, of een pc met een ARM-processor, biedt hem niet aan.</summary>
     public static bool Available => RuntimeInformation.OSArchitecture == Architecture.X64
         && Resources().Any(name => name == Prefix + Inf);
 
-    public static State Now() => new(SecureBoot(), TestMode(), Packages().Any());
+    public static State Now() => new(SecureBoot(), TestMode(), Packages().Any(), AtHome);
+
+    public static bool AtHome => string.Equals(Environment.ProcessPath, Home, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>De driver is er, en het exemplaar in Program Files is net zo nieuw als dit: laat dat dan het werk doen.</summary>
+    public static bool ShouldMove()
+    {
+        try
+        {
+            return Available && !AtHome && File.Exists(Home) && Packages().Any()
+                && FileVersionInfo.GetVersionInfo(Home).FileVersion == FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).FileVersion;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Start het exemplaar in Program Files. Dat wacht tot dit exemplaar gestopt is.</summary>
+    public static bool Move(params string[] arguments)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(Home, [AfterOption, Environment.ProcessId.ToString(), .. arguments]) { UseShellExecute = false });
+            return process != null;
+        }
+        catch (Win32Exception) { return false; }
+    }
 
     /// <summary>Vraagt om beheerdersrechten en geeft de uitkomst terug; null als de gebruiker ze niet gaf.</summary>
     public static async Task<int?> Run(string option)
@@ -61,7 +90,12 @@ static class DriverSetup
                 using var target = File.Create(Path.Combine(folder.FullName, name[Prefix.Length..]));
                 source.CopyTo(target);
             }
-            var removed = Remove();
+            if (!AtHome)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Home)!);
+                File.Copy(Environment.ProcessPath!, Home, overwrite: true);
+            }
+            var removed = RemoveDriver();
             if (removed is not (Done or Restart)) return removed;
             using (var certificate = X509CertificateLoader.LoadCertificateFromFile(Path.Combine(folder.FullName, Certificate)))
                 foreach (var name in Stores)
@@ -72,7 +106,7 @@ static class DriverSetup
                 }
             var added = Pnputil("/add-driver", Path.Combine(folder.FullName, Inf), "/install");
             if (added is Done or NoDevice) return removed;
-            if (added != Restart) Remove();   // niets half achterlaten
+            if (added != Restart) RemoveDriver();   // niets half achterlaten
             return added;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or CryptographicException or Win32Exception)
@@ -83,8 +117,21 @@ static class DriverSetup
         finally { folder.Delete(recursive: true); }
     }
 
-    /// <summary>Alleen in het exemplaar met beheerdersrechten. Verwijdert de driver en daarna het certificaat.</summary>
+    /// <summary>
+    /// Alleen in het exemplaar met beheerdersrechten. Draait Podbalk zelf vanuit Program Files, dan blijft het daar staan:
+    /// zonder driver werkt het gewoon door.
+    /// </summary>
     public static int Remove()
+    {
+        var result = RemoveDriver();
+        if (AtHome || result is not (Done or Restart)) return result;
+        try { if (File.Exists(Home)) Directory.Delete(Path.GetDirectoryName(Home)!, recursive: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // draait nog bij een andere gebruiker
+        return result;
+    }
+
+    /// <summary>Verwijdert de driver en daarna het certificaat.</summary>
+    static int RemoveDriver()
     {
         try
         {

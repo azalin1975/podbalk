@@ -56,6 +56,7 @@ static class Pictures
                 Save(new DriverWindow(texts, new(SecureBoot: true, TestMode: false, Installed: false)), Path.Combine(folder, $"driver-kan-niet-{language}-{theme}.png"));
                 Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: false)), Path.Combine(folder, $"driver-klaar-{language}-{theme}.png"));
                 Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: true)), Path.Combine(folder, $"driver-aanwezig-{language}-{theme}.png"));
+                Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: true, AtHome: false)), Path.Combine(folder, $"driver-ander-{language}-{theme}.png"));
                 Save(new AboutWindow(texts), Path.Combine(folder, $"over-{language}-{theme}.png"));
             }
         }

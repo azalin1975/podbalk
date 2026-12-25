@@ -64,6 +64,7 @@ sealed class Controls : StackPanel
         {
             DirectStatus.Connecting => texts["connecting_long"],
             DirectStatus.Failed => texts.Format("connect_failed_reason", direct.Error ?? "?"),
+            DirectStatus.Denied => texts["driver_other"],
             _ => texts["connect_first"],
         };
         foreach (var (mode, button) in modes) button.IsChecked = mode == direct.Mode;

@@ -38,6 +38,7 @@ jobs:
         run: |
           function Start-Podbalk($optie) { (Start-Process ./$env:NAAM -ArgumentList $optie -PassThru -Wait).ExitCode }
           function Tel-Certificaten { @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object Subject -eq 'CN=Podbalk TEST').Count }
+          $thuis = "$env:ProgramFiles\Podbalk\Podbalk.exe"
           function Tel-Drivers { @(Get-ChildItem C:\Windows\INF\oem*.inf | Select-String 'podbalkaap.sys' -List).Count }
           # Podbalk moet doen wat bij de stand van deze machine past; die vragen we hier los van Podbalk op.
           $testmodus = (bcdedit /enum '{current}' | Out-String) -match '(?m)^testsigning\s+Yes'
@@ -46,6 +47,17 @@ jobs:
           "testmodus $testmodus, Secure Boot $secureboot; installeren: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
           if ($testmodus -and -not $secureboot) {
             if ($code -or (Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'installeren mislukt' }
+            if ((Get-FileHash $thuis).Hash -ne (Get-FileHash $env:NAAM).Hash) { throw 'Podbalk staat niet goed in Program Files' }
+            if ((Get-Acl $thuis).Access | Where-Object { $_.IdentityReference -match 'Users|Everyone|Authenticated' -and $_.FileSystemRights -match 'Write|Modify|FullControl' }) { throw 'iedereen kan Podbalk vervangen' }
+            $einde = (Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -eq 'CN=Podbalk TEST').NotAfter
+            if ($einde -lt (Get-Date).AddYears(19)) { throw "certificaat verloopt al op $einde" }
+            # Hetzelfde programma ergens anders starten opent het exemplaar in Program Files.
+            if (-not (Start-Process ./$env:NAAM -PassThru).WaitForExit(30000)) { throw 'het eerste exemplaar blijft draaien' }
+            Start-Sleep 8
+            $draait = @(Get-Process | Where-Object Path -eq $thuis)
+            "na starten draait: $($draait.Path)"
+            if ($draait.Count -ne 1) { throw 'Podbalk gaat niet verder vanuit Program Files' }
+            $draait | Stop-Process -PassThru | Wait-Process
             # Nog een keer installeren vervangt de vorige.
             $code = Start-Podbalk '--driver-installeren'
             if ($code -or (Tel-Drivers) -ne 1 -or (Tel-Certificaten) -ne 2) { throw 'opnieuw installeren mislukt' }
@@ -57,7 +69,7 @@ jobs:
           }
           $code = Start-Podbalk '--driver-verwijderen'
           "verwijderen: code $code, $(Tel-Drivers) drivers, $(Tel-Certificaten) certificaten"
-          if ($code -or (Tel-Drivers) -or (Tel-Certificaten)) { throw 'verwijderen mislukt' }
+          if ($code -or (Tel-Drivers) -or (Tel-Certificaten) -or (Test-Path $thuis)) { throw 'verwijderen mislukt' }
           if (Get-ChildItem C:\Windows\Temp\Podbalk-* -ErrorAction SilentlyContinue) { throw 'tijdelijke map blijft staan' }
       - name: Schermen tekenen
         shell: pwsh
@@ -134,8 +146,9 @@ jobs:
           $infverif = Zoek 'infverif.exe'
           & $infverif /w /v "$map\podbalkaap.inf"
           if ($LASTEXITCODE) { throw 'INF afgekeurd' }
-          # Eenmalige sleutel: hij verdwijnt met deze machine, dus niemand kan er later iets mee ondertekenen.
-          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Podbalk TEST' -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddMonths(6)
+          # Eenmalige sleutel: hij verdwijnt met deze machine, dus niemand kan er later iets mee ondertekenen. Daarom mag
+          # het certificaat lang geldig zijn; na de einddatum zou Windows het pakket kunnen weigeren.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Podbalk TEST' -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddYears(20)
           [IO.File]::WriteAllBytes("$pwd\$map\podbalk-test.cer", $cert.RawData)
           $signtool = Zoek 'signtool.exe'
           if (-not $signtool) { $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe | Where-Object FullName -match '\\x64\\' | Select-Object -Last 1).FullName }
