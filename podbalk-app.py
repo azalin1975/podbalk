@@ -129,9 +129,9 @@ class App(Adw.Application):
                                   lambda *a: self.update(a[5].unpack()[0]))
         Gio.bus_watch_name_on_connection(
             self.bus, BUS, Gio.BusNameWatcherFlags.NONE,
-            lambda *_: self.bus.call(BUS, PATH, BUS, "GetState", None, None,
+            lambda *_args: self.bus.call(BUS, PATH, BUS, "GetState", None, None,
                                      Gio.DBusCallFlags.NONE, 3000, None, self.on_state),
-            lambda *_: self.show_empty(_("Podbalk-dienst draait niet"),
+            lambda *_args: self.show_empty(_("Podbalk-dienst draait niet"),
                                        _("Start hem met: {}", "systemctl --user start podbalk")))
         GLib.timeout_add_seconds(30, self.update_case_info)
         self.window.present()
@@ -215,7 +215,7 @@ class App(Adw.Application):
         view.add_top_bar(self.widget_banner())
         self.window.set_content(view)
         Adw.StyleManager.get_default().connect(
-            "notify::accent-color", lambda *_: [p.ring.queue_draw() for p in self.pods.values()])
+            "notify::accent-color", lambda *_args: [p.ring.queue_draw() for p in self.pods.values()])
         self.show_empty(_("Verbinden…"), "")
 
     def widget_banner(self):

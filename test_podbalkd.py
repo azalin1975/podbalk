@@ -1,5 +1,5 @@
 import unittest
-import os, re, tempfile
+import ast, os, re, tempfile
 from unittest import mock
 import podbalk_teksten as t
 t.language = "nl"
@@ -57,6 +57,15 @@ class Tests(unittest.TestCase):
                 self.assertEqual(translation.count("{}"), text.count("{}"), text)
         with mock.patch.object(t, "language", "en"):
             self.assertEqual(t._("{} uur ({})", t.number(5.5), t._("volgens Apple")), "5.5 hours (according to Apple)")
+    def test_translate_function_is_not_shadowed(self):
+        """Een parameter of variabele met de naam _ zou de vertaalfunctie overschrijven."""
+        for name in ("podbalkd.py", "podbalk-app.py"):
+            with open(os.path.join(os.path.dirname(os.path.abspath(p.__file__)), name)) as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                bound = node.arg if isinstance(node, ast.arg) else \
+                    node.id if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) else None
+                self.assertNotEqual(bound, "_", f"{name}:{getattr(node, 'lineno', '?')}")
     def test_every_text_is_translated(self):
         used = set()
         for name in ("podbalkd.py", "podbalk-app.py", "extension/extension.js"):

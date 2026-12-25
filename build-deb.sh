@@ -2,7 +2,7 @@
 # Bouwt dist/podbalk_<versie>_<commit>_all.deb. Installeren: sudo apt install ./dist/<bestand>
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-VERSION=1.2.0
+VERSION=1.2.1
 SOURCES=(podbalkd.py podbalk-app.py podbalk_teksten.py extension README.md build-deb.sh)
 # De commit in de naam moet precies zeggen wat erin zit, dus bouw alleen vastgelegde code.
 if [ -n "$(git status --porcelain -- "${SOURCES[@]}")" ]; then
