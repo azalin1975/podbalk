@@ -19,7 +19,8 @@ object Direct {
         val adaptiveLevel: Int? = null,
         val inEar: Int? = null,
         val speaking: Boolean = false,
-        val info: List<Pair<String, String>> = emptyList(),
+        /** Tekstbron van het label en de waarde. */
+        val info: List<Pair<Int, String>> = emptyList(),
     )
 
     private val mutable = MutableStateFlow(State())
@@ -50,8 +51,8 @@ object Direct {
             is AapEvent.InEar -> it.copy(inEar = event.count)
             is AapEvent.Speech -> it.copy(speaking = event.speaking)
             is AapEvent.Info -> it.copy(info = listOf(
-                "Modelnummer" to 1, "Firmware" to 4, "Serienummer" to 3,
-                "Serienummer links" to 8, "Serienummer rechts" to 9,
+                R.string.model_number to 1, R.string.firmware to 4, R.string.serial to 3,
+                R.string.serial_left to 8, R.string.serial_right to 9,
             ).mapNotNull { (name, index) ->
                 event.texts.getOrNull(index)?.takeIf(String::isNotBlank)?.let { text -> name to text }
             })

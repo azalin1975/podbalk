@@ -2,6 +2,7 @@
 """Podbalk-dienst: praat met AirPods via Apple's accessoireprotocol (AAP, L2CAP PSM 0x1001)
 en biedt de status aan op de sessiebus als org.podbalk.Daemon."""
 import json
+import locale
 import logging
 import os
 import re
@@ -13,6 +14,8 @@ import time
 import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib
+
+from podbalk_teksten import TEXTS, _, number
 
 BUS_NAME = "org.podbalk.Daemon"
 PATH = "/org/podbalk/Daemon"
@@ -245,7 +248,7 @@ class Daemon:
         else:
             raise ValueError(f"onbekende instelling: {key}")
         if not self.sock:
-            raise OSError("AirPods zijn niet verbonden")
+            raise OSError(_("AirPods zijn niet verbonden"))
         self.sock.send(packet)
         # Een moduswissel bevestigen de AirPods zelf; de andere twee niet (getest op AirPods 5).
         if key != "mode":
@@ -378,49 +381,50 @@ class Daemon:
         name, case_model, _hours = MODELS.get(info.get("model"), ("", "", None))
         def level(pod):
             if state[f"{pod}_level"] < 0:
-                return "Nog niet gemeten"
-            return f"{state[f'{pod}_level']}%" + (" (laadt op)" if state[f"{pod}_charging"] else "")
+                return _("Nog niet gemeten")
+            text = f"{state[f'{pod}_level']}%"
+            return _("{} (laadt op)", text) if state[f"{pod}_charging"] else text
         def when(stamp):
-            return time.strftime("%d-%m-%Y %H:%M", time.localtime(stamp)) if stamp else ""
+            return time.strftime("%x %H:%M", time.localtime(stamp)) if stamp else ""
         mode = state["mode"]
         full = ""
         if mode in HOURS:
             source = "gemeten" if mode in self.usage.hours else "volgens Apple" \
                 if name.startswith("AirPods 5") and mode in ("anc", "off") else "schatting"
-            full = f"{self.usage.full(mode):.1f} uur ({source})".replace(".0 ", " ").replace(".", ",")
+            full = _("{} uur ({})", number(self.usage.full(mode)), _(source))
         product = re.search(r"p([0-9A-F]{4})", self.bluez.get("modalias", ""))
         codec = self.bluez.get("codec")
         firmware = info.get("firmware", "")
         second = info.get("firmware2", "")
         sections = [
             ("AirPods", [
-                ("Naam", state["name"]),
-                ("Model", name),
-                ("Modelnummer", info.get("model", "")),
-                ("Fabrikant", info.get("maker", "")),
-                ("Serienummer", info.get("serial", "")),
-                ("Serienummer links", info.get("serial_left", "")),
-                ("Serienummer rechts", info.get("serial_right", "")),
+                (_("Naam"), state["name"]),
+                (_("Model"), _(name) if name in TEXTS else name),
+                (_("Modelnummer"), info.get("model", "")),
+                (_("Fabrikant"), info.get("maker", "")),
+                (_("Serienummer"), info.get("serial", "")),
+                (_("Serienummer links"), info.get("serial_left", "")),
+                (_("Serienummer rechts"), info.get("serial_right", "")),
                 ("Firmware", firmware),
-                ("Tweede firmwareversie", second if second != firmware else ""),
-                ("Hardwareversie", info.get("hardware", "")),
+                (_("Tweede firmwareversie"), second if second != firmware else ""),
+                (_("Hardwareversie"), info.get("hardware", "")),
             ]),
-            ("Gebruik", [
-                ("Batterij links", level("left")),
-                ("Batterij rechts", level("right")),
-                ("In je oren", {0: "Geen", 1: "Eén oortje", 2: "Beide oortjes"}.get(state["in_ear"], "")),
-                ("Geluidsmodus", MODE_NAMES.get(mode, "")),
-                ("Volle lading in deze modus", full),
+            (_("Gebruik"), [
+                (_("Batterij links"), level("left")),
+                (_("Batterij rechts"), level("right")),
+                (_("In je oren"), {0: _("Geen"), 1: _("Eén oortje"), 2: _("Beide oortjes")}.get(state["in_ear"], "")),
+                (_("Geluidsmodus"), _(MODE_NAMES[mode]) if mode in MODE_NAMES else ""),
+                (_("Volle lading in deze modus"), full),
             ]),
-            ("Oplaaddoosje", [
-                ("Batterij", level("case")),
-                ("Gemeten op", when(state["case_seen"])),
-                ("Modelnummer", case_model),
+            (_("Oplaaddoosje"), [
+                (_("Batterij"), level("case")),
+                (_("Gemeten op"), when(state["case_seen"])),
+                (_("Modelnummer"), case_model),
             ]),
-            ("Verbinding", [
-                ("Bluetooth-adres", self.address or ""),
-                ("Product-ID", product[1] if product else ""),
-                ("Audiocodec", "" if codec is None else CODECS.get(codec, "Overig")),
+            (_("Verbinding"), [
+                (_("Bluetooth-adres"), self.address or ""),
+                (_("Product-ID"), product[1] if product else ""),
+                (_("Audiocodec"), "" if codec is None else CODECS.get(codec) or _("Overig")),
             ]),
         ]
         return [(title, [row for row in rows if row[1]]) for title, rows in sections]
@@ -469,7 +473,7 @@ class Daemon:
         crossed = [limit for limit in LOW_LEVELS if lowest <= limit and limit not in self.warned]
         if crossed:
             self.warned.update(dict.fromkeys(crossed, True))
-            self.notify("AirPods bijna leeg", f"Nog {lowest}% batterij over.")
+            self.notify(_("AirPods bijna leeg"), _("Nog {}% batterij over.", lowest))
 
     def on_control(self, change):
         identifier, value = change
@@ -551,6 +555,10 @@ class Daemon:
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    try:
+        locale.setlocale(locale.LC_TIME, "")   # datums zoals in de rest van het systeem
+    except locale.Error as e:
+        log.info("landinstelling onbekend: %s", e)
     loop = GLib.MainLoop()
     daemon = Daemon()
     lost = []

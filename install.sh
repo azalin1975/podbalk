@@ -20,7 +20,8 @@ fi
 
 mkdir -p "$APP" "$EXT/icons" "$APP/icons" "$(dirname "$UNIT")" "$(dirname "$DESKTOP")"
 install -m 755 podbalkd.py podbalk-app.py "$APP/"
-install -m 644 extension/{metadata.json,extension.js,stylesheet.css} "$EXT/"
+install -m 644 podbalk_teksten.py extension/teksten.json "$APP/"
+install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
 install -m 644 extension/icons/*.svg "$EXT/icons/"
 install -m 644 extension/icons/*.svg "$APP/icons/"
 cat > "$UNIT" <<EOF
@@ -39,11 +40,15 @@ cat > "$DESKTOP" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Podbalk
-Comment=Batterij en bediening van AirPods
+Comment=Battery and controls for AirPods
+Comment[nl]=Batterij en bediening van AirPods
+Comment[de]=Akku und Steuerung für AirPods
+Comment[fr]=Batterie et commandes des AirPods
+Comment[es]=Batería y controles de los AirPods
 Exec=/usr/bin/python3 "$APP/podbalk-app.py"
 Icon=audio-headphones
 Categories=AudioVideo;Audio;
-Keywords=AirPods;Bluetooth;batterij;
+Keywords=AirPods;Bluetooth;battery;batterij;Akku;batterie;batería;
 EOF
 systemctl --user daemon-reload
 systemctl --user reenable podbalk.service

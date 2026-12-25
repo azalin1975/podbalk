@@ -1,0 +1,32 @@
+Podbalk muestra en tu teléfono Android cuánta batería tienen tus AirPods y te permite controlar los modos de sonido.
+
+BATERÍA
+• Izquierdo, derecho y estuche de carga, cada uno con su porcentaje
+• En pasos del 1 % mientras los AirPods están conectados al teléfono; si no, en pasos del 10 %
+• Ve qué se está cargando y si llevas puestos los auriculares
+• Una estimación del tiempo de escucha restante (para AirPods 5)
+
+CONTROLES
+• Modos de sonido: desactivado, cancelación de ruido (ANC), sonido ambiente y adaptativo
+• Elige cuánto sonido ambiente oyes en el modo adaptativo
+• Detección de conversaciones: el volumen baja en cuanto hablas
+• Una notificación con la batería y botones para los modos mientras los AirPods están conectados
+
+WIDGETS PARA LA PANTALLA DE INICIO
+• 4x2: tres anillos claros con porcentajes
+• 3x1: los mismos niveles en tamaño compacto
+
+TUS DATOS SE QUEDAN EN TU DISPOSITIVO
+• Sin cuenta, sin anuncios y sin analíticas
+• Sin acceso a tu ubicación ni al micrófono
+• Sin acceso a internet: la app ni siquiera pide ese permiso
+
+CONVIENE SABER
+• Para controlar los AirPods, Podbalk se conecta directamente a ellos. Android no ofrece una función oficial para esto. Por eso puede no funcionar en algunos dispositivos, y una actualización de Android puede impedirlo. Aun así, seguirás viendo la batería en pasos del 10 %.
+• El nivel del estuche solo se recibe cuando hay un auricular dentro.
+• Probado con AirPods 5 con estuche de carga inalámbrica en un Samsung Galaxy S23+ con Android 17. No se han probado otros modelos ni dispositivos.
+• Necesitas Android 12 o posterior.
+
+Podbalk está disponible en español, inglés, neerlandés, alemán y francés.
+
+Podbalk no es un producto de Apple ni está afiliado a Apple. AirPods es una marca de Apple Inc.

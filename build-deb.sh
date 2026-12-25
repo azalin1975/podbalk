@@ -1,8 +1,16 @@
 #!/bin/bash
-# Bouwt dist/podbalk_<versie>_all.deb. Installeren: sudo apt install ./dist/podbalk_<versie>_all.deb
+# Bouwt dist/podbalk_<versie>_<commit>_all.deb. Installeren: sudo apt install ./dist/<bestand>
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
-VERSION="${1:-1.1.0}"
+VERSION=1.2.0
+SOURCES=(podbalkd.py podbalk-app.py podbalk_teksten.py extension README.md build-deb.sh)
+# De commit in de naam moet precies zeggen wat erin zit, dus bouw alleen vastgelegde code.
+if [ -n "$(git status --porcelain -- "${SOURCES[@]}")" ]; then
+    echo "Er zijn wijzigingen die nog niet zijn gecommit. Commit ze eerst:" >&2
+    git status --short -- "${SOURCES[@]}" >&2
+    exit 1
+fi
+COMMIT="$(git log -1 --format=%h --abbrev=7 -- "${SOURCES[@]}")"
 ROOT="$(mktemp -d)"
 trap 'rm -rf "$ROOT"' EXIT
 chmod 755 "$ROOT"
@@ -14,9 +22,10 @@ mkdir -p "$APP/icons" "$EXT/icons" "$UNITS/graphical-session.target.wants" \
     "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/doc/podbalk" "$ROOT/DEBIAN"
 
 install -m 755 podbalkd.py podbalk-app.py "$APP/"
+install -m 644 podbalk_teksten.py extension/teksten.json "$APP/"
 install -m 644 extension/icons/*.svg "$APP/icons/"
 install -m 644 extension/icons/*.svg "$EXT/icons/"
-install -m 644 extension/{metadata.json,extension.js,stylesheet.css} "$EXT/"
+install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
 install -m 644 README.md "$ROOT/usr/share/doc/podbalk/"
 ln -s ../share/podbalk/podbalk-app.py "$ROOT/usr/bin/podbalk"
 ln -s ../podbalk.service "$UNITS/graphical-session.target.wants/podbalk.service"
@@ -37,11 +46,15 @@ cat > "$ROOT/usr/share/applications/org.podbalk.App.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Podbalk
-Comment=Batterij en bediening van AirPods
+Comment=Battery and controls for AirPods
+Comment[nl]=Batterij en bediening van AirPods
+Comment[de]=Akku und Steuerung für AirPods
+Comment[fr]=Batterie et commandes des AirPods
+Comment[es]=Batería y controles de los AirPods
 Exec=/usr/bin/podbalk
 Icon=audio-headphones
 Categories=AudioVideo;Audio;
-Keywords=AirPods;Bluetooth;batterij;
+Keywords=AirPods;Bluetooth;battery;batterij;Akku;batterie;batería;
 EOF
 cat > "$ROOT/DEBIAN/control" <<EOF
 Package: podbalk
@@ -52,9 +65,10 @@ Section: sound
 Priority: optional
 Depends: python3, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.6), gnome-shell (>= 48), bluez, wireplumber
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)
-Description: Batterij en bediening van AirPods in de bovenbalk
- Toont de batterij van AirPods en het oplaaddoosje in de bovenbalk van GNOME,
- met geschatte luistertijd, geluidsmodi en apparaatinformatie.
+Description: Battery and controls for AirPods in the top bar
+ Shows the battery of AirPods and their charging case in the GNOME top bar,
+ with estimated listening time, sound modes and device information.
+ Available in English, Dutch, German, French and Spanish.
 EOF
 mkdir -p dist
-dpkg-deb --root-owner-group --build "$ROOT" "dist/podbalk_${VERSION}_all.deb"
+dpkg-deb --root-owner-group --build "$ROOT" "dist/podbalk_${VERSION}_${COMMIT}_all.deb"

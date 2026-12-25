@@ -48,7 +48,7 @@ class ScreenTest {
     @Test fun appConnected() {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val direct = Direct.State(Direct.Status.CONNECTED, mode = NoiseMode.ADAPTIVE, conversation = true,
-            adaptiveLevel = 50, inEar = 2, info = listOf("Modelnummer" to "A3439", "Firmware" to "90.1"))
+            adaptiveLevel = 50, inEar = 2, info = listOf(R.string.model_number to "A3439", R.string.firmware to "90.1"))
         val exact = state.copy(left = Reading(88, false), right = Reading(87, false), exact = true)
         activity.setContent { PodbalkTheme { Surface { PodScreen(exact, now, direct) } } }
         shadowOf(Looper.getMainLooper()).idle()
@@ -74,6 +74,23 @@ class ScreenTest {
         }
         draw("widget", R.layout.pod_widget, 660, 360)
         draw("widget-klein", R.layout.pod_widget_small, 500, 130)
+    }
+
+    @Test fun textsInAllLanguages() {
+        val expected = mapOf(
+            "nl" to listOf("4 tot 5,5 uur", "1 dag geleden", "3 dagen geleden"),
+            "en" to listOf("4 to 5.5 hours", "1 day ago", "3 days ago"),
+            "de" to listOf("4 bis 5,5 Stunden", "vor 1 Tag", "vor 3 Tagen"),
+            "fr" to listOf("4 à 5,5 heures", "il y a 1 jour", "il y a 3 jours"),
+            "es" to listOf("4 a 5,5 horas", "hace 1 día", "hace 3 días"),
+            "it" to listOf("4 to 5,5 hours", "1 day ago", "3 days ago"),   // andere talen: Engels
+        )
+        val day = 24 * 3_600_000L
+        for ((language, texts) in expected) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            val resources = RuntimeEnvironment.getApplication().resources
+            assertEquals(texts, listOf(resources.listeningTime(8..11), resources.age(day), resources.age(3 * day)))
+        }
     }
 
     @Test fun storeSurvivesRestart() {

@@ -5,11 +5,15 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 
 ## Taal en weergave
 
-- Alle teksten in de app, de widgets en de documentatie zijn Nederlands.
+- Alle versies (Android, Ubuntu, winkelvermelding en website) zijn er in het Nederlands, Engels, Duits, Frans en Spaans.
+  Voeg een nieuwe tekst altijd in alle vijf de talen toe. Andere talen vallen terug op Engels.
+  - Android: `android/app/src/main/res/values*/strings.xml`, met Engels als basis.
+  - Ubuntu: `extension/teksten.json`, met de Nederlandse tekst als sleutel.
+- De documentatie voor ontwikkeling en de code-uitleg zijn Nederlands.
 - De website is er in het Nederlands, Engels, Duits, Frans en Spaans. Houd de talen gelijk bij elke wijziging,
   ook in de privacyverklaring. Nederlands staat op de hoofdadressen, zodat `/privacy/` voor Google Play gelijk blijft.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
-  zijn of er één ontbreekt. Een wisselende weergave is onrustig.
+  zijn of er één ontbreekt, en in elke taal. Een wisselende weergave is onrustig.
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
 
@@ -17,11 +21,15 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 
 | Uitvoering | App-ID | Verbinding |
 |---|---|---|
-| `play` | `nl.podbalk` | alleen officiële Android-functies, voor Google Play |
-| `volledig` | `nl.podbalk.volledig` | ook rechtstreeks, via een verborgen Android-functie |
+| `play` | `nl.podbalk` | volledig: ook rechtstreeks, via een verborgen Android-functie. Eerste keus voor Google Play |
+| `beperkt` | `nl.podbalk` | alleen officiële Android-functies. Reserve als Google Play `play` afkeurt |
+| `volledig` | `nl.podbalk.volledig` | gelijk aan `play`, voor de website |
 
+- De gebruiker biedt het liefst de volledige versie aan in Google Play en neemt het risico op afkeuring (besloten op
+  25 december 2026).
 - De app-ID `nl.podbalk` ligt vast na de eerste upload naar Google Play. Wijzig hem niet.
-- De verborgen functie en haar bibliotheek horen alleen in `volledig`. Verberg het gebruik ervan nooit voor Google.
+- De verborgen functie en haar bibliotheek horen alleen in `play` en `volledig`, via `android/app/src/direct`. Verberg
+  het gebruik ervan nooit voor Google.
 - `targetSdk` blijft 36 zolang gespreksdetectie het geluid vanaf de achtergrond moet kunnen dempen, tenzij
   Google Play een hogere versie eist.
 
@@ -30,8 +38,9 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 Zet in de naam van elk releasebestand altijd de versie en de korte commit-hash (7 tekens), zodat er nooit
 per ongeluk een verkeerde versie wordt geüpload:
 
-- AAB voor Google Play: `podbalk-play-<versie>-<commit>.aab`
-- APK: `podbalk-<uitvoering>-<versie>-<commit>.apk`, met `play` of `volledig` als uitvoering
+- AAB voor Google Play: `podbalk-play-<versie>-<commit>.aab`, of `podbalk-beperkt-<versie>-<commit>.aab`
+- APK: `podbalk-<uitvoering>-<versie>-<commit>.apk`
+- Ubuntu: `podbalk_<versie>_<commit>_all.deb`, gebouwd met `build-deb.sh`
 
 Verder geldt:
 
@@ -42,11 +51,17 @@ Verder geldt:
 - Verhoog `versionCode` voor elke nieuwe upload naar Google Play.
 - Noem bij het opleveren altijd de volledige bestandsnaam.
 - Maakt de gebruiker een nieuwe Google Play-release of vraagt die erom, lever dan ook release-opmerkingen voor de
-  Play Store in alle talen waarin de app beschikbaar is. Nu is dat alleen Nederlands (`nl-NL`); kijk bij elke
-  release welke talen er in `android/app/src/main/res/values*` staan. Schrijf voor gebruikers wat er nieuw is in de
-  `play`-uitvoering, noem geen functies die alleen in `volledig` zitten, en blijf per taal binnen 500 tekens.
+  Play Store in alle talen waarin de app beschikbaar is: `nl-NL`, `en-US`, `de-DE`, `fr-FR` en `es-ES`. Kijk bij elke
+  release of er in `android/app/src/main/res/values*` talen bij zijn gekomen. Schrijf voor gebruikers wat er nieuw is
+  in de uitvoering die wordt geüpload, en blijf per taal binnen 500 tekens. Bewaar ze in `store/google-play/teksten/`.
   Lever ze in het formaat van de Play Console: `<nl-NL>`, de tekst, `</nl-NL>`.
 - De gebruiker typt het wachtwoord van de uploadsleutel zelf in en uploadt zelf naar Google Play.
+
+## Website
+
+- Simple Analytics staat op elke pagina in alle talen: het telscript en de zichtbare badge in de footer. De badge is
+  verplicht.
+- Gebruik geen paars en geen verloopjes.
 
 ## Downloads op de website
 

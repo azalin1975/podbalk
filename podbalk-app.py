@@ -9,16 +9,18 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gsk, Gtk
 
+from podbalk_teksten import _
+
 BUS, PATH = "org.podbalk.Daemon", "/org/podbalk/Daemon"
 HERE = os.path.dirname(os.path.realpath(__file__))
 ICONS = next(d for d in (os.path.join(HERE, "icons"), os.path.join(HERE, "extension", "icons"))
              if os.path.isdir(d))
 LOW = 20
 EXTENSION = "podbalk@podbalk.local"
-PODS = [("left", "Links"), ("right", "Rechts"), ("case", "Doosje")]
-MODES = [("off", "Uit", "Uit"), ("anc", "ANC", "Ruisonderdrukking"),
-         ("transparency", "Transparantie", "Transparantie"), ("adaptive", "Adaptief", "Adaptief")]
-LEVELS = [(100, "Minder omgevingsgeluid"), (50, "Standaard"), (0, "Meer omgevingsgeluid")]
+PODS = [("left", _("Links")), ("right", _("Rechts")), ("case", _("Doosje"))]
+MODES = [("off", _("Uit"), _("Uit")), ("anc", "ANC", _("Ruisonderdrukking")),
+         ("transparency", _("Transparantie"), _("Transparantie")), ("adaptive", _("Adaptief"), _("Adaptief"))]
+LEVELS = [(100, _("Minder omgevingsgeluid")), (50, _("Standaard")), (0, _("Meer omgevingsgeluid"))]
 CSS = """
 .pod-badge { background: var(--accent-bg-color); color: var(--accent-fg-color);
              border-radius: 99px; padding: 11px; }
@@ -35,18 +37,20 @@ def icon(name, size):
 
 def format_minutes(minutes):
     hours, rest = divmod(max(5, (minutes + 2) // 5 * 5), 60)
-    return " en ".join(t for t in (f"{hours} uur" if hours else "", f"{rest} min" if rest else "") if t)
+    if hours and rest:
+        return _("{} en {}", _("{} uur", hours), _("{} min", rest))
+    return _("{} uur", hours) if hours else _("{} min", rest)
 
 
 def format_age(seconds):
     if seconds < 120:
-        return "zojuist"
+        return _("zojuist")
     if seconds < 3600:
-        return f"{int(seconds // 60)} min geleden"
+        return _("{} min geleden", int(seconds // 60))
     if seconds < 86400:
-        return f"{int(seconds // 3600)} uur geleden"
+        return _("{} uur geleden", int(seconds // 3600))
     days = int(seconds // 86400)
-    return "1 dag geleden" if days == 1 else f"{days} dagen geleden"
+    return _("1 dag geleden") if days == 1 else _("{} dagen geleden", days)
 
 
 class Ring(Gtk.Widget):
@@ -127,8 +131,8 @@ class App(Adw.Application):
             self.bus, BUS, Gio.BusNameWatcherFlags.NONE,
             lambda *_: self.bus.call(BUS, PATH, BUS, "GetState", None, None,
                                      Gio.DBusCallFlags.NONE, 3000, None, self.on_state),
-            lambda *_: self.show_empty("Podbalk-dienst draait niet",
-                                       "Start hem met: systemctl --user start podbalk"))
+            lambda *_: self.show_empty(_("Podbalk-dienst draait niet"),
+                                       _("Start hem met: {}", "systemctl --user start podbalk")))
         GLib.timeout_add_seconds(30, self.update_case_info)
         self.window.present()
 
@@ -178,20 +182,20 @@ class App(Adw.Application):
         content.append(row)
         content.append(Gtk.Separator())
 
-        group = Adw.PreferencesGroup(title="Geavanceerde instellingen")
-        self.level = Adw.ComboRow(title="Adaptief niveau",
-                                  model=Gtk.StringList.new([name for _, name in LEVELS]))
+        group = Adw.PreferencesGroup(title=_("Geavanceerde instellingen"))
+        self.level = Adw.ComboRow(title=_("Adaptief niveau"),
+                                  model=Gtk.StringList.new([name for _value, name in LEVELS]))
         self.level.connect("notify::selected", lambda r, _p: r.get_selected() < len(LEVELS) and
                            self.set("adaptive_level", GLib.Variant("i", LEVELS[r.get_selected()][0])))
         group.add(self.level)
-        self.conversation = self.switch(group, "Gespreksdetectie",
-                                        "Geluid zachter zodra je praat", "conversation")
-        self.ear_pause = self.switch(group, "Pauzeren bij uitdoen",
-                                     "Speelt verder als je ze weer indoet", "ear_pause")
+        self.conversation = self.switch(group, _("Gespreksdetectie"),
+                                        _("Geluid zachter zodra je praat"), "conversation")
+        self.ear_pause = self.switch(group, _("Pauzeren bij uitdoen"),
+                                     _("Speelt verder als je ze weer indoet"), "ear_pause")
         content.append(group)
 
         group = Adw.PreferencesGroup()
-        row = Adw.ActionRow(title="Alle informatie", subtitle="Model, serienummers, firmware en doosje",
+        row = Adw.ActionRow(title=_("Alle informatie"), subtitle=_("Model, serienummers, firmware en doosje"),
                             activatable=True)
         row.add_prefix(Gtk.Image(icon_name="help-about-symbolic"))
         row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
@@ -212,11 +216,11 @@ class App(Adw.Application):
         self.window.set_content(view)
         Adw.StyleManager.get_default().connect(
             "notify::accent-color", lambda *_: [p.ring.queue_draw() for p in self.pods.values()])
-        self.show_empty("Verbinden…", "")
+        self.show_empty(_("Verbinden…"), "")
 
     def widget_banner(self):
         """Na installatie via het .deb-pakket staat de extensie nog uit; bied aan hem aan te zetten."""
-        banner = Adw.Banner(title="De widget in de bovenbalk staat nog uit", button_label="Aanzetten")
+        banner = Adw.Banner(title=_("De widget in de bovenbalk staat nog uit"), button_label=_("Aanzetten"))
         source = Gio.SettingsSchemaSource.get_default()
         installed = any(os.path.isdir(os.path.join(d, "gnome-shell", "extensions", EXTENSION))
                         for d in [GLib.get_user_data_dir(), *GLib.get_system_data_dirs()])
@@ -228,7 +232,7 @@ class App(Adw.Application):
         def enable(_banner):
             settings.set_strv("disabled-extensions", [u for u in disabled if u != EXTENSION])
             settings.set_strv("enabled-extensions", [*(u for u in enabled if u != EXTENSION), EXTENSION])
-            banner.set_title("Zie je de widget nog niet? Log dan uit en weer in")
+            banner.set_title(_("Zie je de widget nog niet? Log dan uit en weer in"))
             banner.set_button_label(None)
         banner.connect("button-clicked", enable)
         banner.set_revealed(EXTENSION not in enabled or EXTENSION in disabled)
@@ -250,14 +254,14 @@ class App(Adw.Application):
                 row = Adw.ActionRow(title=name, subtitle=value, use_markup=False,
                                     subtitle_selectable=True, css_classes=["property"])
                 copy = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
-                                  tooltip_text=f"{name} kopiëren", css_classes=["flat"])
+                                  tooltip_text=_("{} kopiëren", name), css_classes=["flat"])
                 copy.connect("clicked", self.copy, value)
                 row.add_suffix(copy)
                 group.add(row)
             page.add(group)
         view = Adw.ToolbarView(content=page)
         view.add_top_bar(Adw.HeaderBar())
-        Adw.Dialog(title="Alle informatie", child=view, content_width=420,
+        Adw.Dialog(title=_("Alle informatie"), child=view, content_width=420,
                    content_height=640).present(self.window)
 
     def copy(self, button, value):
@@ -299,20 +303,20 @@ class App(Adw.Application):
         try:
             self.update(bus.call_finish(result).unpack()[0])
         except GLib.Error as e:
-            self.show_empty("Geen gegevens", GLib.markup_escape_text(e.message))
+            self.show_empty(_("Geen gegevens"), GLib.markup_escape_text(e.message))
 
     def update_case_info(self):
         state = self.state
         if state:
             self.case_info.set_visible(not state["case_online"])
             self.case_info.set_label(
-                "Doosje: leg er even een oortje in om de stand te meten" if state["case_level"] < 0
-                else f"Doosje gemeten: {format_age(time.time() - state['case_seen'])}")
+                _("Doosje: leg er even een oortje in om de stand te meten") if state["case_level"] < 0
+                else _("Doosje gemeten: {}", format_age(time.time() - state["case_seen"])))
         return GLib.SOURCE_CONTINUE
 
     def update(self, state):
         if not state["connected"]:
-            self.show_empty("AirPods niet verbonden", "Verbind ze via de Bluetooth-instellingen.")
+            self.show_empty(_("AirPods niet verbonden"), _("Verbind ze via de Bluetooth-instellingen."))
             return
         self.state = state
         self.updating = True
@@ -320,10 +324,10 @@ class App(Adw.Application):
         for key, pod in self.pods.items():
             pod.update(state[f"{key}_level"], state[f"{key}_charging"], state[f"{key}_online"])
         self.time.set_visible(state["minutes_left"] >= 0)
-        self.time.set_label(f"Nog ongeveer {format_minutes(state['minutes_left'])} luisteren")
+        self.time.set_label(_("Nog ongeveer {} luisteren", format_minutes(state["minutes_left"])))
         self.update_case_info()
         self.show_mode()
-        values = [value for value, _ in LEVELS]
+        values = [value for value, _name in LEVELS]
         self.level.set_selected(values.index(state["adaptive_level"])
                                 if state["adaptive_level"] in values else Gtk.INVALID_LIST_POSITION)
         self.level.set_visible(state["mode"] == "adaptive")

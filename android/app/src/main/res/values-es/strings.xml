@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Batería de tus AirPods y del estuche</string>
+    <string name="widget_small_description">Batería de tus AirPods y del estuche, compacto</string>
+    <string name="channel_name">Conexión con los AirPods</string>
+    <string name="left">Izquierdo</string>
+    <string name="right">Derecho</string>
+    <string name="case_name">Estuche</string>
+    <string name="bluetooth_title">Acceso a Bluetooth</string>
+    <string name="bluetooth_text">Podbalk capta la señal Bluetooth de tus AirPods para mostrar su batería. La app no usa tu ubicación ni envía nada.</string>
+    <string name="open_settings">Abrir ajustes</string>
+    <string name="allow">Permitir</string>
+    <string name="bluetooth_off">Bluetooth está desactivado</string>
+    <string name="bluetooth_off_text">Activa Bluetooth para encontrar tus AirPods.</string>
+    <string name="turn_on">Activar</string>
+    <string name="searching">Buscando AirPods…</string>
+    <string name="searching_text">Ponte los AirPods o abre el estuche cerca del teléfono.</string>
+    <string name="nearby">Cerca</string>
+    <string name="last_seen">Última detección: %s</string>
+    <string name="time_left">Quedan unas %s de escucha</string>
+    <string name="less_than_half_hour">menos de media hora</string>
+    <string name="hours_range">%1$s a %2$s</string>
+    <string name="case_unknown">Estuche: mete un momento un auricular para medir el nivel</string>
+    <string name="case_measured">Estuche medido: %s</string>
+    <string name="in_ear">En el oído</string>
+    <string name="not_in_ear">Fuera del oído</string>
+    <string name="charging">Cargando</string>
+    <string name="model">Modelo</string>
+    <string name="model_airpods_5">AirPods 5 con estuche de carga inalámbrica</string>
+    <string name="in_ears">En tus oídos</string>
+    <string name="ears_none">Ninguno</string>
+    <string name="ears_one">Un auricular</string>
+    <string name="ears_both">Los dos auriculares</string>
+    <string name="signal">Intensidad de la señal</string>
+    <string name="precision">Precisión</string>
+    <string name="precision_1" formatted="false">En pasos del 1 %</string>
+    <string name="precision_10" formatted="false">En pasos del 10 %</string>
+    <string name="model_number">Número de modelo</string>
+    <string name="serial">Número de serie</string>
+    <string name="serial_left">Número de serie izquierdo</string>
+    <string name="serial_right">Número de serie derecho</string>
+    <string name="widget_setup">Toca para configurar Podbalk</string>
+    <string name="widget_none">Aún no se han detectado AirPods</string>
+    <string name="widget_updated">Actualizado: %s</string>
+    <string name="mode_off">Desactivado</string>
+    <string name="mode_anc_full">Cancelación de ruido</string>
+    <string name="mode_transparency">Ambiente</string>
+    <string name="mode_transparency_full">Sonido ambiente</string>
+    <string name="mode_adaptive">Adaptativo</string>
+    <string name="modes">Modos de sonido</string>
+    <string name="connecting_long">Conectando con tus AirPods…</string>
+    <string name="connect_failed">No se ha podido conectar</string>
+    <string name="connect_failed_reason">No se ha podido conectar (%s)</string>
+    <string name="not_supported">Este dispositivo no lo permite (%s)</string>
+    <string name="no_permission">Sin permiso para Bluetooth</string>
+    <string name="connect_first">Conecta tus AirPods a este teléfono para controlarlos.</string>
+    <string name="connected">Conectado</string>
+    <string name="adaptive_level">Sonido ambiente en Adaptativo</string>
+    <string name="level_less">Menos</string>
+    <string name="level_default">Estándar</string>
+    <string name="level_more">Más</string>
+    <string name="conversation">Detección de conversaciones</string>
+    <string name="conversation_text">Baja el volumen en cuanto hablas</string>
+    <string name="conversation_speaking">Estás hablando: el volumen está más bajo</string>
+    <string name="just_now">ahora mismo</string>
+    <string name="minutes_ago">hace %d min</string>
+    <string name="hours_ago">hace %d h</string>
+    <string name="hours">%s horas</string>
+    <plurals name="days_ago">
+        <item quantity="one">hace %d día</item>
+        <item quantity="many">hace %d días</item>
+        <item quantity="other">hace %d días</item>
+    </plurals>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Batterie de vos AirPods et du boîtier</string>
+    <string name="widget_small_description">Batterie de vos AirPods et du boîtier, compact</string>
+    <string name="channel_name">Connexion aux AirPods</string>
+    <string name="left">Gauche</string>
+    <string name="right">Droite</string>
+    <string name="case_name">Boîtier</string>
+    <string name="bluetooth_title">Accès au Bluetooth</string>
+    <string name="bluetooth_text">Podbalk capte le signal Bluetooth de vos AirPods pour afficher leur batterie. L’app n’utilise pas votre position et n’envoie rien.</string>
+    <string name="open_settings">Ouvrir les réglages</string>
+    <string name="allow">Autoriser</string>
+    <string name="bluetooth_off">Le Bluetooth est désactivé</string>
+    <string name="bluetooth_off_text">Activez le Bluetooth pour trouver vos AirPods.</string>
+    <string name="turn_on">Activer</string>
+    <string name="searching">Recherche des AirPods…</string>
+    <string name="searching_text">Mettez vos AirPods ou ouvrez le boîtier près de votre téléphone.</string>
+    <string name="nearby">À proximité</string>
+    <string name="last_seen">Dernière détection : %s</string>
+    <string name="time_left">Encore environ %s d’écoute</string>
+    <string name="less_than_half_hour">moins d’une demi-heure</string>
+    <string name="hours_range">%1$s à %2$s</string>
+    <string name="case_unknown">Boîtier : placez-y un instant un écouteur pour mesurer le niveau</string>
+    <string name="case_measured">Boîtier mesuré : %s</string>
+    <string name="in_ear">Dans l’oreille</string>
+    <string name="not_in_ear">Hors de l’oreille</string>
+    <string name="charging">En charge</string>
+    <string name="model">Modèle</string>
+    <string name="model_airpods_5">AirPods 5 avec boîtier de charge sans fil</string>
+    <string name="in_ears">Dans vos oreilles</string>
+    <string name="ears_none">Aucun</string>
+    <string name="ears_one">Un écouteur</string>
+    <string name="ears_both">Les deux écouteurs</string>
+    <string name="signal">Force du signal</string>
+    <string name="precision">Précision</string>
+    <string name="precision_1" formatted="false">Par pas de 1 %</string>
+    <string name="precision_10" formatted="false">Par pas de 10 %</string>
+    <string name="model_number">Numéro de modèle</string>
+    <string name="serial">Numéro de série</string>
+    <string name="serial_left">Numéro de série gauche</string>
+    <string name="serial_right">Numéro de série droite</string>
+    <string name="widget_setup">Touchez pour configurer Podbalk</string>
+    <string name="widget_none">Aucun AirPods détecté</string>
+    <string name="widget_updated">Mis à jour à %s</string>
+    <string name="mode_off">Désactivé</string>
+    <string name="mode_anc_full">Réduction du bruit</string>
+    <string name="mode_transparency">Transparence</string>
+    <string name="mode_transparency_full">Transparence</string>
+    <string name="mode_adaptive">Adaptatif</string>
+    <string name="modes">Modes d’écoute</string>
+    <string name="connecting_long">Connexion à vos AirPods…</string>
+    <string name="connect_failed">Échec de la connexion</string>
+    <string name="connect_failed_reason">Échec de la connexion (%s)</string>
+    <string name="not_supported">Cet appareil ne l’autorise pas (%s)</string>
+    <string name="no_permission">Pas d’autorisation Bluetooth</string>
+    <string name="connect_first">Connectez vos AirPods à ce téléphone pour les contrôler.</string>
+    <string name="connected">Connecté</string>
+    <string name="adaptive_level">Sons ambiants en mode Adaptatif</string>
+    <string name="level_less">Moins</string>
+    <string name="level_default">Standard</string>
+    <string name="level_more">Plus</string>
+    <string name="conversation">Détection des conversations</string>
+    <string name="conversation_text">Baisse le son dès que vous parlez</string>
+    <string name="conversation_speaking">Vous parlez : le son est baissé</string>
+    <string name="just_now">à l’instant</string>
+    <string name="minutes_ago">il y a %d min</string>
+    <string name="hours_ago">il y a %d h</string>
+    <string name="hours">%s heures</string>
+    <plurals name="days_ago">
+        <item quantity="one">il y a %d jour</item>
+        <item quantity="many">il y a %d jours</item>
+        <item quantity="other">il y a %d jours</item>
+    </plurals>
+</resources>

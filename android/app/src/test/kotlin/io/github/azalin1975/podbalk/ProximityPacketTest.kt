@@ -50,9 +50,9 @@ class ProximityPacketTest {
 
     @Test fun listeningTime() {
         fun time(level: Int?) = PodState(PodState.AIRPODS_5, Reading(level, false), Reading(100, false)).listeningTime()
-        assertEquals("5 tot 7 uur", time(100))
-        assertEquals("4 tot 5,5 uur", time(80))
-        assertEquals("minder dan een half uur", time(0))
+        assertEquals(10..14, time(100))
+        assertEquals(8..11, time(80))
+        assertEquals(0..0, time(0))
         assertNull(PodState(1, Reading(80, false)).listeningTime())
         assertNull(PodState(PodState.AIRPODS_5).listeningTime())
     }

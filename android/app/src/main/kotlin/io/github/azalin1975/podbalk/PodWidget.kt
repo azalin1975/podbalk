@@ -52,10 +52,11 @@ open class PodWidget : AppWidgetProvider() {
             show(R.id.right_ring, R.id.right_text, R.drawable.ic_right, R.string.right, state.right)
             show(R.id.case_ring, R.id.case_text, R.drawable.ic_case, R.string.case_name, state.case)
             if (layout == R.layout.pod_widget) views.setTextViewText(R.id.status, when {
-                !Scanner.allowed(context) -> "Tik om Podbalk in te stellen"
-                state.seen == 0L -> "Nog geen AirPods gezien"
+                !Scanner.allowed(context) -> context.getString(R.string.widget_setup)
+                state.seen == 0L -> context.getString(R.string.widget_none)
                 // Een tijdstip in plaats van "x min geleden": de widget ververst niet elke minuut.
-                else -> "Bijgewerkt om ${DateFormat.getTimeFormat(context).format(Date(state.seen))}"
+                else -> context.getString(R.string.widget_updated,
+                    DateFormat.getTimeFormat(context).format(Date(state.seen)))
             })
             views.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(
                 context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))

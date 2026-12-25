@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Akku deiner AirPods und des Case</string>
+    <string name="widget_small_description">Akku deiner AirPods und des Case, kompakt</string>
+    <string name="channel_name">Verbindung mit AirPods</string>
+    <string name="left">Links</string>
+    <string name="right">Rechts</string>
+    <string name="case_name">Case</string>
+    <string name="bluetooth_title">Zugriff auf Bluetooth</string>
+    <string name="bluetooth_text">Podbalk empfängt das Bluetooth-Signal deiner AirPods, um den Akkustand anzuzeigen. Die App nutzt deinen Standort nicht und versendet nichts.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="allow">Zulassen</string>
+    <string name="bluetooth_off">Bluetooth ist aus</string>
+    <string name="bluetooth_off_text">Schalte Bluetooth ein, um deine AirPods zu finden.</string>
+    <string name="turn_on">Einschalten</string>
+    <string name="searching">AirPods werden gesucht…</string>
+    <string name="searching_text">Setze deine AirPods ein oder öffne das Case nah an deinem Telefon.</string>
+    <string name="nearby">In der Nähe</string>
+    <string name="last_seen">Zuletzt gesehen: %s</string>
+    <string name="time_left">Noch etwa %s Wiedergabe</string>
+    <string name="less_than_half_hour">weniger als eine halbe Stunde</string>
+    <string name="hours_range">%1$s bis %2$s</string>
+    <string name="case_unknown">Case: Lege kurz einen Ohrhörer hinein, um den Stand zu messen</string>
+    <string name="case_measured">Case gemessen: %s</string>
+    <string name="in_ear">Im Ohr</string>
+    <string name="not_in_ear">Nicht im Ohr</string>
+    <string name="charging">Lädt</string>
+    <string name="model">Modell</string>
+    <string name="model_airpods_5">AirPods 5 mit kabellosem Ladecase</string>
+    <string name="in_ears">In den Ohren</string>
+    <string name="ears_none">Keiner</string>
+    <string name="ears_one">Ein Ohrhörer</string>
+    <string name="ears_both">Beide Ohrhörer</string>
+    <string name="signal">Signalstärke</string>
+    <string name="precision">Genauigkeit</string>
+    <string name="precision_1" formatted="false">In 1-%-Schritten</string>
+    <string name="precision_10" formatted="false">In 10-%-Schritten</string>
+    <string name="model_number">Modellnummer</string>
+    <string name="serial">Seriennummer</string>
+    <string name="serial_left">Seriennummer links</string>
+    <string name="serial_right">Seriennummer rechts</string>
+    <string name="widget_setup">Tippe, um Podbalk einzurichten</string>
+    <string name="widget_none">Noch keine AirPods gesehen</string>
+    <string name="widget_updated">Aktualisiert um %s</string>
+    <string name="mode_off">Aus</string>
+    <string name="mode_anc_full">Geräuschunterdrückung</string>
+    <string name="mode_transparency">Transparenz</string>
+    <string name="mode_transparency_full">Transparenz</string>
+    <string name="mode_adaptive">Adaptiv</string>
+    <string name="modes">Geräuschmodi</string>
+    <string name="connecting_long">Verbindung mit deinen AirPods wird hergestellt…</string>
+    <string name="connect_failed">Verbindung fehlgeschlagen</string>
+    <string name="connect_failed_reason">Verbindung fehlgeschlagen (%s)</string>
+    <string name="not_supported">Dieses Gerät lässt es nicht zu (%s)</string>
+    <string name="no_permission">Keine Berechtigung für Bluetooth</string>
+    <string name="connect_first">Verbinde deine AirPods mit diesem Telefon, um sie zu steuern.</string>
+    <string name="connected">Verbunden</string>
+    <string name="adaptive_level">Umgebungsgeräusche bei Adaptiv</string>
+    <string name="level_less">Weniger</string>
+    <string name="level_default">Standard</string>
+    <string name="level_more">Mehr</string>
+    <string name="conversation">Gesprächserkennung</string>
+    <string name="conversation_text">Leiser, sobald du sprichst</string>
+    <string name="conversation_speaking">Du sprichst: Der Ton ist leiser</string>
+    <string name="just_now">gerade eben</string>
+    <string name="minutes_ago">vor %d Min.</string>
+    <string name="hours_ago">vor %d Std.</string>
+    <string name="hours">%s Stunden</string>
+    <plurals name="days_ago">
+        <item quantity="one">vor %d Tag</item>
+        <item quantity="other">vor %d Tagen</item>
+    </plurals>
+</resources>

@@ -1,6 +1,8 @@
 import unittest
-import os, tempfile
+import os, re, tempfile
 from unittest import mock
+import podbalk_teksten as t
+t.language = "nl"
 import podbalkd as p
 
 BATTERY = bytes.fromhex("04000400040003020164020104016302010801000401")
@@ -45,6 +47,23 @@ class Tests(unittest.TestCase):
         d = daemon(); d.on_battery({"case": (60, 2)})
         self.assertEqual(d.cases["AA"][0], 60); d.save_memory.assert_called_once()
         self.assertGreater(d.state["case_seen"], 0)
+    def test_languages(self):
+        self.assertEqual(t.pick(["nl_NL.UTF-8", "nl"]), "nl")
+        self.assertEqual(t.pick(["it_IT", "it", "fr_FR", "C"]), "fr")
+        self.assertEqual(t.pick(["C"]), "en")
+        for text, translations in t.TEXTS.items():
+            self.assertEqual(set(translations), {"en", "de", "fr", "es"}, text)
+            for translation in translations.values():
+                self.assertEqual(translation.count("{}"), text.count("{}"), text)
+        with mock.patch.object(t, "language", "en"):
+            self.assertEqual(t._("{} uur ({})", t.number(5.5), t._("volgens Apple")), "5.5 hours (according to Apple)")
+    def test_every_text_is_translated(self):
+        used = set()
+        for name in ("podbalkd.py", "podbalk-app.py", "extension/extension.js"):
+            with open(os.path.join(os.path.dirname(os.path.abspath(p.__file__)), name)) as f:
+                used |= {m[1] or m[2] for m in re.finditer(r"""\b_\((?:"([^"]+)"|'([^']+)')""", f.read())}
+        self.assertGreater(len(used), 40)
+        self.assertLessEqual(used, set(t.TEXTS))
     def test_info(self):
         texts = ["Oortjes", "A3439", "Apple Inc.", "SERIE", "90.1", "90.1", "1.0.0", "x", "LINKS", "RECHTS", "9"]
         packet = p.HEADER + bytes.fromhex("1d0002d5000400") + b"\0".join(t.encode() for t in texts)

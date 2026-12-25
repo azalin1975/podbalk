@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -133,17 +134,17 @@ private fun App() {
     Surface(Modifier.fillMaxSize()) {
         when (setup) {
             Setup.PERMISSION -> Message(
-                "Toegang tot Bluetooth",
-                "Podbalk vangt het Bluetooth-signaal van je AirPods op om de batterij te tonen. " +
-                    "De app gebruikt je locatie niet en verstuurt niets.",
-                if (denied) "Open instellingen" else "Toestaan",
+                stringResource(R.string.bluetooth_title),
+                stringResource(R.string.bluetooth_text),
+                stringResource(if (denied) R.string.open_settings else R.string.allow),
             ) {
                 if (denied) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", context.packageName, null)))
                 else permission.launch(Scanner.PERMISSIONS + Scanner.OPTIONAL_PERMISSIONS)
             }
             Setup.BLUETOOTH_OFF -> Message(
-                "Bluetooth staat uit", "Zet Bluetooth aan om je AirPods te vinden.", "Zet aan",
+                stringResource(R.string.bluetooth_off), stringResource(R.string.bluetooth_off_text),
+                stringResource(R.string.turn_on),
             ) { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
             Setup.READY -> {
                 val state by store.state.collectAsStateWithLifecycle()
@@ -155,7 +156,7 @@ private fun App() {
                     }
                 }
                 if (state.seen == 0L) Message(
-                    "Zoeken naar AirPods…", "Doe je AirPods in of open het doosje vlak bij je telefoon.")
+                    stringResource(R.string.searching), stringResource(R.string.searching_text))
                 else {
                     val direct by Direct.state.collectAsStateWithLifecycle()
                     PodScreen(state, now, direct) { Direct.send(it) }
@@ -190,6 +191,7 @@ private fun Badge() = Box(
 fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(), send: (AapCommand) -> Unit = {}) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val fresh = state.isFresh(now)
+    val texts = LocalResources.current
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -200,7 +202,8 @@ fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(),
             Badge()
             Column {
                 Text("AirPods", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(if (fresh) "In de buurt" else "Laatst gezien: ${age(now - state.seen)}", color = dim)
+                Text(if (fresh) texts.getString(R.string.nearby)
+                    else texts.getString(R.string.last_seen, texts.age(now - state.seen)), color = dim)
             }
         }
         Spacer(Modifier.height(32.dp))
@@ -211,12 +214,14 @@ fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(),
         }
         Spacer(Modifier.height(24.dp))
         val connected = direct.status == Direct.Status.CONNECTED
-        state.listeningTime(direct.mode.takeIf { connected })?.let { Text("Nog ongeveer $it luisteren", textAlign = TextAlign.Center) }
+        state.listeningTime(direct.mode.takeIf { connected })?.let {
+            Text(texts.getString(R.string.time_left, texts.listeningTime(it)), textAlign = TextAlign.Center)
+        }
         if (state.case.level == null) {
-            Text("Doosje: leg er even een oortje in om de stand te meten",
+            Text(stringResource(R.string.case_unknown),
                 style = MaterialTheme.typography.bodySmall, color = dim, textAlign = TextAlign.Center)
         } else if (!state.caseIsFresh(now)) {
-            Text("Doosje gemeten: ${age(now - state.caseSeen)}",
+            Text(texts.getString(R.string.case_measured, texts.age(now - state.caseSeen)),
                 style = MaterialTheme.typography.bodySmall, color = dim)
         }
         Spacer(Modifier.height(24.dp))
@@ -225,27 +230,30 @@ fun PodScreen(state: PodState, now: Long, direct: Direct.State = Direct.State(),
             Spacer(Modifier.height(16.dp))
         }
         Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
-            fun ear(inEar: Boolean, reading: Reading) = when {
-                inEar -> "In je oor"
-                reading.charging -> "Laadt op"
-                else -> "Niet in je oor"
-            }
+            fun ear(inEar: Boolean, reading: Reading) = texts.getString(when {
+                inEar -> R.string.in_ear
+                reading.charging -> R.string.charging
+                else -> R.string.not_in_ear
+            })
             val rows = buildList {
-                add("Model" to state.modelName)
+                add(R.string.model to texts.modelName(state.model))
                 if (connected) {
-                    direct.inEar?.let { add("In je oren" to listOf("Geen", "Eén oortje", "Beide oortjes")[it]) }
+                    direct.inEar?.let {
+                        add(R.string.in_ears to texts.getString(
+                            listOf(R.string.ears_none, R.string.ears_one, R.string.ears_both)[it]))
+                    }
                     direct.info.forEach { add(it) }
                 } else {
-                    add("Links" to ear(state.leftInEar, state.left))
-                    add("Rechts" to ear(state.rightInEar, state.right))
-                    add("Signaalsterkte" to "${state.rssi} dBm")
+                    add(R.string.left to ear(state.leftInEar, state.left))
+                    add(R.string.right to ear(state.rightInEar, state.right))
+                    add(R.string.signal to "${state.rssi} dBm")
                 }
-                add("Nauwkeurigheid" to if (state.exact) "Per 1%" else "Per 10%")
+                add(R.string.precision to texts.getString(if (state.exact) R.string.precision_1 else R.string.precision_10))
             }
             rows.forEachIndexed { index, (name, value) ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), Arrangement.spacedBy(16.dp)) {
-                    Text(name, color = dim)
+                    Text(stringResource(name), color = dim)
                     Text(value, Modifier.weight(1f), textAlign = TextAlign.End)
                 }
             }

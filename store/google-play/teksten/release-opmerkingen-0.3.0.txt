@@ -1,0 +1,60 @@
+<nl-NL>
+Eerste versie van Podbalk.
+
+• Batterij van links, rechts en het oplaaddoosje
+• Geluidsmodi: uit, ANC, transparantie en adaptief
+• Gespreksdetectie: zachter zodra je praat
+• Geschatte luistertijd
+• Twee widgets: 4x2 en 3x1
+• Geen account, geen reclame, geen internettoegang
+
+Getest met AirPods 5 op een Samsung Galaxy S23+.
+</nl-NL>
+<en-US>
+First version of Podbalk.
+
+• Battery of the left and right earbud and the charging case
+• Sound modes: off, ANC, transparency and adaptive
+• Conversation detection: lowers the volume when you speak
+• Estimated listening time
+• Two widgets: 4x2 and 3x1
+• No account, no ads, no internet access
+
+Tested with AirPods 5 on a Samsung Galaxy S23+.
+</en-US>
+<de-DE>
+Erste Version von Podbalk.
+
+• Akkustand von links, rechts und Ladecase
+• Geräuschmodi: aus, ANC, Transparenz und adaptiv
+• Gesprächserkennung: leiser, sobald du sprichst
+• Geschätzte Wiedergabezeit
+• Zwei Widgets: 4x2 und 3x1
+• Kein Konto, keine Werbung, kein Internetzugriff
+
+Getestet mit AirPods 5 auf einem Samsung Galaxy S23+.
+</de-DE>
+<fr-FR>
+Première version de Podbalk.
+
+• Batterie des écouteurs gauche et droit et du boîtier
+• Modes d’écoute : désactivé, ANC, transparence et adaptatif
+• Détection des conversations : le son baisse quand vous parlez
+• Temps d’écoute estimé
+• Deux widgets : 4x2 et 3x1
+• Pas de compte, pas de publicité, pas d’accès à Internet
+
+Testé avec des AirPods 5 sur un Samsung Galaxy S23+.
+</fr-FR>
+<es-ES>
+Primera versión de Podbalk.
+
+• Batería del auricular izquierdo, del derecho y del estuche
+• Modos de sonido: desactivado, ANC, ambiente y adaptativo
+• Detección de conversaciones: baja el volumen cuando hablas
+• Tiempo de escucha estimado
+• Dos widgets: 4x2 y 3x1
+• Sin cuenta, sin anuncios y sin acceso a internet
+
+Probado con AirPods 5 en un Samsung Galaxy S23+.
+</es-ES>

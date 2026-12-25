@@ -1,0 +1,32 @@
+Podbalk zeigt auf deinem Android-Telefon, wie voll deine AirPods sind, und lässt dich die Geräuschmodi steuern.
+
+AKKU
+• Links, rechts und das Ladecase, jeweils mit eigenem Prozentwert
+• In 1-%-Schritten, solange deine AirPods mit dem Telefon verbunden sind, sonst in 10-%-Schritten
+• Sieh, was gerade lädt und ob die Ohrhörer im Ohr sind
+• Eine Schätzung, wie lange du noch hören kannst (für AirPods 5)
+
+STEUERUNG
+• Geräuschmodi: aus, Geräuschunterdrückung (ANC), Transparenz und adaptiv
+• Wähle, wie viel Umgebungsgeräusch du im adaptiven Modus hörst
+• Gesprächserkennung: Der Ton wird leiser, sobald du sprichst
+• Eine Benachrichtigung mit Akkustand und Tasten für die Modi, solange deine AirPods verbunden sind
+
+WIDGETS FÜR DEN STARTBILDSCHIRM
+• 4x2: drei klare Ringe mit Prozentwerten
+• 3x1: dieselben Werte in kompakter Form
+
+DEINE DATEN BLEIBEN AUF DEINEM GERÄT
+• Kein Konto, keine Werbung, keine Analysedienste
+• Kein Zugriff auf Standort oder Mikrofon
+• Kein Internetzugriff: Die App fordert diese Berechtigung gar nicht erst an
+
+GUT ZU WISSEN
+• Zum Steuern verbindet sich Podbalk direkt mit deinen AirPods. Android bietet dafür keine offizielle Funktion. Auf manchen Geräten klappt es deshalb nicht, und ein Android-Update kann die Verbindung unterbinden. Den Akkustand siehst du dann weiterhin in 10-%-Schritten.
+• Der Stand des Case wird nur empfangen, wenn ein Ohrhörer darin liegt.
+• Getestet mit AirPods 5 mit kabellosem Ladecase auf einem Samsung Galaxy S23+ mit Android 17. Andere Modelle und Geräte wurden nicht getestet.
+• Du brauchst Android 12 oder neuer.
+
+Podbalk gibt es auf Deutsch, Englisch, Niederländisch, Französisch und Spanisch.
+
+Podbalk ist kein Apple-Produkt und steht in keiner Verbindung zu Apple. AirPods ist eine Marke von Apple Inc.

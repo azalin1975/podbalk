@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Batterij van je AirPods en het doosje</string>
+    <string name="widget_small_description">Batterij van je AirPods en het doosje, compact</string>
+    <string name="channel_name">Verbinding met AirPods</string>
+    <string name="left">Links</string>
+    <string name="right">Rechts</string>
+    <string name="case_name">Doosje</string>
+    <string name="bluetooth_title">Toegang tot Bluetooth</string>
+    <string name="bluetooth_text">Podbalk vangt het Bluetooth-signaal van je AirPods op om de batterij te tonen. De app gebruikt je locatie niet en verstuurt niets.</string>
+    <string name="open_settings">Open instellingen</string>
+    <string name="allow">Toestaan</string>
+    <string name="bluetooth_off">Bluetooth staat uit</string>
+    <string name="bluetooth_off_text">Zet Bluetooth aan om je AirPods te vinden.</string>
+    <string name="turn_on">Zet aan</string>
+    <string name="searching">Zoeken naar AirPods…</string>
+    <string name="searching_text">Doe je AirPods in of open het doosje vlak bij je telefoon.</string>
+    <string name="nearby">In de buurt</string>
+    <string name="last_seen">Laatst gezien: %s</string>
+    <string name="time_left">Nog ongeveer %s luisteren</string>
+    <string name="less_than_half_hour">minder dan een half uur</string>
+    <string name="hours_range">%1$s tot %2$s</string>
+    <string name="case_unknown">Doosje: leg er even een oortje in om de stand te meten</string>
+    <string name="case_measured">Doosje gemeten: %s</string>
+    <string name="in_ear">In je oor</string>
+    <string name="not_in_ear">Niet in je oor</string>
+    <string name="charging">Laadt op</string>
+    <string name="model">Model</string>
+    <string name="model_airpods_5">AirPods 5 met draadloos oplaaddoosje</string>
+    <string name="in_ears">In je oren</string>
+    <string name="ears_none">Geen</string>
+    <string name="ears_one">Eén oortje</string>
+    <string name="ears_both">Beide oortjes</string>
+    <string name="signal">Signaalsterkte</string>
+    <string name="precision">Nauwkeurigheid</string>
+    <string name="precision_1" formatted="false">Per 1%</string>
+    <string name="precision_10" formatted="false">Per 10%</string>
+    <string name="model_number">Modelnummer</string>
+    <string name="serial">Serienummer</string>
+    <string name="serial_left">Serienummer links</string>
+    <string name="serial_right">Serienummer rechts</string>
+    <string name="widget_setup">Tik om Podbalk in te stellen</string>
+    <string name="widget_none">Nog geen AirPods gezien</string>
+    <string name="widget_updated">Bijgewerkt om %s</string>
+    <string name="mode_off">Uit</string>
+    <string name="mode_anc_full">Ruisonderdrukking</string>
+    <string name="mode_transparency">Transparant</string>
+    <string name="mode_transparency_full">Transparantie</string>
+    <string name="mode_adaptive">Adaptief</string>
+    <string name="modes">Geluidsmodi</string>
+    <string name="connecting_long">Verbinden met je AirPods…</string>
+    <string name="connect_failed">Verbinden lukt niet</string>
+    <string name="connect_failed_reason">Verbinden lukt niet (%s)</string>
+    <string name="not_supported">Dit toestel staat het niet toe (%s)</string>
+    <string name="no_permission">Geen toestemming voor Bluetooth</string>
+    <string name="connect_first">Verbind je AirPods met deze telefoon om ze te bedienen.</string>
+    <string name="connected">Verbonden</string>
+    <string name="adaptive_level">Omgevingsgeluid bij Adaptief</string>
+    <string name="level_less">Minder</string>
+    <string name="level_default">Standaard</string>
+    <string name="level_more">Meer</string>
+    <string name="conversation">Gespreksdetectie</string>
+    <string name="conversation_text">Geluid zachter zodra je praat</string>
+    <string name="conversation_speaking">Je praat: het geluid staat zachter</string>
+    <string name="just_now">zojuist</string>
+    <string name="minutes_ago">%d min geleden</string>
+    <string name="hours_ago">%d uur geleden</string>
+    <string name="hours">%s uur</string>
+    <plurals name="days_ago">
+        <item quantity="one">%d dag geleden</item>
+        <item quantity="other">%d dagen geleden</item>
+    </plurals>
+</resources>

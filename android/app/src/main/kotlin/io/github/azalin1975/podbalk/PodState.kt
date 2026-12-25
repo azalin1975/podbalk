@@ -40,8 +40,6 @@ data class PodState(
     fun isFresh(now: Long) = seen > 0 && now - seen < FRESH_MS
     fun caseIsFresh(now: Long) = caseSeen > 0 && now - caseSeen < FRESH_MS
 
-    val modelName get() = if (model == AIRPODS_5) "AirPods 5 met draadloos oplaaddoosje" else "AirPods"
-
     fun merge(battery: AapEvent.Battery, now: Long) = copy(
         left = battery.left ?: left,
         right = battery.right ?: right,
@@ -52,37 +50,21 @@ data class PodState(
     )
 
     /**
-     * Luistertijd in halve uren. Zonder bekende geluidsmodus een bereik: van Apples cijfer met
-     * ruisonderdrukking (5 uur) tot dat met alles uit (7 uur).
+     * Luistertijd in halve uren, van en tot. Zonder bekende geluidsmodus een bereik: van Apples cijfer
+     * met ruisonderdrukking (5 uur) tot dat met alles uit (7 uur).
      */
-    fun listeningTime(mode: NoiseMode? = null): String? {
+    fun listeningTime(mode: NoiseMode? = null): IntRange? {
         if (model != AIRPODS_5) return null
         val level = listOf(left, right).filter { !it.charging }.mapNotNull { it.level }.minOrNull() ?: return null
         val low = (level * (if (mode == NoiseMode.OFF) 7 else 5) / 100.0 * 2).roundToInt()
         val high = (level * (if (mode == null || mode == NoiseMode.OFF) 7 else 5) / 100.0 * 2).roundToInt()
-        fun text(halves: Int) = "${halves / 2}" + if (halves % 2 == 1) ",5" else ""
-        return when {
-            high <= 1 -> "minder dan een half uur"
-            low == high -> "${text(low)} uur"
-            else -> "${text(low)} tot ${text(high)} uur"
-        }
+        return low..high
     }
 
     companion object {
         val UNKNOWN = Reading(null, false)
         const val AIRPODS_5 = 0x2030
         const val FRESH_MS = 3 * 60_000L
-    }
-}
-
-fun age(milliseconds: Long): String {
-    val minutes = milliseconds / 60_000
-    return when {
-        minutes < 2 -> "zojuist"
-        minutes < 60 -> "$minutes min geleden"
-        minutes < 24 * 60 -> "${minutes / 60} uur geleden"
-        minutes < 48 * 60 -> "1 dag geleden"
-        else -> "${minutes / (24 * 60)} dagen geleden"
     }
 }
 

@@ -33,7 +33,7 @@ import java.io.IOException
  * Houdt de rechtstreekse verbinding open zolang de AirPods met deze telefoon verbonden zijn.
  * Nodig voor de geluidsmodi en om het geluid te dempen als de drager praat.
  */
-@SuppressLint("NotificationPermission")   // alleen de volledige versie draait deze dienst, en die heeft het recht
+@SuppressLint("NotificationPermission")   // de beperkte versie draait deze dienst niet; de andere hebben het recht
 class PodService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var connection: Job? = null
@@ -98,12 +98,12 @@ class PodService : Service() {
                 }
             } catch (e: UnsupportedOperationException) {
                 Log.w(TAG, "rechtstreeks verbinden kan niet op dit toestel", e)
-                return giveUp("Dit toestel staat het niet toe (${e.message})")
+                return giveUp(getString(R.string.not_supported, e.message))
             } catch (e: SecurityException) {
-                return giveUp("Geen toestemming voor Bluetooth")
+                return giveUp(getString(R.string.no_permission))
             } catch (e: IOException) {
                 Log.i(TAG, "verbinding weg: ${e.message}")
-                if (++failures >= MAX_FAILURES) return giveUp("Verbinden lukt niet (${e.message})")
+                if (++failures >= MAX_FAILURES) return giveUp(getString(R.string.connect_failed_reason, e.message))
             }
             Direct.set(Direct.State(Direct.Status.CONNECTING))
             delay(1000L shl failures)
@@ -179,14 +179,15 @@ class PodService : Service() {
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_pods)
             .setContentTitle("L ${level(pods.left)}  R ${level(pods.right)}")
-            .setContentText(if (connected) direct.mode?.fullName ?: "Verbonden" else "Verbinden met AirPods…")
+            .setContentText(getString(
+                if (connected) direct.mode?.fullName ?: R.string.connected else R.string.connecting_long))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(PendingIntent.getActivity(
                 this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
         if (connected) for (mode in listOf(NoiseMode.ANC, NoiseMode.TRANSPARENCY, NoiseMode.ADAPTIVE)) {
             val intent = Intent(this, PodService::class.java).putExtra(EXTRA_MODE, mode.name)
-            builder.addAction(Notification.Action.Builder(null, mode.label, PendingIntent.getService(
+            builder.addAction(Notification.Action.Builder(null, getString(mode.label), PendingIntent.getService(
                 this, mode.code, intent, PendingIntent.FLAG_IMMUTABLE)).build())
         }
         return builder.build()

@@ -10,7 +10,7 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -21,55 +21,57 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Tekent de schermen voor Google Play, met de Play-uitvoering en verzonnen gegevens. Zie store/google-play. */
+/** Tekent de schermen voor Google Play in alle talen, met verzonnen gegevens. Zie store/google-play. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "nl-w432dp-h648dp-400dpi")
 class StoreTest {
     private val now = 1_800_000_000_000
-    private val inEar = PodState(PodState.AIRPODS_5, Reading(80, false), Reading(70, false), Reading(60, false),
-        leftInEar = true, rightInEar = true, seen = now, caseSeen = now - 900_000, rssi = -48)
-    private val charging = inEar.copy(left = Reading(40, true), right = Reading(50, true), case = Reading(90, false),
-        leftInEar = false, rightInEar = false, caseSeen = now)
+    private val pods = PodState(PodState.AIRPODS_5, Reading(85, false), Reading(82, false), Reading(64, false),
+        leftInEar = true, rightInEar = true, seen = now, caseSeen = now - 900_000, exact = true)
+    private val anc = Direct.State(Direct.Status.CONNECTED, mode = NoiseMode.ANC, inEar = 2)
+    private val adaptive = anc.copy(mode = NoiseMode.ADAPTIVE, conversation = true, adaptiveLevel = 50)
 
-    private fun save(view: View, name: String) {
+    private fun save(view: View, language: String, name: String) {
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        File("build/winkel").apply { mkdirs() }.resolve("$name.png").outputStream().use {
+        File("build/winkel/$language").apply { mkdirs() }.resolve("$name.png").outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
-    private fun app(state: PodState, name: String) {
-        assertFalse(DirectSocket.AVAILABLE)
+    private fun app(direct: Direct.State, name: String) = eachLanguage { language ->
+        assertTrue(DirectSocket.AVAILABLE)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        activity.setContent { PodbalkTheme { Surface { PodScreen(state, now) } } }
+        activity.setContent { PodbalkTheme { Surface { PodScreen(pods, now, direct) } } }
         shadowOf(Looper.getMainLooper()).idle()
-        save(activity.window.decorView, name)
+        save(activity.window.decorView, language, name)
     }
 
-    private fun widget(name: String, layout: Int, width: Int, height: Int) {
+    private fun widgets(suffix: String) = eachLanguage { language ->
         val context: Application = RuntimeEnvironment.getApplication()
         shadowOf(context).grantPermissions(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-        val parent = FrameLayout(context)
-        parent.addView(PodWidget.views(context, inEar, layout).apply(context, parent))
-        parent.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
-        parent.layout(0, 0, width, height)
-        save(parent, name)
+        fun draw(name: String, layout: Int, width: Int, height: Int) {
+            val parent = FrameLayout(context)
+            parent.addView(PodWidget.views(context, pods, layout).apply(context, parent))
+            parent.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+            parent.layout(0, 0, width, height)
+            save(parent, language, name + suffix)
+        }
+        draw("widget-4x2", R.layout.pod_widget, 960, 480)
+        draw("widget-3x1", R.layout.pod_widget_small, 720, 190)
     }
 
-    @Test fun light() = app(inEar, "app-licht")
-
-    @Test fun widgets() {
-        widget("widget-4x2", R.layout.pod_widget, 960, 480)
-        widget("widget-3x1", R.layout.pod_widget_small, 720, 190)
+    private fun eachLanguage(draw: (String) -> Unit) {
+        for (language in listOf("nl-rNL", "en-rUS", "de-rDE", "fr-rFR", "es-rES")) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            draw(language.replace("-r", "-"))
+        }
     }
 
-    @Test @Config(qualifiers = "+night") fun dark() = app(charging, "app-donker")
-
-    @Test @Config(qualifiers = "+night") fun widgetsDark() {
-        widget("widget-4x2-donker", R.layout.pod_widget, 960, 480)
-        widget("widget-3x1-donker", R.layout.pod_widget_small, 720, 190)
-    }
+    @Test fun light() = app(anc, "app-licht")
+    @Test fun widgetsLight() = widgets("")
+    @Test @Config(qualifiers = "+night") fun dark() = app(adaptive, "app-donker")
+    @Test @Config(qualifiers = "+night") fun widgetsDark() = widgets("-donker")
 }

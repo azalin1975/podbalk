@@ -13,7 +13,18 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 const BUS = 'org.podbalk.Daemon';
 const PATH = '/org/podbalk/Daemon';
 const LOW = 20;
-const PODS = [['left', 'Links'], ['right', 'Rechts'], ['case', 'Doosje']];
+// De eerste taal van de gebruiker die we kennen, anders Engels; de sleutels zijn de Nederlandse teksten.
+const LANGUAGE = GLib.get_language_names().map(name => name.slice(0, 2))
+    .find(name => ['nl', 'en', 'de', 'fr', 'es'].includes(name)) ?? 'en';
+let texts = null;
+
+function _(text, ...values) {
+    const translated = LANGUAGE === 'nl' ? text : texts?.[text]?.[LANGUAGE] ?? text;
+    return values.reduce((result, value) => result.replace('{}', () => value), translated);
+}
+
+const PODS = ['left', 'right', 'case'];
+const POD_NAMES = {left: 'Links', right: 'Rechts', case: 'Doosje'};
 const MODES = [
     ['off', 'Uit', 'Uit'],
     ['anc', 'ANC', 'Ruisonderdrukking'],
@@ -26,18 +37,20 @@ function formatMinutes(minutes) {
     const rounded = Math.max(5, Math.round(minutes / 5) * 5);
     const hours = Math.floor(rounded / 60);
     const rest = rounded % 60;
-    return [hours ? `${hours} uur` : '', rest ? `${rest} min` : ''].filter(t => t).join(' en ');
+    if (hours && rest)
+        return _('{} en {}', _('{} uur', hours), _('{} min', rest));
+    return hours ? _('{} uur', hours) : _('{} min', rest);
 }
 
 function formatAge(seconds) {
     if (seconds < 120)
-        return 'zojuist';
+        return _('zojuist');
     if (seconds < 3600)
-        return `${Math.floor(seconds / 60)} min geleden`;
+        return _('{} min geleden', Math.floor(seconds / 60));
     if (seconds < 86400)
-        return `${Math.floor(seconds / 3600)} uur geleden`;
+        return _('{} uur geleden', Math.floor(seconds / 3600));
     const days = Math.floor(seconds / 86400);
-    return days === 1 ? '1 dag geleden' : `${days} dagen geleden`;
+    return days === 1 ? _('1 dag geleden') : _('{} dagen geleden', days);
 }
 
 function toggleClass(actor, name, on) {
@@ -126,7 +139,7 @@ class PodbalkPod extends St.BoxLayout {
         this._ring.opacity = online ? 255 : 140;
         this._bolt.visible = charging;
         this._text.text = level < 0 ? '–' : `${level}%`;
-        this.accessible_name = `${this._name}: ${this._text.text}${charging ? ', laadt op' : ''}`;
+        this.accessible_name = `${this._name}: ${charging ? _('{}, laadt op', this._text.text) : this._text.text}`;
     }
 });
 
@@ -167,8 +180,8 @@ class PodbalkIndicator extends PanelMenu.Button {
             x_align: Clutter.ActorAlign.CENTER,
         });
         this._pods = {};
-        for (const [key, name] of PODS) {
-            this._pods[key] = new Pod(name, icon(`podbalk-${key}`));
+        for (const key of PODS) {
+            this._pods[key] = new Pod(_(POD_NAMES[key]), icon(`podbalk-${key}`));
             pods.add_child(this._pods[key]);
         }
         card.add_child(pods);
@@ -200,13 +213,13 @@ class PodbalkIndicator extends PanelMenu.Button {
                 gicon: icon(`podbalk-mode-${key}`),
                 x_align: Clutter.ActorAlign.CENTER,
             }));
-            content.add_child(new St.Label({text: name, x_align: Clutter.ActorAlign.CENTER}));
+            content.add_child(new St.Label({text: name === 'ANC' ? name : _(name), x_align: Clutter.ActorAlign.CENTER}));
             const button = new St.Button({
                 style_class: 'podbalk-mode',
                 child: content,
                 can_focus: true,
                 x_expand: true,
-                accessible_name: fullName,
+                accessible_name: _(fullName),
             });
             button.connect('clicked', () => this._set('mode', new GLib.Variant('s', key)));
             modes.add_child(button);
@@ -216,13 +229,13 @@ class PodbalkIndicator extends PanelMenu.Button {
         this.menu.box.add_child(card);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const advanced = new PopupMenu.PopupSubMenuMenuItem('Geavanceerde instellingen', true);
+        const advanced = new PopupMenu.PopupSubMenuMenuItem(_('Geavanceerde instellingen'), true);
         advanced.icon.icon_name = 'emblem-system-symbolic';
         this.menu.addMenuItem(advanced);
-        this._levelTitle = new PopupMenu.PopupSeparatorMenuItem('Adaptief niveau');
+        this._levelTitle = new PopupMenu.PopupSeparatorMenuItem(_('Adaptief niveau'));
         advanced.menu.addMenuItem(this._levelTitle);
         this._levels = LEVELS.map(([value, name]) => {
-            const item = new PopupMenu.PopupMenuItem(name);
+            const item = new PopupMenu.PopupMenuItem(_(name));
             item.connect('activate',
                 () => this._set('adaptive_level', new GLib.Variant('i', value)));
             advanced.menu.addMenuItem(item);
@@ -230,18 +243,18 @@ class PodbalkIndicator extends PanelMenu.Button {
         });
         this._levelEnd = new PopupMenu.PopupSeparatorMenuItem();
         advanced.menu.addMenuItem(this._levelEnd);
-        this._conversation = this._switch(advanced.menu, 'Gespreksdetectie', 'conversation');
-        this._earPause = this._switch(advanced.menu, 'Pauzeren bij uitdoen', 'ear_pause');
-        advanced.menu.addAction('Podbalk openen', () => {
+        this._conversation = this._switch(advanced.menu, _('Gespreksdetectie'), 'conversation');
+        this._earPause = this._switch(advanced.menu, _('Pauzeren bij uitdoen'), 'ear_pause');
+        advanced.menu.addAction(_('Podbalk openen'), () => {
             this.menu.close();
             Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.activate();
         });
         this._advanced = advanced;
 
-        this._info = new PopupMenu.PopupSubMenuMenuItem('Alle informatie', true);
+        this._info = new PopupMenu.PopupSubMenuMenuItem(_('Alle informatie'), true);
         this._info.icon.icon_name = 'help-about-symbolic';
         // GNOME opent geen leeg submenu; de inhoud laden we zodra de widget opengaat.
-        this._info.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Laden…'));
+        this._info.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Laden…')));
         this.menu.addMenuItem(this._info);
 
         this.menu.connect('open-state-changed', (_menu, open) => {
@@ -312,9 +325,9 @@ class PodbalkIndicator extends PanelMenu.Button {
         if (!state)
             return;
         if (state.case_level < 0)
-            this._caseInfo.text = 'Doosje: leg er even een oortje in om de stand te meten';
+            this._caseInfo.text = _('Doosje: leg er even een oortje in om de stand te meten');
         else
-            this._caseInfo.text = `Doosje gemeten: ${formatAge(Date.now() / 1000 - state.case_seen)}`;
+            this._caseInfo.text = _('Doosje gemeten: {}', formatAge(Date.now() / 1000 - state.case_seen));
         this._caseInfo.visible = !state.case_online;
     }
 
@@ -326,7 +339,7 @@ class PodbalkIndicator extends PanelMenu.Button {
             return;
         }
         this._title.text = state.name;
-        for (const [key] of PODS) {
+        for (const key of PODS) {
             this._pods[key].update(state[`${key}_level`], state[`${key}_charging`],
                 state[`${key}_online`]);
         }
@@ -339,7 +352,7 @@ class PodbalkIndicator extends PanelMenu.Button {
             key => state[`${key}_level`] <= LOW && !state[`${key}_charging`]));
 
         this._time.visible = state.minutes_left >= 0;
-        this._time.text = `Nog ongeveer ${formatMinutes(state.minutes_left)} luisteren`;
+        this._time.text = _('Nog ongeveer {} luisteren', formatMinutes(state.minutes_left));
         this._updateCaseInfo();
 
         for (const [key] of MODES)
@@ -361,6 +374,8 @@ class PodbalkIndicator extends PanelMenu.Button {
 
 export default class PodbalkExtension extends Extension {
     enable() {
+        const [, bytes] = GLib.file_get_contents(`${this.path}/teksten.json`);
+        texts = JSON.parse(new TextDecoder().decode(bytes));
         this._indicator = new Indicator(this);
         Main.panel.addToStatusArea('podbalk', this._indicator);
         this._cancellable = new Gio.Cancellable();
@@ -394,5 +409,6 @@ export default class PodbalkExtension extends Extension {
         Gio.DBus.session.signal_unsubscribe(this._signal);
         this._indicator.destroy();
         this._indicator = null;
+        texts = null;
     }
 }

@@ -1,10 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Podbalk</string>
-    <string name="widget_description">Batterij van je AirPods en het doosje</string>
-    <string name="widget_small_description">Batterij van je AirPods en het doosje, compact</string>
-    <string name="channel_name">Verbinding met AirPods</string>
-    <string name="left">Links</string>
-    <string name="right">Rechts</string>
-    <string name="case_name">Doosje</string>
+    <string name="app_name" translatable="false">Podbalk</string>
+    <string name="widget_description">Battery of your AirPods and the case</string>
+    <string name="widget_small_description">Battery of your AirPods and the case, compact</string>
+    <string name="channel_name">Connection with AirPods</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="case_name">Case</string>
+    <string name="bluetooth_title">Access to Bluetooth</string>
+    <string name="bluetooth_text">Podbalk picks up the Bluetooth signal of your AirPods to show their battery. The app does not use your location and does not send anything.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="allow">Allow</string>
+    <string name="bluetooth_off">Bluetooth is off</string>
+    <string name="bluetooth_off_text">Turn on Bluetooth to find your AirPods.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="searching">Searching for AirPods…</string>
+    <string name="searching_text">Put your AirPods in your ears, or open the case close to your phone.</string>
+    <string name="nearby">Nearby</string>
+    <string name="last_seen">Last seen: %s</string>
+    <string name="time_left">About %s of listening left</string>
+    <string name="less_than_half_hour">less than half an hour</string>
+    <string name="hours_range">%1$s to %2$s</string>
+    <string name="case_unknown">Case: put an earbud in for a moment to measure it</string>
+    <string name="case_measured">Case measured: %s</string>
+    <string name="in_ear">In your ear</string>
+    <string name="not_in_ear">Not in your ear</string>
+    <string name="charging">Charging</string>
+    <string name="model">Model</string>
+    <string name="model_airpods_5">AirPods 5 with wireless charging case</string>
+    <string name="in_ears">In your ears</string>
+    <string name="ears_none">None</string>
+    <string name="ears_one">One earbud</string>
+    <string name="ears_both">Both earbuds</string>
+    <string name="signal">Signal strength</string>
+    <string name="precision">Precision</string>
+    <string name="precision_1" formatted="false">In steps of 1%</string>
+    <string name="precision_10" formatted="false">In steps of 10%</string>
+    <string name="model_number">Model number</string>
+    <string name="firmware" translatable="false">Firmware</string>
+    <string name="serial">Serial number</string>
+    <string name="serial_left">Serial number left</string>
+    <string name="serial_right">Serial number right</string>
+    <string name="widget_setup">Tap to set up Podbalk</string>
+    <string name="widget_none">No AirPods seen yet</string>
+    <string name="widget_updated">Updated at %s</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_anc" translatable="false">ANC</string>
+    <string name="mode_anc_full">Noise cancellation</string>
+    <string name="mode_transparency">Transparent</string>
+    <string name="mode_transparency_full">Transparency</string>
+    <string name="mode_adaptive">Adaptive</string>
+    <string name="modes">Sound modes</string>
+    <string name="connecting_long">Connecting to your AirPods…</string>
+    <string name="connect_failed">Could not connect</string>
+    <string name="connect_failed_reason">Could not connect (%s)</string>
+    <string name="not_supported">This device does not allow it (%s)</string>
+    <string name="no_permission">No permission for Bluetooth</string>
+    <string name="connect_first">Connect your AirPods to this phone to control them.</string>
+    <string name="connected">Connected</string>
+    <string name="adaptive_level">Ambient sound in Adaptive</string>
+    <string name="level_less">Less</string>
+    <string name="level_default">Default</string>
+    <string name="level_more">More</string>
+    <string name="conversation">Conversation detection</string>
+    <string name="conversation_text">Lowers the volume as soon as you speak</string>
+    <string name="conversation_speaking">You are speaking: the volume is lowered</string>
+    <string name="just_now">just now</string>
+    <string name="minutes_ago">%d min ago</string>
+    <string name="hours_ago">%d h ago</string>
+    <string name="hours">%s hours</string>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
 </resources>

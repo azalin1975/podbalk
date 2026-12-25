@@ -49,7 +49,7 @@ class AapTest {
 
     @Test fun listeningTimeKnowsTheMode() {
         val state = PodState(PodState.AIRPODS_5, Reading(80, false), Reading(80, false))
-        assertEquals("4 uur", state.listeningTime(NoiseMode.ANC))
-        assertEquals("5,5 uur", state.listeningTime(NoiseMode.OFF))
+        assertEquals(8..8, state.listeningTime(NoiseMode.ANC))
+        assertEquals(11..11, state.listeningTime(NoiseMode.OFF))
     }
 }

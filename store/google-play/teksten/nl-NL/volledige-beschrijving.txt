@@ -1,32 +1,32 @@
-Podbalk laat op je Android-telefoon zien hoe vol je AirPods zijn: links, rechts en het oplaaddoosje, elk met een eigen percentage.
+Podbalk laat op je Android-telefoon zien hoe vol je AirPods zijn en laat je de geluidsmodi bedienen.
 
-WAT JE ZIET
-• De batterij van je linker- en rechteroortje
-• De batterij van het doosje, met het tijdstip van de laatste meting
-• Of een oortje of het doosje oplaadt
-• Of je oortjes in zijn
+BATTERIJ
+• Links, rechts en het oplaaddoosje, elk met een eigen percentage
+• Per 1% zolang je AirPods met je telefoon verbonden zijn, anders per 10%
+• Zie wat er oplaadt en of je oortjes in zijn
 • Een schatting van hoelang je nog kunt luisteren (voor AirPods 5)
+
+BEDIENING
+• Geluidsmodi: uit, ruisonderdrukking (ANC), transparantie en adaptief
+• Kies hoeveel omgevingsgeluid je in de adaptieve modus hoort
+• Gespreksdetectie: het geluid gaat zachter zodra je praat
+• Een melding met de batterij en knoppen voor de modi, zolang je AirPods verbonden zijn
 
 WIDGETS VOOR JE BEGINSCHERM
 • 4x2: drie duidelijke ringen met percentages
 • 3x1: dezelfde standen, maar dan compact
-De widgets worden bijgewerkt zolang je AirPods met je telefoon verbonden zijn. Ze volgen de kleuren en de lichte of donkere modus van je telefoon.
 
 JE GEGEVENS BLIJVEN OP JE TOESTEL
-• Geen account
-• Geen reclame
-• Geen analytics
-• Geen toegang tot je locatie
+• Geen account, geen reclame, geen analytics
+• Geen toegang tot je locatie of microfoon
 • Geen internettoegang: de app vraagt dat recht niet eens aan
-Podbalk bewaart alleen de laatste stand, op je eigen toestel.
 
 GOED OM TE WETEN
-• Podbalk leest het Bluetooth-signaal dat AirPods zelf uitzenden. Daarin staat de batterij in stappen van 10%, dus nauwkeuriger kan de app het niet tonen.
+• Voor de bediening maakt Podbalk rechtstreeks verbinding met je AirPods. Android heeft daar geen officiële functie voor. Op sommige toestellen lukt het daarom niet, en een update van Android kan het laten stoppen. Je ziet dan nog wel de batterij per 10%.
 • De stand van het doosje komt alleen binnen als er een oortje in ligt.
-• Podbalk toont informatie. Geluidsmodi zoals ruisonderdrukking bedien je er niet mee.
-• Getest met AirPods 5 met draadloos oplaaddoosje op een Samsung Galaxy S23+ met Android 17. Andere modellen AirPods zijn niet getest.
-• Je hebt Android 12 of nieuwer nodig, met Bluetooth aan. Bij de eerste start vraagt Podbalk toegang tot apparaten in de buurt.
+• Getest met AirPods 5 met draadloos oplaaddoosje op een Samsung Galaxy S23+ met Android 17. Andere modellen en toestellen zijn niet getest.
+• Je hebt Android 12 of nieuwer nodig.
 
-Vragen of een fout gevonden? Mail naar het contactadres op deze pagina.
+Podbalk is er in het Nederlands, Engels, Duits, Frans en Spaans.
 
 Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc.

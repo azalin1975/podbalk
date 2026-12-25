@@ -1,11 +1,11 @@
 package io.github.azalin1975.podbalk
 
 /** Apples accessoireprotocol (AAP), zoals ook podbalkd.py op Linux het gebruikt. */
-enum class NoiseMode(val code: Int, val label: String, val fullName: String, val icon: Int) {
-    OFF(1, "Uit", "Uit", R.drawable.ic_mode_off),
-    ANC(2, "ANC", "Ruisonderdrukking", R.drawable.ic_mode_anc),
-    TRANSPARENCY(3, "Transparant", "Transparantie", R.drawable.ic_mode_transparency),
-    ADAPTIVE(4, "Adaptief", "Adaptief", R.drawable.ic_mode_adaptive),
+enum class NoiseMode(val code: Int, val label: Int, val fullName: Int, val icon: Int) {
+    OFF(1, R.string.mode_off, R.string.mode_off, R.drawable.ic_mode_off),
+    ANC(2, R.string.mode_anc, R.string.mode_anc_full, R.drawable.ic_mode_anc),
+    TRANSPARENCY(3, R.string.mode_transparency, R.string.mode_transparency_full, R.drawable.ic_mode_transparency),
+    ADAPTIVE(4, R.string.mode_adaptive, R.string.mode_adaptive, R.drawable.ic_mode_adaptive),
 }
 
 sealed interface AapEvent {

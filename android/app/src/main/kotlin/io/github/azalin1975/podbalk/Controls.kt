@@ -21,11 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-private val LEVELS = listOf(100 to "Minder", 50 to "Standaard", 0 to "Meer")
+private val LEVELS = listOf(100 to R.string.level_less, 50 to R.string.level_default, 0 to R.string.level_more)
 
 @Composable
 fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
@@ -34,11 +35,11 @@ fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
         if (direct.status != Direct.Status.CONNECTED) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Geluidsmodi", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.modes), fontWeight = FontWeight.Bold)
                     Text(when (direct.status) {
-                        Direct.Status.CONNECTING -> "Verbinden met je AirPods…"
-                        Direct.Status.FAILED -> direct.error ?: "Verbinden lukt niet"
-                        else -> "Verbind je AirPods met deze telefoon om ze te bedienen."
+                        Direct.Status.CONNECTING -> stringResource(R.string.connecting_long)
+                        Direct.Status.FAILED -> direct.error ?: stringResource(R.string.connect_failed)
+                        else -> stringResource(R.string.connect_first)
                     }, color = dim)
                 }
             }
@@ -49,16 +50,16 @@ fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
                 mode == direct.mode, Modifier.weight(1f), onClick = { send(AapCommand.SetMode(mode)) },
             ) {
                 Icon(painterResource(mode.icon), null, Modifier.size(24.dp))
-                Text(mode.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(stringResource(mode.label), style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
         if (direct.mode == NoiseMode.ADAPTIVE) {
-            Text("Omgevingsgeluid bij Adaptief", style = MaterialTheme.typography.labelLarge, color = dim)
+            Text(stringResource(R.string.adaptive_level), style = MaterialTheme.typography.labelLarge, color = dim)
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                 for ((level, name) in LEVELS) Choice(
                     level == direct.adaptiveLevel, Modifier.weight(1f),
                     onClick = { send(AapCommand.SetAdaptiveLevel(level)) },
-                ) { Text(name, style = MaterialTheme.typography.labelMedium, maxLines = 1) }
+                ) { Text(stringResource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
             }
         }
         Card(Modifier.fillMaxWidth()) {
@@ -69,8 +70,8 @@ fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
                 Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Gespreksdetectie")
-                    Text(if (direct.speaking) "Je praat: het geluid staat zachter" else "Geluid zachter zodra je praat",
+                    Text(stringResource(R.string.conversation))
+                    Text(stringResource(if (direct.speaking) R.string.conversation_speaking else R.string.conversation_text),
                         style = MaterialTheme.typography.bodySmall, color = dim)
                 }
                 Switch(direct.conversation, null)

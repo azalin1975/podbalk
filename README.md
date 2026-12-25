@@ -19,7 +19,7 @@ De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk on
 
 ```bash
 ./build-deb.sh
-sudo apt install ./dist/podbalk_1.1.0_all.deb
+sudo apt install ./dist/podbalk_<versie>_<commit>_all.deb
 ```
 
 Log uit en weer in, open Podbalk en klik op **Aanzetten** om de widget te tonen.
@@ -43,18 +43,19 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 ## Android
 
 In `android/` staat een aparte app met widget voor Android 12 en nieuwer. Die vangt het Bluetooth-signaal van
-de AirPods op en toont de batterij per 10%. Er zijn twee uitvoeringen:
+de AirPods op en toont de batterij per 10%. Er zijn drie uitvoeringen:
 
-- **play**: gebruikt alleen officiële Android-functies.
-- **volledig**: verbindt ook rechtstreeks met de AirPods voor geluidsmodi, gespreksdetectie en de batterij per 1%.
-  Dat kan alleen via een verborgen Android-functie, dus niet geschikt voor Google Play. Vereist een toestel
-  waarop Android deze verbinding toelaat, zoals Android 17.
+- **play**: voor Google Play. Verbindt rechtstreeks met de AirPods voor geluidsmodi, gespreksdetectie en de batterij
+  per 1%. Dat kan alleen via een verborgen Android-functie.
+- **beperkt**: reserve voor Google Play, met alleen officiële Android-functies en de batterij per 10%.
+- **volledig**: gelijk aan play, met een eigen app-ID voor de download op de website.
 
 ```bash
 cd android
-./gradlew assembleVolledigDebug testVolledigDebugUnitTest   # test-APK en tests
-./onderteken.sh       # ondertekende AAB voor Google Play: dist/podbalk-play-<versie>-<commit>.aab
-./onderteken.sh apk   # ondertekende APK voor de website: dist/podbalk-volledig-<versie>-<commit>.apk
+./gradlew testPlayDebugUnitTest testBeperktDebugUnitTest   # tests
+./onderteken.sh           # AAB voor Google Play: dist/podbalk-play-<versie>-<commit>.aab
+./onderteken.sh beperkt   # reserve-AAB:          dist/podbalk-beperkt-<versie>-<commit>.aab
+./onderteken.sh apk       # APK voor de website:  dist/podbalk-volledig-<versie>-<commit>.apk
 ```
 
 Nodig: JDK 21 en de Android SDK, met `JAVA_HOME` en `ANDROID_HOME` ingesteld.

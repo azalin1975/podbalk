@@ -1,6 +1,7 @@
 # Invullen in de Play Console
 
-Teksten staan in `teksten/nl-NL/`, afbeeldingen in `beelden/`. Alles gaat over de `play`-uitvoering.
+Teksten staan per taal in `teksten/<taal>/`, afbeeldingen in `beelden/<taal>/`. Voeg in de console de vertalingen toe
+voor `nl-NL`, `en-US`, `de-DE`, `fr-FR` en `es-ES`. Alles gaat over de `play`-uitvoering, met rechtstreekse verbinding.
 
 ## Hoofdvermelding in de winkel
 
@@ -10,15 +11,15 @@ Teksten staan in `teksten/nl-NL/`, afbeeldingen in `beelden/`. Alles gaat over d
 | App-naam | `titel.txt` |
 | Korte beschrijving | `korte-beschrijving.txt` |
 | Volledige beschrijving | `volledige-beschrijving.txt` |
-| App-icoon | `icoon-512.png` |
+| App-icoon | `beelden/icoon-512.png`, voor alle talen |
 | Functieafbeelding | `functieafbeelding-1024x500.png` |
 | Schermafbeeldingen telefoon | `schermafbeelding-1` t/m `-4`, in die volgorde |
 
-Alternatieve tekst:
+Alternatieve tekst (Nederlands; vertaal per taal als je hem invult):
 
-1. Batterij van beide oortjes en het doosje, met luistertijd en details in lichte modus
+1. Batterij van beide oortjes en het doosje, luistertijd en geluidsmodi met ANC gekozen
 2. Widgets van 4x2 en 3x1 met de batterij van links, rechts en het doosje
-3. Beide oortjes laden op, het doosje is 90% vol, in donkere modus
+3. Adaptieve modus met keuze voor omgevingsgeluid en gespreksdetectie aan, donkere modus
 4. Widgets van 4x2 en 3x1 in donkere modus
 5. Functieafbeelding: Podbalk-logo met de widget van 4x2
 
@@ -31,7 +32,7 @@ Alternatieve tekst:
 | Gratis of betaald | Gratis (kan later niet meer betaald worden) |
 | E-mailadres | hetzelfde contactadres als op de website |
 | Website | https://azalin1975.github.io/podbalk-public/ |
-| Landen | Voorstel: Nederland en België, want de app is alleen in het Nederlands |
+| Landen | Eigen keuze; de app is er in vijf talen en valt voor andere talen terug op Engels |
 
 ## App-content
 
@@ -48,13 +49,36 @@ Alternatieve tekst:
 Toelichting voor de beoordelaars, als de console daar ruimte voor geeft (Engels, want zij lezen meestal geen Nederlands):
 
 > No account is needed. Podbalk shows the battery level that nearby AirPods broadcast over Bluetooth. Without
-> AirPods nearby, the app shows "Zoeken naar AirPods…" (searching for AirPods). Allow "Nearby devices" on first start.
+> AirPods nearby, the app shows "Searching for AirPods…". Allow "Nearby devices" on first start.
+>
+> When AirPods are connected to the phone, Podbalk opens a Bluetooth L2CAP channel to them to read the battery and set
+> the noise control mode. Android has no public API for this channel, so the app calls the non-SDK method
+> `BluetoothDevice.createL2capSocket` through the open source library AndroidHiddenApiBypass. The app has no internet
+> permission and collects no data.
+
+Die laatste alinea noemt de verborgen functie open en eerlijk. Wijst Google de app daarom af, upload dan de `beperkt`-AAB.
+
+## Voorgronddienst
+
+De app gebruikt `FOREGROUND_SERVICE_CONNECTED_DEVICE`. De console vraagt daarvoor een verklaring en een link naar een video.
+
+- Taak: verbinding met een extern apparaat via Bluetooth (connected device).
+- Beschrijving:
+
+> Podbalk keeps a Bluetooth connection open to the user's AirPods while they are connected to the phone. This is needed to
+> show the live battery level, to switch noise control modes from the notification, and to lower the volume when the
+> AirPods report that the user is speaking. The service starts when AirPods connect and stops when they disconnect. If it
+> were interrupted, the controls and conversation detection would stop working.
+
+- Video (zelf opnemen, ongeveer 30 seconden): AirPods verbinden, de melding tonen, van modus wisselen via de melding,
+  AirPods opbergen en laten zien dat de melding verdwijnt. Zet hem bijvoorbeeld als niet-vermelde video op YouTube.
 
 ## Gegevensveiligheid
 
 - Verzamelt of deelt de app vereiste typen gebruikersgegevens? **Nee.**
 
-De app heeft geen internetrecht en stuurt niets van het toestel. De laatste batterijstand blijft in de eigen opslag
+De app heeft geen internetrecht en stuurt niets van het toestel. Serienummers van de AirPods staan alleen in het
+werkgeheugen zolang ze verbonden zijn. De laatste batterijstand blijft in de eigen opslag
 van de app; gegevens die alleen op het toestel worden verwerkt, tellen voor Google niet als verzamelen.
 
 ## Classificatie van content

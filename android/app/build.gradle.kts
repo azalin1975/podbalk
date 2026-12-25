@@ -12,8 +12,8 @@ android {
         // Bewust 36: vanaf 37 mag een dienst die op de achtergrond startte het geluid niet dempen,
         // en dat heeft gespreksdetectie nodig. Google Play vraagt (december 2026) minstens 36.
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     buildTypes {
         release {
@@ -24,15 +24,24 @@ android {
     }
     flavorDimensions += "verbinding"
     productFlavors {
-        // Alleen officiële Android-functies: batterij per 10% uit het Bluetooth-signaal.
+        // Voor Google Play: ook rechtstreeks verbinden, via een verborgen Android-functie.
         create("play") { dimension = "verbinding" }
-        // Ook rechtstreeks verbinden, via een verborgen Android-functie. Niet voor Google Play.
+        // Reserve voor Google Play als die functie wordt afgekeurd: alleen officiële Android-functies.
+        create("beperkt") { dimension = "verbinding" }
+        // Voor de website: gelijk aan play, maar met een eigen app-ID zodat beide naast elkaar kunnen.
         create("volledig") {
             dimension = "verbinding"
-            applicationIdSuffix = ".volledig"   // kan zo naast de Play-versie staan
+            applicationIdSuffix = ".volledig"
             versionNameSuffix = "-volledig"
         }
     }
+    sourceSets {
+        for (name in listOf("play", "volledig")) getByName(name) {
+            kotlin.directories.add("src/direct/kotlin")
+            manifest.srcFile("src/direct/AndroidManifest.xml")
+        }
+    }
+    androidResources { generateLocaleConfig = true }   // taalkeuze per app in de Android-instellingen
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -46,7 +55,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
-    "volledigImplementation"("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
+    for (name in listOf("play", "volledig")) "${name}Implementation"("org.lsposed.hiddenapibypass:hiddenapibypass:6.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
 }
