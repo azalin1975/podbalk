@@ -139,3 +139,6 @@ worden gezegd. Noem elke geraadpleegde bron in beide README's.
 - Neem geen code over die niet met GPL-3 samengaat, zoals de drivervoorbeelden van Microsoft (MS-PL). Controleer bij elke
   nieuwe bibliotheek de licentie.
 - De naam Podbalk en het logo vallen niet onder de GPL.
+- Nog te doen bij de eerstvolgende release van elke variant: zet de licentie (GPL-3.0-or-later), een link naar de broncode en
+  de licenties van de gebruikte bibliotheken in "Over Podbalk" en in het pakket zelf. Breng er geen aparte versie voor uit
+  (besloten op 26 december 2026). Haal een variant hier weg zodra het erin zit: Ubuntu, Android, Windows.
