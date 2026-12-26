@@ -69,6 +69,9 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - Het testcertificaat is 20 jaar geldig. Dat kan alleen omdat de sleutel na elke build verdwijnt.
 - `.github/workflows/windows.yml` bouwt en test de app op een Windows-machine van GitHub. De exe uit die run is het
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
+- De branch `windows-app` op GitHub is alleen de startknop voor die bouw en bestaat niet blijvend. Push ernaartoe om te
+  bouwen en te testen (`git push origin HEAD:windows-app`) en verwijder hem na het uitbrengen, als alles in `main` zit.
+- Verwijder ook andere branches zodra ze in `main` zitten (besloten op 26 december 2026).
 
 ## Releasebestanden
 
