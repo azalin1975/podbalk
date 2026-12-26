@@ -1,40 +1,47 @@
 # Podbalk
 
-Batterijstatus en bediening van AirPods in de bovenbalk van Ubuntu (GNOME), met een los app-venster.
+*[Nederlands](README.nl.md)*
 
-## Wat het doet
+Battery status and controls for AirPods on Ubuntu (GNOME), Android and Windows 11.
 
-- Batterij van het linker- en rechteroortje en het oplaaddoosje
-- Geschatte luistertijd, die zich per geluidsmodus aanpast aan het gemeten verbruik
-- Geluidsmodus kiezen: uit, ruisonderdrukking, transparantie of adaptief
-- Gespreksdetectie, en pauzeren als je een oortje uitdoet
-- Melding bij 20% en 10%
-- Alle apparaatinformatie: model, serienummers, firmware en verbinding
+Downloads and more information: [azalin1975.github.io/podbalk-public](https://azalin1975.github.io/podbalk-public/en/).
+The apps are available in English, Dutch, German, French and Spanish. The code comments and most developer
+documentation are in Dutch.
 
-De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk onthoudt de laatste meting.
+## What it does
 
-## Installeren
+- Battery of the left and right earbud and the charging case
+- Estimated listening time, which adapts to the measured usage in each sound mode
+- Choose a sound mode: off, noise cancellation, transparency or adaptive
+- Conversation detection, and pausing when you take out an earbud
+- Notification at 20% and 10%
+- All device information: model, serial numbers, firmware and connection
 
-### Met het .deb-pakket (aanbevolen)
+Not every platform can do everything; see the sections on Windows and Android. The level of the case only comes in while an
+earbud is inside it. Podbalk remembers the last reading.
+
+## Ubuntu
+
+### With the .deb package (recommended)
 
 ```bash
 ./build-deb.sh
-sudo apt install ./dist/podbalk_<versie>_<commit>_all.deb
+sudo apt install ./dist/podbalk_<version>_<commit>_all.deb
 ```
 
-Log uit en weer in, open Podbalk en klik op **Aanzetten** om de widget te tonen.
-Verwijderen: `sudo apt remove podbalk`. Gebruik niet tegelijk ook `install.sh`.
+Log out and back in, open Podbalk and turn on the widget for the top bar.
+To remove it: `sudo apt remove podbalk`. Do not use `install.sh` at the same time.
 
-### Vanuit de broncode
+### From source
 
-Nodig: GNOME Shell 48 of nieuwer, BlueZ, WirePlumber (`wpctl`), Python 3 met PyGObject, GTK 4 en libadwaita.
-Koppel de AirPods eerst via de Bluetooth-instellingen.
+You need GNOME Shell 48 or later, BlueZ, WirePlumber (`wpctl`), and Python 3 with PyGObject, GTK 4 and libadwaita.
+Pair your AirPods in the Bluetooth settings first.
 
 ```bash
 ./install.sh
 ```
 
-Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
+Then log out and back in. No `sudo` is needed. To remove it:
 
 ```bash
 ./install.sh --uninstall
@@ -42,78 +49,120 @@ Log daarna uit en weer in. Er is geen `sudo` nodig. Verwijderen:
 
 ## Windows 11
 
-In `windows/` staat een app die bij de klok staat. Die vangt het Bluetooth-signaal van de AirPods op en toont de
-batterij per 10%, of ze opladen, of ze in je oor zitten, wat ze doen (muziek, gesprek), of het deksel open is en een
-schatting van de luistertijd. Geluidsmodi en gespreksdetectie kunnen alleen met de driver hieronder:
-Windows laat gewone programma's niet rechtstreeks met de AirPods verbinden.
+`windows/` contains an app that lives next to the clock. It picks up the Bluetooth signal of the AirPods and shows the battery
+in steps of 10%, whether they are charging, whether they are in your ears, what they are doing (music, call), whether the lid
+is open, and an estimate of the listening time. Sound modes and conversation detection need the driver described below,
+because Windows does not let ordinary programs connect to the AirPods directly.
 
-De muziek pauzeert als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Dat werkt met
-spelers die op de mediatoetsen reageren, en alleen als de AirPods de geluidsuitgang van Windows zijn. Zolang er muziek
-speelt, luistert Podbalk daarvoor continu naar het signaal, anders een paar seconden per halve minuut.
+Music pauses when you take out an earbud and resumes if you put it back in within ten minutes. This works with players that
+respond to the media keys, and only when the AirPods are the audio output of Windows. While music is playing, Podbalk listens
+to the signal continuously for this; otherwise a few seconds every half minute.
 
-De batterij per 1% staat versleuteld in het signaal. Podbalk op Ubuntu en Android kan de sleutel daarvoor opslaan
-als bestand (**Sleutel voor Windows opslaan**); open dat in Podbalk op Windows. Daarna herkent de app ook je eigen
-AirPods en negeert hij andere. Op Android moet de telefoon daarvoor rechtstreeks met de AirPods verbonden zijn.
+The battery level in steps of 1% is encrypted in the signal. Podbalk on Ubuntu and Android can save the key for it as a file;
+open that file in Podbalk on Windows. The app then also recognises your own AirPods and ignores others. On Android, the phone
+must be connected to the AirPods directly for this.
 
-In `Podbalk.exe` zit ook een experimentele driver (`windows/Driver`). Daarmee kan de app op Windows de geluidsmodi en
-gespreksdetectie bedienen en meet hij de batterij rechtstreeks. Je installeert en verwijdert hem in de app, via
-**Geluidsmodi op Windows (experimenteel)**. De driver heeft geen handtekening van Microsoft. Windows laadt hem daarom alleen
-met Secure Boot uit én de testmodus aan, en dan is je pc minder goed beschermd. Bij het installeren van de driver komt
-Podbalk ook in `C:\Program Files\Podbalk`, want de driver laat andere programma's niet toe. Zonder driver werkt de app gewoon.
+### Experimental driver
 
-De app is één bestand en hoeft niet te worden geïnstalleerd. GitHub bouwt en test hem (`.github/workflows/windows.yml`).
-Op Ubuntu kan het ook, met de .NET 10-SDK van Microsoft (die van Ubuntu mist de Windows-onderdelen):
+`Podbalk.exe` also contains an experimental driver (`windows/Driver`). With it, the app can control the sound modes and
+conversation detection on Windows and read the battery directly. You install and remove it in the app, under
+**Sound modes on Windows (experimental)**.
+
+> [!WARNING]
+> The driver is not signed by Microsoft. Windows only loads it with Secure Boot off **and** test mode on, which makes your PC
+> less protected against malicious software. Do not do this on a work PC or one with sensitive data. A fault in a driver can
+> crash Windows. For most people we recommend Podbalk without the driver.
+
+To undo it, remove the driver in the app, run `bcdedit /set testsigning off` in Terminal as administrator, restart Windows and
+turn Secure Boot back on. Installing the driver also puts Podbalk in `C:\Program Files\Podbalk`, because the driver does
+not admit other programs. It does not stop malicious software that abuses Podbalk itself.
+
+### Building
+
+The app is a single file that does not need to be installed. GitHub builds and tests it (`.github/workflows/windows.yml`).
+You can also build it on Ubuntu, without the driver, using Microsoft's .NET 10 SDK (Ubuntu's own lacks the Windows parts):
 
 ```bash
 dotnet run --project windows/Tests                          # tests
-dotnet publish windows/Podbalk -c Release -o <map>          # Podbalk.exe
+dotnet publish windows/Podbalk -c Release -o <folder>       # Podbalk.exe
 ```
 
 ## Android
 
-Met een rechtstreekse verbinding leert de app net als op Ubuntu per geluidsmodus hoelang een volle lading meegaat.
-De muziek pauzeert dan ook als je een oortje uitdoet en speelt verder als je het binnen tien minuten weer indoet. Dat werkt
-met spelers die op de mediatoetsen reageren.
+`android/` contains an app with widgets for Android 12 and later. Without a direct connection it picks up the Bluetooth signal
+of the AirPods and shows the battery in steps of 10%. There are three flavours:
 
-In `android/` staat een aparte app met widget voor Android 12 en nieuwer. Die vangt het Bluetooth-signaal van
-de AirPods op en toont de batterij per 10%. Er zijn drie uitvoeringen:
+- **play**: for Google Play. Connects directly to the AirPods for sound modes, conversation detection and the battery in steps
+  of 1%. This is only possible through a hidden Android function.
+- **beperkt** (limited): fallback for Google Play, with official Android functions only and the battery in steps of 10%.
+- **volledig** (full): the same as play, with its own app ID for the download on the website.
 
-- **play**: voor Google Play. Verbindt rechtstreeks met de AirPods voor geluidsmodi, gespreksdetectie en de batterij
-  per 1%. Dat kan alleen via een verborgen Android-functie.
-- **beperkt**: reserve voor Google Play, met alleen officiële Android-functies en de batterij per 10%.
-- **volledig**: gelijk aan play, met een eigen app-ID voor de download op de website.
+With a direct connection, the app learns how long a full charge lasts in each sound mode, just like on Ubuntu. Music then also
+pauses when you take out an earbud and resumes if you put it back in within ten minutes, with players that respond to the
+media keys.
 
 ```bash
 cd android
-./gradlew testPlayDebugUnitTest testBeperktDebugUnitTest   # tests
-./onderteken.sh           # AAB voor Google Play: dist/podbalk-play-<versie>-<commit>.aab
-./onderteken.sh beperkt   # reserve-AAB:          dist/podbalk-beperkt-<versie>-<commit>.aab
-./onderteken.sh apk       # APK voor de website:  dist/podbalk-volledig-<versie>-<commit>.apk
+./gradlew testPlayDebugUnitTest testBeperktDebugUnitTest    # tests
+./gradlew assembleVolledigDebug                             # APK to try yourself
 ```
 
-Nodig: JDK 21 en de Android SDK, met `JAVA_HOME` en `ANDROID_HOME` ingesteld.
+You need JDK 21 and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME` set. `onderteken.sh` builds and signs the
+release files.
 
-## Opbouw
+## Structure
 
-| Bestand | Rol |
+| File | Role |
 |---|---|
-| `podbalkd.py` | Achtergronddienst: praat met de AirPods en biedt de status aan via D-Bus (`org.podbalk.Daemon`) |
-| `extension/` | GNOME-extensie met de widget in de bovenbalk |
-| `podbalk-app.py` | App-venster (GTK 4 / libadwaita) |
-| `build-deb.sh` | Bouwt het `.deb`-pakket |
-| `install.sh` | Installeert alles voor de huidige gebruiker |
+| `podbalkd.py` | Background service on Ubuntu: talks to the AirPods and offers their status over D-Bus (`org.podbalk.Daemon`) |
+| `extension/` | GNOME extension with the widget in the top bar |
+| `podbalk-app.py` | App window (GTK 4 / libadwaita) |
+| `build-deb.sh` | Builds the `.deb` package |
+| `install.sh` | Installs everything for the current user |
 | `test_podbalkd.py` | Tests: `python3 test_podbalkd.py` |
+| `android/` | Android app with widgets |
+| `windows/` | Windows app, its tests and the experimental driver |
+| `store/` | Texts and images for Google Play |
 
-Logboek van de dienst: `journalctl --user -u podbalk`.
+Log of the Ubuntu service: `journalctl --user -u podbalk`.
 
-## Getest met
+## Tested with
 
-AirPods 5 met draadloos oplaaddoosje (A3439), Ubuntu 26.04 en GNOME 50. Andere modellen zijn niet getest.
+AirPods 5 with wireless charging case (A3439). Other models have not been tested.
 
-## Dank en bronnen
+- Ubuntu 26.04 with GNOME 50
+- Samsung Galaxy S23+ with Android 17
+- Windows 11 in a virtual machine; the driver has not been tested on a regular PC
 
-De kennis van het AirPods-protocol komt uit de documentatie en broncode van
-[LibrePods](https://github.com/librepods-org/librepods) (GPL-3.0). De Android-uitvoering "volledig" gebruikt
-[AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass) (Apache-2.0). Modelnummers en batterijduur komen van Apple.
+## Made with AI, open to your ideas
 
-Podbalk is geen product van Apple. AirPods is een handelsmerk van Apple Inc.
+The idea for Podbalk is mine; the code was written with AI (Claude). If you take it further, I hope you make something
+beautiful out of it, and I would love to hear about it. Who knows, your version may well be better! Let me know through an
+[issue](https://github.com/azalin1975/podbalk-public/issues), where you can also report problems.
+
+## Credits
+
+The knowledge of the AirPods protocol comes from the documentation and source code of
+[LibrePods](https://github.com/librepods-org/librepods) (GPL-3.0). These projects were also consulted:
+
+- [CAPod](https://github.com/d4rken-org/capod) (GPL-3.0)
+- [EarPort](https://github.com/Anoryth/earport) (GPL-3.0)
+- [librepods-windows](https://github.com/raab-ing/librepods-windows) (GPL-3.0)
+- Microsoft's [Windows driver samples](https://github.com/microsoft/Windows-driver-samples) (MS-PL), to learn how a Bluetooth driver works
+
+The Android flavours play and volledig use [AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)
+(Apache-2.0). The Android app also uses Kotlin, AndroidX and Jetpack Compose (Apache-2.0). The Windows app contains
+.NET and WPF (MIT). Model numbers and battery life figures come from Apple.
+
+## License
+
+Copyright (C) 2026 Alex van Niel
+
+Podbalk is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as
+published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is
+distributed without any warranty. See [LICENSE](LICENSE) for the full text.
+
+The license does not cover the name Podbalk and its logo. Please give your own version a different name and icon, so that
+people can tell them apart.
+
+Podbalk is not an Apple product and is not affiliated with Apple. AirPods is a trademark of Apple Inc.

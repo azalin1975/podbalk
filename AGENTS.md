@@ -10,7 +10,8 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   - Android: `android/app/src/main/res/values*/strings.xml`, met Engels als basis.
   - Ubuntu: `extension/teksten.json`, met de Nederlandse tekst als sleutel.
   - Windows: `windows/Podbalk/Core/teksten.json`.
-- De documentatie voor ontwikkeling en de code-uitleg zijn Nederlands.
+- De documentatie voor ontwikkeling en de code-uitleg zijn Nederlands. Uitzondering: `README.md` is Engels, met dezelfde inhoud
+  in het Nederlands in `README.nl.md`. Houd ze gelijk.
 - De website is er in het Nederlands, Engels, Duits, Frans en Spaans. Houd de talen gelijk bij elke wijziging,
   ook in de privacyverklaring. Nederlands staat op de hoofdadressen, zodat `/privacy/` voor Google Play gelijk blijft.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
@@ -121,7 +122,8 @@ Verder geldt:
 
 ## Git en privacy
 
-- De repo `podbalk` is privé. De openbare website staat in de aparte repo `podbalk-public`.
+- De repo `podbalk` is openbaar en valt onder GPL-3.0-or-later (besloten op 26 december 2026). Behandel alles wat erin
+  komt, ook commitberichten en bouwlogboeken, als openbaar. De website staat in de aparte repo `podbalk-public`.
 - Commit en push alleen als de gebruiker daarom vraagt.
 - Zet nooit sleutels, wachtwoorden, serienummers, Bluetooth-adressen of privé-e-mailadressen in de repo.
   Gebruik voor commits het noreply-adres van GitHub dat in deze repo is ingesteld.
@@ -131,4 +133,9 @@ Verder geldt:
 
 ## Herkomst
 
-De protocolkennis komt van LibrePods (GPL-3.0); de code is zelf geschreven. Houd de vermelding in `README.md`.
+De protocolkennis komt van LibrePods (GPL-3.0). Het idee is van de gebruiker en de code is met AI geschreven; dat mag openlijk
+worden gezegd. Noem elke geraadpleegde bron in beide README's.
+
+- Neem geen code over die niet met GPL-3 samengaat, zoals de drivervoorbeelden van Microsoft (MS-PL). Controleer bij elke
+  nieuwe bibliotheek de licentie.
+- De naam Podbalk en het logo vallen niet onder de GPL.
