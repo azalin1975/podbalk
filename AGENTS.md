@@ -131,8 +131,9 @@ Verder geldt:
 - De website biedt de APK en het .deb-pakket aan, met versie en commit in de bestandsnaam en een SHA-256-controlegetal.
 - De APK op de website is de uitvoering `volledig` (`android/onderteken.sh apk`). Vermeld daar en in de
   privacyverklaring dat die een verborgen Android-functie gebruikt en op welk toestel hij is getest.
-- Een APK mag op de website zonder dat de gebruiker hem eerst test: dat doen de openbare testers, en de gebruiker test de versie uit
-  Google Play (besloten op 27 december 2026).
+- Volgorde bij een release: bouwen, online zetten (AAB in Google Play, APK op de website) en daarna kijken of het werkt. Testen doen
+  de bètatesters, en de gebruiker met de versie uit Google Play. Vraag de gebruiker nooit om vooraf een APK te testen (besloten op
+  27 december 2026).
 - Bovenaan de downloadpagina staat één melding dat Podbalk beperkt getest is en dat problemen via GitHub of per e-mail gemeld kunnen
   worden. Vermeld verder nergens op de website per versie of onderdeel wat er niet getest is (besloten op 27 december 2026).
 - Zet nooit een test-APK (debug) op de website, alleen een APK die met de sleutel van de gebruiker is ondertekend.
