@@ -75,5 +75,7 @@ class StoreTest {
     @Test @Config(qualifiers = "+night") fun dark() = app(adaptive, "app-donker")
     /** Voor de website: een heel telefoonscherm, tot en met de batterijmelding. */
     @Test @Config(qualifiers = "+w411dp-h915dp-night-xhdpi") fun website() = app(adaptive, "website")
+    /** Hetzelfde met alles in beeld, om de versies naast elkaar te leggen. */
+    @Test @Config(qualifiers = "+w411dp-h1130dp-night-xhdpi") fun whole() = app(adaptive, "heel")
     @Test @Config(qualifiers = "+night") fun widgetsDark() = widgets("-donker")
 }

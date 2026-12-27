@@ -99,6 +99,8 @@
     <string name="cancel">Annuler</string>
     <string name="key_failed">Le fichier n’a pas pu être enregistré</string>
     <string name="low_title">Batterie faible</string>
+    <string name="settings">Réglages</string>
+    <string name="all_info">Toutes les informations</string>
     <string name="low_alert">Notification de batterie faible</string>
     <string name="low_alert_text">Une notification silencieuse par écouteur et pour le boîtier</string>
     <string name="low_limit">%d %% ou moins</string>

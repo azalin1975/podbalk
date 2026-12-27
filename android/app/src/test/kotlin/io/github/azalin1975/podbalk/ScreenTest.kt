@@ -48,19 +48,22 @@ class ScreenTest {
 
     @Test fun appConnected() = appConnected("app-verbonden")
 
-    private fun appConnected(name: String) {
+    private fun appConnected(name: String, infoOpen: Boolean = false) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val direct = Direct.State(Direct.Status.CONNECTED, mode = NoiseMode.ADAPTIVE, conversation = true,
             adaptiveLevel = 50, inEar = 2, info = listOf(R.string.model_number to "A3439", R.string.firmware to "90.1"))
         val exact = state.copy(left = Reading(88, false), right = Reading(87, false), exact = true,
             hours = mapOf(NoiseMode.ADAPTIVE to 5.31))
-        activity.setContent { PodbalkTheme { Surface { PodScreen(exact, now, direct) } } }
+        activity.setContent { PodbalkTheme { Surface { PodScreen(exact, now, direct, infoOpen = infoOpen) } } }
         shadowOf(Looper.getMainLooper()).idle()
         save(activity.window.decorView, name)
     }
 
-    /** Hoog scherm, zodat alles tot en met de sleutel onderaan in beeld is. */
-    @Test @Config(qualifiers = "+h1700dp") fun appConnectedWhole() = appConnected("app-heel")
+    /** Hoog scherm, zodat alles tot en met "Over Podbalk" onderaan in beeld is. */
+    @Test @Config(qualifiers = "+h1700dp") fun appConnectedWhole() {
+        appConnected("app-heel")
+        appConnected("app-heel-open", infoOpen = true)
+    }
 
     @Test fun about() {
         for (language in listOf("nl", "en", "de", "fr", "es")) {

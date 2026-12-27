@@ -1,0 +1,45 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• Podbalk ziet er nu op Android, Ubuntu en Windows zo veel mogelijk hetzelfde uit.
+• De instellingen staan bij elkaar onder een eigen kopje.
+• "Alle informatie" is inklapbaar, zodat het scherm rustiger is.
+• "Over Podbalk" staat nu onderaan het scherm.
+• Bovenaan zie je of je AirPods met deze telefoon verbonden zijn.
+</nl-NL>
+<en-US>
+New in this version:
+
+• Podbalk now looks as similar as possible on Android, Ubuntu and Windows.
+• The settings are grouped under their own heading.
+• “All information” can be collapsed, for a calmer screen.
+• “About Podbalk” is now at the bottom of the screen.
+• At the top you can see whether your AirPods are connected to this phone.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Podbalk sieht jetzt auf Android, Ubuntu und Windows möglichst gleich aus.
+• Die Einstellungen stehen zusammen unter einer eigenen Überschrift.
+• „Alle Informationen“ lässt sich einklappen, damit der Bildschirm ruhiger wirkt.
+• „Über Podbalk“ steht jetzt unten auf dem Bildschirm.
+• Oben siehst du, ob deine AirPods mit diesem Handy verbunden sind.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Podbalk a maintenant une présentation aussi proche que possible sur Android, Ubuntu et Windows.
+• Les réglages sont regroupés sous leur propre titre.
+• « Toutes les informations » peut être replié, pour un écran plus clair.
+• « À propos de Podbalk » se trouve maintenant en bas de l’écran.
+• En haut, vous voyez si vos AirPods sont connectés à ce téléphone.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• Podbalk tiene ahora un aspecto lo más parecido posible en Android, Ubuntu y Windows.
+• Los ajustes están juntos bajo su propio título.
+• «Toda la información» se puede contraer, para una pantalla más despejada.
+• «Acerca de Podbalk» está ahora al final de la pantalla.
+• Arriba ves si tus AirPods están conectados a este teléfono.
+</es-ES>

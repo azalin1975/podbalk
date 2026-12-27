@@ -17,14 +17,18 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
   zijn of er één ontbreekt, en in elke taal. Een wisselende weergave is onrustig.
 - In de widget op Ubuntu staan alle instellingen, "Podbalk openen" en "Over Podbalk" (onder "Alle informatie") direct in het
-  menu, zonder submenu met instellingen; alleen "Instellingen voor de melding" (de grenzen) klapt uit. Op Windows staan ze in dezelfde
-  volgorde in één vak met schakelaars. In de app heten ze "Instellingen", niet
-  "Geavanceerde instellingen".
+  menu, zonder submenu met instellingen; alleen "Alle informatie" klapt uit. De grenzen staan direct onder de melding zodra die aanstaat.
   De melding is in de widget én in de app in te stellen, met dezelfde keuzes (besloten op 27 december 2026).
+- De apps op Android, Ubuntu en Windows houden dezelfde indeling, volgorde en teksten; Android is het voorbeeld (besloten op
+  27 december 2026). Van boven naar beneden: naam met status, ringen, luistertijd, geluidsmodi met pictogram, niveau bij Adaptief,
+  het kopje "Instellingen" met elke schakelaar in een eigen vak, de grenzen direct onder de melding, "Alle informatie" (ingeklapt), de
+  sleutel voor Windows en onderaan "Over Podbalk". Pas een wijziging in de indeling in alle drie toe. Alleen de vormgeving van het systeem
+  zelf en wat echt bij één systeem hoort, zoals de driver op Windows, mag afwijken.
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
 - Alle versies hebben een scherm "Over Podbalk" met het versienummer, de maker en koppelingen naar de website, de
   privacyverklaring en de meldingenpagina, in de taal van de gebruiker. Op Android is het ook bereikbaar voordat je
-  toestemming geeft. Het versienummer op Ubuntu staat alleen in `extension/metadata.json`, op
+  toestemming geeft. Het staat onderaan in het venster zelf, ook zonder verbonden AirPods, en niet in een
+  menu of achter een pictogram (besloten op 27 december 2026). Het versienummer op Ubuntu staat alleen in `extension/metadata.json`, op
   Windows alleen in `windows/Podbalk/Podbalk.csproj`.
 - Podbalk heeft op Ubuntu en Windows hetzelfde icoon als op Android: wit op blauw (#0073E5), in `org.podbalk.App.svg`.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
@@ -34,8 +38,8 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   Android niet op in de vaste melding van Podbalk, zonder geluid, één keer per keer leeglopen, niet tijdens het laden, en alleen voor
   de eigen AirPods. Vergelijk na een andere instelling meteen met de stand op het scherm, ook met de laatst bekende van het doosje.
   Houd de regels gelijk in `podbalkd.py`, `LowBattery.kt` en `LowBattery.cs`.
-- "Sleutel voor Windows opslaan" is een geavanceerde functie: op Android staat hij helemaal onderaan, onder de uitgebreide
-  informatie, en niet tussen de instellingen (besloten op 27 december 2026).
+- "Sleutel voor Windows opslaan" is een geavanceerde functie: hij staat onder "Alle informatie", vlak boven
+  "Over Podbalk", en niet tussen de instellingen (besloten op 27 december 2026).
 - Keuzes op Android zien eruit als een keuzelijst, met een rand en een pijltje.
 
 ## Android-uitvoeringen

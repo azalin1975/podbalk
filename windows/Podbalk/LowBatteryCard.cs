@@ -5,18 +5,16 @@ using Podbalk.Core;
 
 namespace Podbalk;
 
-/// <summary>De schakelaar voor de melding, met uitklapbaar één grens voor beide oortjes en één voor het doosje.</summary>
+/// <summary>De schakelaar voor de melding, met daaronder één grens voor beide oortjes en één voor het doosje.</summary>
 sealed class LowBatteryCard : StackPanel
 {
     readonly Switch alert;
-    readonly Expander rows;
+    readonly StackPanel rows = new() { Margin = new Thickness(0, 6, 0, 0) };
     readonly Dictionary<string, ComboBox> limits = [];
     LowSettings settings = new();
     bool updating;
 
     public event Action<LowSettings>? Changed;
-
-    public bool Expanded { set => rows.IsExpanded = value; }
 
     public LowSettings Settings
     {
@@ -37,7 +35,6 @@ sealed class LowBatteryCard : StackPanel
         alert = new Switch(texts["low_alert"], Ui.Text(12, secondary: true, text: texts["low_alert_text"]),
             on => Change(settings with { Enabled = on }));
         Children.Add(alert);
-        var choices = new StackPanel();
         foreach (var key in new[] { "pods", "case" })
         {
             var box = new ComboBox { MinWidth = 170 };
@@ -57,10 +54,8 @@ sealed class LowBatteryCard : StackPanel
             DockPanel.SetDock(box, Dock.Right);
             row.Children.Add(box);
             row.Children.Add(name);
-            choices.Children.Add(row);
+            rows.Children.Add(row);
         }
-        rows = Ui.Expander(texts["low_limits"], choices);
-        rows.Margin = new Thickness(0, 6, 0, 0);
         Children.Add(rows);
         Settings = settings;
     }

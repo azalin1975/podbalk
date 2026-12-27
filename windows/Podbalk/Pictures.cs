@@ -26,7 +26,7 @@ static class Pictures
             Left = new(20, false), Right = new(100, true), Case = new(10, true), RightInEar = false, CaseSeen = now,
             LidOpen = true, Activity = Activity.Idle,
         };
-        var exact = wearing with { Left = new(83, false), Right = new(76, false), Case = new(64, false), Exact = true };
+        var exact = wearing with { Left = new(85, false), Right = new(82, false), Case = new(64, false), CaseSeen = now.AddMinutes(-15), Exact = true };
         foreach (var (theme, mode) in new[] { ("licht", ThemeMode.Light), ("donker", ThemeMode.Dark) })
         {
             app.ThemeMode = mode;

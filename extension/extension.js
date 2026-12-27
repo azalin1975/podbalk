@@ -28,12 +28,12 @@ const POD_NAMES = {left: 'Links', right: 'Rechts', case: 'Doosje'};
 const MODES = [
     ['off', 'Uit', 'Uit'],
     ['anc', 'ANC', 'Ruisonderdrukking'],
-    ['transparency', 'Transparantie', 'Transparantie'],
+    ['transparency', 'Transparant', 'Transparantie'],
     ['adaptive', 'Adaptief', 'Adaptief'],
 ];
 const LIMITS = [0, 5, 10, 15, 20, 25, 30, 40, 50];     // gelijk aan de app
 const LIMIT_DELAY = 1000;
-const LEVELS = [[100, 'Minder omgevingsgeluid'], [50, 'Standaard'], [0, 'Meer omgevingsgeluid']];
+const LEVELS = [[100, 'Minder'], [50, 'Standaard'], [0, 'Meer']];
 
 function formatMinutes(minutes) {
     const rounded = Math.max(5, Math.round(minutes / 5) * 5);
@@ -228,21 +228,36 @@ class PodbalkIndicator extends PanelMenu.Button {
             this._modes[key] = button;
         }
         card.add_child(modes);
-        this.menu.box.add_child(card);
-        this._cardEnd = new PopupMenu.PopupSeparatorMenuItem();
-        this.menu.addMenuItem(this._cardEnd);
 
-        this._levelTitle = new PopupMenu.PopupSeparatorMenuItem(_('Adaptief niveau'));
-        this.menu.addMenuItem(this._levelTitle);
-        this._levels = LEVELS.map(([value, name]) => {
-            const item = new PopupMenu.PopupMenuItem(_(name));
-            item.connect('activate',
-                () => this._set('adaptive_level', new GLib.Variant('i', value)));
-            this.menu.addMenuItem(item);
-            return [value, item];
+        this._adaptive = new St.BoxLayout({
+            style_class: 'podbalk-adaptive',
+            orientation: Clutter.Orientation.VERTICAL,
         });
-        this._levelEnd = new PopupMenu.PopupSeparatorMenuItem();
-        this.menu.addMenuItem(this._levelEnd);
+        this._adaptive.add_child(new St.Label({
+            text: _('Omgevingsgeluid bij Adaptief'),
+            style_class: 'podbalk-dim',
+            opacity: 170,
+        }));
+        const levels = new St.Widget({
+            layout_manager: new Clutter.BoxLayout({homogeneous: true, spacing: 6}),
+            x_expand: true,
+        });
+        this._levels = LEVELS.map(([value, name]) => {
+            const button = new St.Button({
+                style_class: 'podbalk-mode podbalk-level-choice',
+                label: _(name),
+                can_focus: true,
+                x_expand: true,
+            });
+            button.connect('clicked', () => this._set('adaptive_level', new GLib.Variant('i', value)));
+            levels.add_child(button);
+            return [value, button];
+        });
+        this._adaptive.add_child(levels);
+        card.add_child(this._adaptive);
+        this.menu.box.add_child(card);
+
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Instellingen')));
         this._conversation = this._switch(this.menu, _('Gespreksdetectie'), 'conversation',
             'audio-input-microphone-symbolic');
         this._earPause = this._switch(this.menu, _('Pauzeren bij uitdoen'), 'ear_pause',
@@ -285,13 +300,14 @@ class PodbalkIndicator extends PanelMenu.Button {
     _addLowBattery() {
         this._lowAlert = this._switch(this.menu, _('Melding bij bijna lege batterij'), 'low_alert',
             'preferences-system-notifications-symbolic');
-        const low = new PopupMenu.PopupSubMenuMenuItem(_('Instellingen voor de melding'), true);
-        low.icon.icon_name = 'battery-level-50-symbolic';
-        this.menu.addMenuItem(low);
-        this._lowLimits = low;
         this._newLimits = {};       // gekozen, maar nog niet opgeslagen
         this._limits = [['low_pods', _('Oortjes')], ['low_case', _('Doosje')]].map(([key, name]) => {
-            const item = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
+            const item = new PopupMenu.PopupBaseMenuItem({
+                activate: false,
+                hover: false,
+                can_focus: false,
+                style_class: 'podbalk-limit-row',
+            });
             item.add_child(new St.Label({text: name, x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
             const value = new St.Label({style_class: 'podbalk-limit', y_align: Clutter.ActorAlign.CENTER});
             const button = (iconName, label, step) => {
@@ -309,8 +325,8 @@ class PodbalkIndicator extends PanelMenu.Button {
             item.add_child(less);
             item.add_child(value);
             item.add_child(more);
-            low.menu.addMenuItem(item);
-            return {key, value, less, more};
+            this.menu.addMenuItem(item);
+            return {key, item, value, less, more};
         });
     }
 
@@ -345,10 +361,8 @@ class PodbalkIndicator extends PanelMenu.Button {
     }
 
     _showLimits() {
-        this._lowLimits.visible = this._state.low_alert;
-        if (!this._state.low_alert)
-            this._lowLimits.menu.close(false);
-        for (const {key, value, less, more} of this._limits) {
+        for (const {key, item, value, less, more} of this._limits) {
+            item.visible = this._state.low_alert;
             const limit = this._limit(key);
             value.text = limit ? _('{}% of lager', limit) : _('Uit');
             for (const [button, on] of [[less, limit > LIMITS[0]], [more, limit < LIMITS.at(-1)]]) {
@@ -454,15 +468,9 @@ class PodbalkIndicator extends PanelMenu.Button {
 
         for (const [key] of MODES)
             this._modes[key].checked = key === state.mode;
-        const adaptive = state.mode === 'adaptive';
-        this._cardEnd.visible = !adaptive;      // het kopje van het niveau heeft zelf al een lijn
-        this._levelTitle.visible = adaptive;
-        this._levelEnd.visible = adaptive;
-        for (const [value, item] of this._levels) {
-            item.visible = adaptive;
-            item.setOrnament(value === state.adaptive_level
-                ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NO_DOT);
-        }
+        this._adaptive.visible = state.mode === 'adaptive';
+        for (const [value, button] of this._levels)
+            button.checked = value === state.adaptive_level;
         this._lowAlert.setToggleState(state.low_alert);
         this._showLimits();
         this._conversation.setToggleState(state.conversation);

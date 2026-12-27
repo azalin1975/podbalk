@@ -16,6 +16,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -63,6 +64,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -220,9 +225,10 @@ fun PodScreen(
     state: PodState, now: Long, direct: Direct.State = Direct.State(), onAbout: () -> Unit = {},
     onSaveKey: () -> Unit = {}, earPause: Boolean = true, onEarPause: (Boolean) -> Unit = {},
     low: LowSettings = LowSettings(), onLow: (LowSettings) -> Unit = {}, blocked: Boolean = false, onAllow: () -> Unit = {},
-    send: (AapCommand) -> Unit = {},
+    infoOpen: Boolean = false, send: (AapCommand) -> Unit = {},
 ) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val connected = direct.status == Direct.Status.CONNECTED
     val fresh = state.isFresh(now)
     val texts = LocalResources.current
     Column(
@@ -235,10 +241,10 @@ fun PodScreen(
             Badge()
             Column(Modifier.weight(1f)) {
                 Text("AirPods", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text(if (fresh) texts.getString(R.string.nearby)
+                Text(if (connected) texts.getString(R.string.connected)
+                    else if (fresh) texts.getString(R.string.nearby)
                     else texts.getString(R.string.last_seen, texts.age(now - state.seen)), color = dim)
             }
-            IconButton(onAbout) { Icon(painterResource(R.drawable.ic_info), stringResource(R.string.about), tint = dim) }
         }
         Spacer(Modifier.height(32.dp))
         Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), Arrangement.SpaceEvenly) {
@@ -247,7 +253,6 @@ fun PodScreen(
             Pod(R.drawable.ic_case, stringResource(R.string.case_name), state.case, state.caseIsFresh(now))
         }
         Spacer(Modifier.height(24.dp))
-        val connected = direct.status == Direct.Status.CONNECTED
         state.listeningTime(direct.mode.takeIf { connected })?.let {
             Text(texts.getString(R.string.time_left, texts.listeningTime(it)), textAlign = TextAlign.Center)
         }
@@ -260,12 +265,30 @@ fun PodScreen(
         }
         Spacer(Modifier.height(24.dp))
         if (DirectSocket.AVAILABLE) {
-            Controls(direct, earPause, onEarPause, send)
+            Controls(direct, send)
+            Spacer(Modifier.height(20.dp))
+        }
+        Text(stringResource(R.string.settings), Modifier.widthIn(max = 480.dp).fillMaxWidth().semantics { heading() },
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        if (DirectSocket.AVAILABLE && connected) {
+            DirectSettings(direct, earPause, onEarPause, send)
             Spacer(Modifier.height(12.dp))
         }
         LowBatteryCard(low, blocked, onAllow, onLow)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
+        var open by rememberSaveable { mutableStateOf(infoOpen) }
         Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().clickable { open = !open }.semantics {
+                    if (open) collapse { open = false; true } else expand { open = true; true }
+                }.padding(16.dp),
+                Arrangement.SpaceBetween, Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.all_info))
+                Icon(painterResource(R.drawable.ic_arrow_down), null, Modifier.rotate(if (open) 180f else 0f))
+            }
+            if (!open) return@Card
             fun ear(inEar: Boolean, reading: Reading) = texts.getString(when {
                 inEar -> R.string.in_ear
                 reading.charging -> R.string.charging
@@ -289,22 +312,29 @@ fun PodScreen(
                 }
                 add(R.string.precision to texts.getString(if (state.exact) R.string.precision_1 else R.string.precision_10))
             }
-            rows.forEachIndexed { index, (name, value) ->
-                if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            rows.forEach { (name, value) ->
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), Arrangement.spacedBy(16.dp)) {
                     Text(stringResource(name), color = dim)
                     Text(value, Modifier.weight(1f), textAlign = TextAlign.End)
                 }
             }
         }
-        // Alleen voor wie ook Windows gebruikt, dus helemaal onderaan. De sleutel komt van de AirPods zelf.
+        // Alleen voor wie ook Windows gebruikt, dus onder de informatie. De sleutel komt van de AirPods zelf.
         if (DirectSocket.AVAILABLE && connected) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             Card(onSaveKey, Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                 Column(Modifier.padding(16.dp, 12.dp)) {
                     Text(stringResource(R.string.key_save))
                     Text(stringResource(R.string.key_save_text), style = MaterialTheme.typography.bodySmall, color = dim)
                 }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(onAbout, Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(stringResource(R.string.about))
+                Icon(painterResource(R.drawable.ic_arrow_down), null, Modifier.rotate(-90f))
             }
         }
     }

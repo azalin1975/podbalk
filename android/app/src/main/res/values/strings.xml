@@ -102,6 +102,8 @@
     <string name="cancel">Cancel</string>
     <string name="key_failed">The file could not be saved</string>
     <string name="low_title">Battery low</string>
+    <string name="settings">Settings</string>
+    <string name="all_info">All information</string>
     <string name="low_alert">Low battery notification</string>
     <string name="low_alert_text">One silent notification per earbud and for the case</string>
     <string name="low_limit">%d%% or lower</string>

@@ -98,6 +98,8 @@
     <string name="cancel">Abbrechen</string>
     <string name="key_failed">Die Datei konnte nicht gespeichert werden</string>
     <string name="low_title">Akku fast leer</string>
+    <string name="settings">Einstellungen</string>
+    <string name="all_info">Alle Informationen</string>
     <string name="low_alert">Hinweis bei niedrigem Akkustand</string>
     <string name="low_alert_text">Ein stiller Hinweis je Ohrhörer und für das Case</string>
     <string name="low_limit">%d %% oder weniger</string>

@@ -10,8 +10,8 @@ namespace Podbalk;
 sealed class MainWindow : Window
 {
     readonly Texts texts;
-    readonly TextBlock title = Ui.Text(22, FontWeights.SemiBold), subtitle = Ui.Text(13, secondary: true);
-    readonly TextBlock time = Ui.Text(15, FontWeights.SemiBold), caseInfo = Ui.Text(12, secondary: true);
+    readonly TextBlock title = Ui.Text(22, FontWeights.SemiBold), subtitle = Ui.Text(13, secondary: true), leftEar = Ui.Text(13), rightEar = Ui.Text(13);
+    readonly TextBlock time = Ui.Text(14), caseInfo = Ui.Text(12, secondary: true);
     readonly TextBlock emptyTitle = Ui.Text(20, FontWeights.SemiBold), emptyText = Ui.Text(14, secondary: true);
     readonly TextBlock model = Ui.Text(13), signal = Ui.Text(13);
     readonly TextBlock activity = Ui.Text(13), lid = Ui.Text(13);
@@ -30,8 +30,8 @@ sealed class MainWindow : Window
 
     public event Action<bool>? EarPauseChanged;
     public bool EarPause { set => earPause.IsChecked = value; }
-    /// <summary>Klapt alles uit, voor de schermafbeeldingen.</summary>
-    public bool Expanded { set => Low.Expanded = all.IsExpanded = value; }
+    /// <summary>Klapt alle informatie uit, voor de schermafbeeldingen.</summary>
+    public bool Expanded { set => all.IsExpanded = value; }
     public event Action? KeyChosen, KeyFetched, KeyRemoved, DriverOpened;
     public event Action<AapCommand>? Command;
 
@@ -70,12 +70,26 @@ sealed class MainWindow : Window
         battery.Children.Add(pods);
         battery.Children.Add(time);
         battery.Children.Add(caseInfo);
-        content.Children.Add(title);
-        content.Children.Add(subtitle);
-        content.Children.Add(Ui.Card(battery));
+        // Dezelfde opbouw en volgorde als in de app op Android en Ubuntu.
+        var icon = Ui.Icon("F1M4 1.5A3 3 0 0 0 1 4.5c0 1.6 1.2 2.8 2.7 3V13a1.4 1.4 0 0 0 2.8 0V4A2.5 2.5 0 0 0 4 1.5zM12 1.5a3 3 0 0 1 3 3c0 1.6-1.2 2.8-2.7 3V13a1.4 1.4 0 0 1-2.8 0V4A2.5 2.5 0 0 1 12 1.5z", 26);
+        icon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "TextOnAccentFillColorPrimaryBrush");
+        var badge = new Border { Child = icon, Width = 48, Height = 48, Padding = new Thickness(11), CornerRadius = new CornerRadius(24) };
+        badge.SetResourceReference(Border.BackgroundProperty, "AccentFillColorDefaultBrush");
+        var names = new StackPanel { Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        title.HorizontalAlignment = subtitle.HorizontalAlignment = HorizontalAlignment.Left;
+        names.Children.Add(title);
+        names.Children.Add(subtitle);
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 20) };
+        header.Children.Add(badge);
+        header.Children.Add(names);
+        content.Children.Add(header);
+        time.Margin = new Thickness(0, 12, 0, 0);
+        content.Children.Add(battery);
         controls = new Controls(texts, command => Command?.Invoke(command));
         content.Children.Add(controls);
         var details = new StackPanel();
+        details.Children.Add(Row(texts["left"], leftEar));
+        details.Children.Add(Row(texts["right"], rightEar));
         details.Children.Add(Row(texts["activity"], activity));
         details.Children.Add(Row(texts["lid"], lid));
         details.Children.Add(Row(texts["model"], model));
@@ -85,12 +99,12 @@ sealed class MainWindow : Window
         earPause = new Switch(texts["ear_pause"], Ui.Text(12, secondary: true, text: texts["ear_pause_text"]),
             on => EarPauseChanged?.Invoke(on));
         Low = new LowBatteryCard(texts);
-        // Dezelfde volgorde als in de widget op Ubuntu.
-        var switches = new StackPanel();
-        switches.Children.Add(controls.Conversation);
-        switches.Children.Add(earPause);
-        switches.Children.Add(Low);
-        content.Children.Add(Ui.Card(switches));
+        var heading = Ui.Text(14, FontWeights.SemiBold, text: texts["settings"]);
+        (heading.HorizontalAlignment, heading.Margin) = (HorizontalAlignment.Left, new Thickness(2, 20, 0, 0));
+        content.Children.Add(heading);
+        content.Children.Add(controls.Conversation);
+        content.Children.Add(Ui.Card(earPause));
+        content.Children.Add(Ui.Card(Low));
         all = Ui.Expander(texts["all_info"], details);
         all.Margin = new Thickness(0, 12, 0, 0);
         content.Children.Add(all);
@@ -114,19 +128,12 @@ sealed class MainWindow : Window
         empty.Children.Add(emptyText);
         empty.Children.Add(settings);
 
-        var about = new Button { Content = texts["about"], HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
-        about.Click += (_, _) => new AboutWindow(texts) { Owner = this }.ShowDialog();
         var page = new StackPanel { Margin = new Thickness(20, 12, 20, 20) };
         page.Children.Add(content);
         page.Children.Add(empty);
         if (offerDriver ?? DriverSetup.Available)
-        {
-            var driver = new Button { Content = texts["driver_title"], HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
-            driver.Click += (_, _) => DriverOpened?.Invoke();
-            page.Children.Add(driver);
-            about.Margin = new Thickness(0, 8, 0, 0);
-        }
-        page.Children.Add(about);
+            page.Children.Add(Ui.Row(texts["driver_title"], () => DriverOpened?.Invoke()));
+        page.Children.Add(Ui.Row(texts["about"], () => new AboutWindow(texts) { Owner = this }.ShowDialog()));
         // Op een klein of sterk vergroot scherm past niet alles; dan scrolt de inhoud.
         MaxHeight = SystemParameters.WorkArea.Height;
         Content = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
@@ -158,6 +165,8 @@ sealed class MainWindow : Window
         subtitle.Text = direct.Connected ? texts["connected"] : fresh ? texts["nearby"] : texts.Format("last_seen", texts.Age(now - state.Seen!.Value));
         string Note(Reading pod, bool inEar) => !fresh || pod.Level == null ? "" :
             texts[pod.Charging ? "charging" : inEar ? "in_ear" : "not_in_ear"];
+        leftEar.Text = Note(state.Left, state.LeftInEar) is { Length: > 0 } l ? l : "–";
+        rightEar.Text = Note(state.Right, state.RightInEar) is { Length: > 0 } r ? r : "–";
         left.Update(state.Left, fresh, Note(state.Left, state.LeftInEar));
         right.Update(state.Right, fresh, Note(state.Right, state.RightInEar));
         box.Update(state.Case, state.CaseIsFresh(now), state.CaseIsFresh(now) && state.Case.Charging ? texts["charging"] : "");

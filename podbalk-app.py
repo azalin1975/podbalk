@@ -27,9 +27,9 @@ LOW = 20
 EXTENSION = "podbalk@podbalk.local"
 PODS = [("left", _("Links")), ("right", _("Rechts")), ("case", _("Doosje"))]
 MODES = [("off", _("Uit"), _("Uit")), ("anc", "ANC", _("Ruisonderdrukking")),
-         ("transparency", _("Transparantie"), _("Transparantie")), ("adaptive", _("Adaptief"), _("Adaptief"))]
+         ("transparency", _("Transparant"), _("Transparantie")), ("adaptive", _("Adaptief"), _("Adaptief"))]
 LIMITS = [0, 5, 10, 15, 20, 25, 30, 40, 50]
-LEVELS = [(100, _("Minder omgevingsgeluid")), (50, _("Standaard")), (0, _("Meer omgevingsgeluid"))]
+LEVELS = [(100, _("Minder")), (50, _("Standaard")), (0, _("Meer"))]
 CSS = """
 .pod-badge { background: var(--accent-bg-color); color: var(--accent-fg-color);
              border-radius: 99px; padding: 11px; }
@@ -177,32 +177,34 @@ class App(Adw.Application):
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.window = Adw.ApplicationWindow(application=self, title="Podbalk",
-                                            default_width=440, default_height=790)
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22, margin_top=12,
+                                            default_width=440, default_height=860)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12,
                           margin_bottom=24, margin_start=18, margin_end=18)
 
         header = Gtk.Box(spacing=16)
         badge = Gtk.Box(css_classes=["pod-badge"])
         badge.append(icon("podbalk", 26))
         header.append(badge)
+        names = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER)
         self.title = Gtk.Label(css_classes=["title-1"], xalign=0, ellipsize=3)
-        header.append(self.title)
+        names.append(self.title)
+        names.append(Gtk.Label(label=_("Verbonden"), css_classes=["dim-label"], xalign=0))
+        header.append(names)
         content.append(header)
 
-        row = Gtk.Box(spacing=20, halign=Gtk.Align.CENTER)
+        row = Gtk.Box(spacing=20, halign=Gtk.Align.CENTER, margin_top=10)
         self.pods = {}
         for key, name in PODS:
             self.pods[key] = Pod(key, name)
             row.append(self.pods[key])
         content.append(row)
 
-        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=6, margin_bottom=10)
         self.time = Gtk.Label()
         self.case_info = Gtk.Label(css_classes=["dim-label", "caption"], wrap=True, justify=2)
         details.append(self.time)
         details.append(self.case_info)
         content.append(details)
-        content.append(Gtk.Separator())
 
         row = Gtk.Box(spacing=8, homogeneous=True)
         self.modes = {}
@@ -215,49 +217,59 @@ class App(Adw.Application):
             row.append(button)
             self.modes[key] = button
         content.append(row)
-        content.append(Gtk.Separator())
 
-        group = Adw.PreferencesGroup(title=_("Instellingen"))
-        self.level = Adw.ComboRow(title=_("Adaptief niveau"),
-                                  model=Gtk.StringList.new([name for _value, name in LEVELS]))
-        self.level.connect("notify::selected", lambda r, _p: r.get_selected() < len(LEVELS) and
-                           self.set("adaptive_level", GLib.Variant("i", LEVELS[r.get_selected()][0])))
-        group.add(self.level)
-        self.conversation = self.switch(group, _("Gespreksdetectie"),
-                                        _("Geluid zachter zodra je praat"), "conversation")
-        self.ear_pause = self.switch(group, _("Pauzeren bij uitdoen"),
-                                     _("Speelt verder als je ze weer indoet"), "ear_pause")
-        group.add(self.low_battery())
+        self.adaptive = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.adaptive.append(Gtk.Label(label=_("Omgevingsgeluid bij Adaptief"), css_classes=["dim-label"], xalign=0))
+        row = Gtk.Box(spacing=8, homogeneous=True)
+        self.levels = {}
+        for value, name in LEVELS:
+            button = Gtk.ToggleButton(child=Gtk.Label(label=name), css_classes=["pod-mode"])
+            button.connect("clicked", self.on_level, value)
+            row.append(button)
+            self.levels[value] = button
+        self.adaptive.append(row)
+        content.append(self.adaptive)
+
+        # Dezelfde volgorde en losse vakken als in de app op Android.
+        def card(*rows):
+            group = Adw.PreferencesGroup()
+            for row in rows:
+                group.add(row)
+            content.append(group)
+        content.append(Gtk.Label(label=_("Instellingen"), css_classes=["heading"], xalign=0, margin_top=6))
+        self.conversation = self.switch(_("Gespreksdetectie"), _("Geluid zachter zodra je praat"), "conversation")
+        card(self.conversation)
+        self.ear_pause = self.switch(_("Pauzeren bij uitdoen"), _("Speelt verder als je ze weer indoet"), "ear_pause")
+        card(self.ear_pause)
+        card(*self.low_battery())
+
+        self.info = Adw.ExpanderRow(title=_("Alle informatie"))
+        self.info.connect("notify::expanded", lambda r, _p: r.get_expanded() and self.load_info())
+        self.info_rows = []
+        self.info_shape = None
+        card(self.info)
+
         row = Adw.ActionRow(title=_("Sleutel voor Windows opslaan"), activatable=True,
                             subtitle=_("Daarmee toont Podbalk op Windows de batterij per 1%"))
         row.add_suffix(Gtk.Image(icon_name="document-save-symbolic"))
         row.connect("activated", lambda _r: self.explain_key())
-        group.add(row)
-        content.append(group)
-
-        group = Adw.PreferencesGroup()
-        row = Adw.ActionRow(title=_("Alle informatie"), subtitle=_("Model, serienummers, firmware en doosje"),
-                            activatable=True)
-        row.add_prefix(Gtk.Image(icon_name="help-about-symbolic"))
+        card(row)
+        row = Adw.ActionRow(title=_("Over Podbalk"), activatable=True)
         row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        row.connect("activated", lambda _r: self.load_info())
-        group.add(row)
-        content.append(group)
+        row.connect("activated", lambda _r: self.show_about())
+        card(row)
 
         page = Gtk.ScrolledWindow(child=Adw.Clamp(child=content, maximum_size=480),
                                   hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.empty = Adw.StatusPage(icon_name="audio-headphones-symbolic")
+        # Zonder AirPods is de lijst met instellingen er niet; dan staat de knop hier.
+        self.empty = Adw.StatusPage(icon_name="audio-headphones-symbolic", child=Gtk.Button(
+            label=_("Over Podbalk"), action_name="app.about", halign=Gtk.Align.CENTER, css_classes=["pill"]))
         self.stack = Gtk.Stack()
         self.stack.add_named(self.empty, "empty")
         self.stack.add_named(page, "page")
         self.toasts = Adw.ToastOverlay(child=self.stack)
         view = Adw.ToolbarView(content=self.toasts)
-        menu = Gio.Menu()
-        menu.append(_("Over Podbalk"), "app.about")
-        bar = Adw.HeaderBar()
-        bar.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, primary=True,
-                                    tooltip_text=_("Hoofdmenu")))
-        view.add_top_bar(bar)
+        view.add_top_bar(Adw.HeaderBar())
         view.add_top_bar(self.widget_banner())
         self.window.set_content(view)
         Adw.StyleManager.get_default().connect(
@@ -329,57 +341,66 @@ class App(Adw.Application):
         self.toasts.add_toast(Adw.Toast(title=_("Sleutel opgeslagen")))
 
     def show_info(self, sections):
-        page = Adw.PreferencesPage()
-        for title, rows in sections:
-            group = Adw.PreferencesGroup(title=title)
-            for name, value in rows:
-                row = Adw.ActionRow(title=name, subtitle=value, use_markup=False,
-                                    subtitle_selectable=True, css_classes=["property"])
-                copy = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
-                                  tooltip_text=_("{} kopiëren", name), css_classes=["flat"])
-                copy.connect("clicked", self.copy, value)
-                row.add_suffix(copy)
-                group.add(row)
-            page.add(group)
-        view = Adw.ToolbarView(content=page)
-        view.add_top_bar(Adw.HeaderBar())
-        Adw.Dialog(title=_("Alle informatie"), child=view, content_width=420,
-                   content_height=640).present(self.window)
+        """Vult het uitklapbare onderdeel; bij dezelfde regels veranderen alleen de waarden."""
+        shape = [(title, [name for name, _value in rows]) for title, rows in sections]
+        values = [value for _title, rows in sections for _name, value in rows]
+        if shape != self.info_shape:
+            self.info_shape = shape
+            for row in self.info_rows:
+                self.info.remove(row)
+            self.info_rows = []
+            for title, names in shape:
+                self.info_rows.append(Adw.PreferencesRow(activatable=False, title=title, child=Gtk.Label(
+                    label=title, css_classes=["heading"], xalign=0, margin_top=14, margin_bottom=6, margin_start=12)))
+                for name in names:
+                    row = Adw.ActionRow(title=name, use_markup=False, subtitle_selectable=True, css_classes=["property"])
+                    copy = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER,
+                                      tooltip_text=_("{} kopiëren", name), css_classes=["flat"])
+                    copy.connect("clicked", lambda button, row: self.copy(button, row.get_subtitle()), row)
+                    row.add_suffix(copy)
+                    self.info_rows.append(row)
+            for row in self.info_rows:
+                self.info.add_row(row)
+        for row, value in zip((r for r in self.info_rows if isinstance(r, Adw.ActionRow)), values):
+            row.set_subtitle(value)
 
     def copy(self, button, value):
         button.get_clipboard().set(value)
         button.set_icon_name("object-select-symbolic")
         GLib.timeout_add(1200, lambda: button.set_icon_name("edit-copy-symbolic"))
 
-    def switch(self, group, title, subtitle, key):
+    def switch(self, title, subtitle, key):
         row = Adw.SwitchRow(title=title, subtitle=subtitle)
         row.connect("notify::active", lambda r, _p: self.set(key, GLib.Variant("b", r.get_active())))
-        group.add(row)
         return row
 
     def low_battery(self):
         """De melding bij een bijna lege batterij, met één grens voor beide oortjes en één voor het doosje."""
-        self.low_alert = Adw.ExpanderRow(title=_("Melding bij bijna lege batterij"), show_enable_switch=True,
-                                         subtitle=_("Eén melding zonder geluid, per oortje en voor het doosje"))
-        self.low_alert.connect("notify::enable-expansion", lambda r, _p: self.set(
-            "low_alert", GLib.Variant("b", r.get_enable_expansion())))
+        self.low_alert = self.switch(_("Melding bij bijna lege batterij"),
+                                     _("Eén melding zonder geluid, per oortje en voor het doosje"), "low_alert")
         self.limits = {}
         for key, name in (("pods", _("Oortjes")), ("case", _("Doosje"))):
             row = Adw.ComboRow(title=name, model=Gtk.StringList.new(
                 [_("{}% of lager", limit) if limit else _("Uit") for limit in LIMITS]))
             row.connect("notify::selected", lambda r, _p, key: r.get_selected() < len(LIMITS) and
                         self.set(f"low_{key}", GLib.Variant("i", LIMITS[r.get_selected()])), key)
-            self.low_alert.add_row(row)
             self.limits[key] = row
-        return self.low_alert
+        return self.low_alert, *self.limits.values()
 
     def on_mode(self, _button, key):
         self.show_mode()         # de knop springt pas om als de AirPods bevestigen
         self.set("mode", GLib.Variant("s", key))
 
+    def on_level(self, _button, value):
+        self.show_mode()
+        self.set("adaptive_level", GLib.Variant("i", value))
+
     def show_mode(self):
         for key, button in self.modes.items():
             button.set_active(key == self.state["mode"])
+        for value, button in self.levels.items():
+            button.set_active(value == self.state["adaptive_level"])
+        self.adaptive.set_visible(self.state["mode"] == "adaptive")
 
     def set(self, key, value):
         if self.updating:
@@ -425,17 +446,16 @@ class App(Adw.Application):
         self.time.set_label(_("Nog ongeveer {} luisteren", format_minutes(state["minutes_left"])))
         self.update_case_info()
         self.show_mode()
-        values = [value for value, _name in LEVELS]
-        self.level.set_selected(values.index(state["adaptive_level"])
-                                if state["adaptive_level"] in values else Gtk.INVALID_LIST_POSITION)
-        self.level.set_visible(state["mode"] == "adaptive")
         self.conversation.set_active(state["conversation"])
         self.ear_pause.set_active(state["ear_pause"])
-        self.low_alert.set_enable_expansion(state["low_alert"])
+        self.low_alert.set_active(state["low_alert"])
         for key, row in self.limits.items():
             limit = state[f"low_{key}"]
             row.set_selected(LIMITS.index(limit) if limit in LIMITS else Gtk.INVALID_LIST_POSITION)
+            row.set_visible(state["low_alert"])
         self.updating = False
+        if self.info.get_expanded():
+            self.load_info()
         self.stack.set_visible_child_name("page")
 
 

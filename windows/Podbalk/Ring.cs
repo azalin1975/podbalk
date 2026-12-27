@@ -6,7 +6,7 @@ using Podbalk.Core;
 
 namespace Podbalk;
 
-/// <summary>Een oortje of het doosje: ring met pictogram, percentage, naam en stand.</summary>
+/// <summary>Een oortje of het doosje: ring met pictogram, percentage en naam.</summary>
 sealed class PodView : StackPanel
 {
     const double Size = 88, Line = 7;
@@ -28,7 +28,6 @@ sealed class PodView : StackPanel
     };
     readonly Grid ring = new() { Width = Size, Height = Size };
     readonly TextBlock level = Ui.Text(20, FontWeights.SemiBold);
-    readonly TextBlock note = Ui.Text(12, secondary: true);
     readonly string name;
 
     public PodView(string key, string name)
@@ -41,18 +40,15 @@ sealed class PodView : StackPanel
         ring.Children.Add(arc);
         ring.Children.Add(icon);
         level.Margin = new Thickness(0, 8, 0, 0);
-        note.MinHeight = 32;
         Children.Add(ring);
         Children.Add(level);
         Children.Add(Ui.Text(13, text: name));
-        Children.Add(note);
     }
 
     public void Update(Reading reading, bool fresh, string text)
     {
         ring.Opacity = fresh ? 1 : 0.5;
         level.Text = (reading.Charging ? "⚡ " : "") + Texts.Percent(reading.Level);
-        note.Text = text;
         foreach (var shape in new Shape[] { track, arc })
         {
             if (reading.Charging) shape.Stroke = Charging;
@@ -88,6 +84,35 @@ static class Ui
     {
         Header = new TextBlock { Text = title, FontSize = 13 }, Content = content, HorizontalAlignment = HorizontalAlignment.Stretch,
     };
+
+    /// <summary>Een pictogram van 16 bij 16, op ware plaats in het vak.</summary>
+    public static Path Icon(string shape, double size) => new()
+    {
+        Data = Geometry.Combine(Geometry.Parse(shape), Geometry.Empty, GeometryCombineMode.Union, null),
+        Width = 16, Height = 16, LayoutTransform = new ScaleTransform(size / 16, size / 16),
+    };
+
+    /// <summary>Een regel over de hele breedte die iets opent.</summary>
+    public static Button Row(string text, Action open)
+    {
+        var arrow = new Path
+        {
+            Data = Geometry.Parse("M0 0L4 4L0 8"), StrokeThickness = 1.2, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 2, 0),
+        };
+        arrow.SetResourceReference(Shape.StrokeProperty, "TextFillColorPrimaryBrush");
+        DockPanel.SetDock(arrow, Dock.Right);
+        var line = new DockPanel();
+        line.Children.Add(arrow);
+        line.Children.Add(new TextBlock { Text = text, FontSize = 13 });
+        var button = new Button
+        {
+            Content = line, Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 12, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(button, text);
+        button.Click += (_, _) => open();
+        return button;
+    }
 
     public static TextBlock Text(double size, FontWeight? weight = null, bool secondary = false, string text = "")
     {

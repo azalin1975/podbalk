@@ -99,6 +99,8 @@
     <string name="cancel">Cancelar</string>
     <string name="key_failed">No se ha podido guardar el archivo</string>
     <string name="low_title">Batería baja</string>
+    <string name="settings">Ajustes</string>
+    <string name="all_info">Toda la información</string>
     <string name="low_alert">Aviso de batería baja</string>
     <string name="low_alert_text">Un aviso silencioso por auricular y para el estuche</string>
     <string name="low_limit">%d %% o menos</string>

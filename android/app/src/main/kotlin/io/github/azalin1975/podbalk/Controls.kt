@@ -29,10 +29,7 @@ import androidx.compose.ui.unit.dp
 private val LEVELS = listOf(100 to R.string.level_less, 50 to R.string.level_default, 0 to R.string.level_more)
 
 @Composable
-fun Controls(
-    direct: Direct.State, earPause: Boolean, onEarPause: (Boolean) -> Unit,
-    send: (AapCommand) -> Unit,
-) {
+fun Controls(direct: Direct.State, send: (AapCommand) -> Unit) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
         if (direct.status != Direct.Status.CONNECTED) {
@@ -65,6 +62,13 @@ fun Controls(
                 ) { Text(stringResource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
             }
         }
+    }
+}
+
+/** De schakelaars die alleen met een rechtstreekse verbinding werken. */
+@Composable
+fun DirectSettings(direct: Direct.State, earPause: Boolean, onEarPause: (Boolean) -> Unit, send: (AapCommand) -> Unit) {
+    Column(Modifier.widthIn(max = 480.dp).fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
         Toggle(stringResource(R.string.conversation),
             stringResource(if (direct.speaking) R.string.conversation_speaking else R.string.conversation_text),
             direct.conversation) { send(AapCommand.SetConversation(it)) }
