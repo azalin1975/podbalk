@@ -125,9 +125,8 @@ Verder geldt:
 - De website biedt de APK en het .deb-pakket aan, met versie en commit in de bestandsnaam en een SHA-256-controlegetal.
 - De APK op de website is de uitvoering `volledig` (`android/onderteken.sh apk`). Vermeld daar en in de
   privacyverklaring dat die een verborgen Android-functie gebruikt en op welk toestel hij is getest.
-- Publiceer een APK pas nadat de gebruiker precies dat bestand op de telefoon heeft getest.
-  Uitzondering: Ubuntu 1.5.0, Android 0.8.0 en Windows 1.4.0 mogen zonder die test uit; de openbare bètatesters controleren ze
-  (besloten op 27 december 2026).
+- Een APK mag op de website zonder dat de gebruiker hem eerst test: dat doen de openbare testers, en de gebruiker test de versie uit
+  Google Play (besloten op 27 december 2026). Vermeld op de website eerlijk welke versie wel en niet op een telefoon is getest.
 - Zet nooit een test-APK (debug) op de website, alleen een APK die met de sleutel van de gebruiker is ondertekend.
 
 ## Git en privacy
