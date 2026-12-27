@@ -15,7 +15,8 @@ sealed class MainWindow : Window
     readonly TextBlock emptyTitle = Ui.Text(20, FontWeights.SemiBold), emptyText = Ui.Text(14, secondary: true);
     readonly TextBlock model = Ui.Text(13), signal = Ui.Text(13);
     readonly TextBlock activity = Ui.Text(13), lid = Ui.Text(13);
-    readonly CheckBox earPause = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    readonly Switch earPause;
+    readonly Expander all;
     readonly StackPanel content = new(), empty = new() { Margin = new Thickness(0, 60, 0, 60) };
     readonly Button settings = new() { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 0) };
     readonly TextBlock precision = Ui.Text(13), keyText = Ui.Text(12, secondary: true);
@@ -29,6 +30,8 @@ sealed class MainWindow : Window
 
     public event Action<bool>? EarPauseChanged;
     public bool EarPause { set => earPause.IsChecked = value; }
+    /// <summary>Klapt alles uit, voor de schermafbeeldingen.</summary>
+    public bool Expanded { set => Low.Expanded = all.IsExpanded = value; }
     public event Action? KeyChosen, KeyFetched, KeyRemoved, DriverOpened;
     public event Action<AapCommand>? Command;
 
@@ -79,18 +82,18 @@ sealed class MainWindow : Window
         details.Children.Add(Row(texts["signal"], signal));
         details.Children.Add(Row(texts["precision"], precision));
         details.Children.Add(info);
-        content.Children.Add(Ui.Card(details));
-        var pause = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
-        pause.Children.Add(Ui.Text(13, text: texts["ear_pause"]));
-        pause.Children.Add(Ui.Text(12, secondary: true, text: texts["ear_pause_text"]));
-        foreach (TextBlock line in pause.Children)
-            (line.HorizontalAlignment, line.TextAlignment) = (HorizontalAlignment.Left, TextAlignment.Left);
-        earPause.Content = pause;
-        earPause.Click += (_, _) => EarPauseChanged?.Invoke(earPause.IsChecked == true);
-        System.Windows.Automation.AutomationProperties.SetName(earPause, texts["ear_pause"]);
-        content.Children.Add(Ui.Card(earPause));
+        earPause = new Switch(texts["ear_pause"], Ui.Text(12, secondary: true, text: texts["ear_pause_text"]),
+            on => EarPauseChanged?.Invoke(on));
         Low = new LowBatteryCard(texts);
-        content.Children.Add(Ui.Card(Low));
+        // Dezelfde volgorde als in de widget op Ubuntu.
+        var switches = new StackPanel();
+        switches.Children.Add(controls.Conversation);
+        switches.Children.Add(earPause);
+        switches.Children.Add(Low);
+        content.Children.Add(Ui.Card(switches));
+        all = Ui.Expander(texts["all_info"], details);
+        all.Margin = new Thickness(0, 12, 0, 0);
+        content.Children.Add(all);
         var keyInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         keyInfo.Children.Add(Ui.Text(13, text: texts["key_title"]));
         keyInfo.Children.Add(keyText);

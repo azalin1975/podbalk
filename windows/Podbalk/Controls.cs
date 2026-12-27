@@ -11,12 +11,14 @@ sealed class Controls : StackPanel
 {
     static readonly (int Level, string Key)[] Levels = [(100, "level_less"), (50, "level_default"), (0, "level_more")];
     readonly Texts texts;
-    readonly Border messageCard, modesCard, conversationCard;
+    readonly Border messageCard, modesCard;
     readonly TextBlock message = Ui.Text(12, secondary: true), conversationText = Ui.Text(12, secondary: true);
     readonly StackPanel adaptive = new() { Margin = new Thickness(0, 12, 0, 0) };
-    readonly CheckBox conversation = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly Dictionary<NoiseMode, ToggleButton> modes = [];
     readonly Dictionary<int, ToggleButton> levels = [];
+
+    /// <summary>Staat in het venster bij de andere instellingen.</summary>
+    public Switch Conversation { get; }
 
     public Controls(Texts texts, Action<AapCommand> send)
     {
@@ -39,19 +41,10 @@ sealed class Controls : StackPanel
         sound.Children.Add(adaptive);
         modesCard = Ui.Card(sound);
 
-        var lines = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
-        lines.Children.Add(Ui.Text(13, text: texts["conversation"]));
-        lines.Children.Add(conversationText);
-        foreach (TextBlock line in lines.Children)
-            (line.HorizontalAlignment, line.TextAlignment) = (HorizontalAlignment.Left, TextAlignment.Left);
-        conversation.Content = lines;
-        conversation.Click += (_, _) => send(new AapCommand.SetConversation(conversation.IsChecked == true));
-        AutomationProperties.SetName(conversation, texts["conversation"]);
-        conversationCard = Ui.Card(conversation);
+        Conversation = new Switch(texts["conversation"], conversationText, on => send(new AapCommand.SetConversation(on)));
 
         Children.Add(messageCard);
         Children.Add(modesCard);
-        Children.Add(conversationCard);
         Update(new());
     }
 
@@ -59,7 +52,7 @@ sealed class Controls : StackPanel
     {
         Visibility = direct.Status == DirectStatus.NoDriver ? Visibility.Collapsed : Visibility.Visible;
         messageCard.Visibility = direct.Connected ? Visibility.Collapsed : Visibility.Visible;
-        modesCard.Visibility = conversationCard.Visibility = direct.Connected ? Visibility.Visible : Visibility.Collapsed;
+        modesCard.Visibility = Conversation.Visibility = direct.Connected ? Visibility.Visible : Visibility.Collapsed;
         message.Text = direct.Status switch
         {
             DirectStatus.Connecting => texts["connecting_long"],
@@ -70,7 +63,7 @@ sealed class Controls : StackPanel
         foreach (var (mode, button) in modes) button.IsChecked = mode == direct.Mode;
         adaptive.Visibility = direct.Mode == NoiseMode.Adaptive ? Visibility.Visible : Visibility.Collapsed;
         foreach (var (level, button) in levels) button.IsChecked = level == direct.AdaptiveLevel;
-        conversation.IsChecked = direct.Conversation;
+        Conversation.IsChecked = direct.Conversation;
         conversationText.Text = texts[direct.Speaking ? "conversation_speaking" : "conversation_text"];
     }
 

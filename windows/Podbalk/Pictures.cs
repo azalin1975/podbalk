@@ -33,11 +33,11 @@ static class Pictures
             foreach (var language in Texts.Languages)
             {
                 var texts = new Texts(language);
-                void Main(string name, PodState state, BluetoothStatus bluetooth, DirectState? direct = null)
+                void Main(string name, PodState state, BluetoothStatus bluetooth, DirectState? direct = null, bool open = false)
                 {
-                    var window = new MainWindow(texts, offerDriver: true) { EarPause = true, HasKey = state.Exact };
+                    var window = new MainWindow(texts, offerDriver: true) { EarPause = true, HasKey = state.Exact, Expanded = open };
                     window.Update(state, bluetooth, now, direct ?? new());
-                    Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"));
+                    Save(window, Path.Combine(folder, $"{name}-{language}-{theme}.png"), moving: open);
                 }
                 Main("hoofd", wearing, BluetoothStatus.On);
                 Main("precies", exact, BluetoothStatus.On);
@@ -47,6 +47,7 @@ static class Pictures
                     Info = ["AirPods", "A3439", "Apple Inc.", "", "90.1"],
                 };
                 Main("bediening", exact with { Hours = new() { [NoiseMode.Adaptive] = 5.31 } }, BluetoothStatus.On, linked);
+                Main("open", exact with { Hours = new() { [NoiseMode.Adaptive] = 5.31 } }, BluetoothStatus.On, linked, open: true);
                 Main("los", wearing, BluetoothStatus.On, new(DirectStatus.Idle));
                 Main("laden", charging, BluetoothStatus.On);
                 Main("oud", wearing with { Seen = now.AddHours(-3), CaseSeen = null, Case = Reading.Unknown }, BluetoothStatus.On);
@@ -73,11 +74,20 @@ static class Pictures
         return 0;
     }
 
-    static void Save(Window window, string file)
+    /// <param name="moving">Wacht tot het uitklappen klaar is.</param>
+    static void Save(Window window, string file, bool moving = false)
     {
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         window.Show();
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        if (moving)
+        {
+            var frame = new DispatcherFrame();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            Dispatcher.PushFrame(frame);
+        }
         var page = (FrameworkElement)(window.Content is System.Windows.Controls.ScrollViewer scroll ? scroll.Content : window.Content);
         var visual = new DrawingVisual();
         var size = new Size(page.ActualWidth + page.Margin.Left + page.Margin.Right, page.ActualHeight + page.Margin.Top + page.Margin.Bottom);

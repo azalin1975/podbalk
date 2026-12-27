@@ -119,6 +119,11 @@ class Tests(unittest.TestCase):
                 used |= {m[1] or m[2] for m in re.finditer(r"""\b_\((?:"([^"]+)"|'([^']+)')""", f.read())}
         self.assertGreater(len(used), 40)
         self.assertLessEqual(used, set(t.TEXTS))
+    def test_widget_has_same_limits_as_app(self):
+        found = [re.search(r"LIMITS = (\[.*?\])", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)).read()).group(1)
+                 for name in ("podbalk-app.py", "extension/extension.js")]
+        self.assertEqual(found[0], found[1])
+
     def test_info(self):
         texts = ["Oortjes", "A3439", "Apple Inc.", "SERIE", "90.1", "90.1", "1.0.0", "x", "LINKS", "RECHTS", "9"]
         packet = p.HEADER + bytes.fromhex("1d0002d5000400") + b"\0".join(t.encode() for t in texts)

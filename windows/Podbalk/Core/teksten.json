@@ -853,6 +853,20 @@
     "fr": "{0} % ou moins",
     "es": "{0} % o menos"
   },
+  "low_limits": {
+    "nl": "Instellingen voor de melding",
+    "en": "Notification settings",
+    "de": "Einstellungen für den Hinweis",
+    "fr": "Réglages de la notification",
+    "es": "Ajustes del aviso"
+  },
+  "all_info": {
+    "nl": "Alle informatie",
+    "en": "All information",
+    "de": "Alle Informationen",
+    "fr": "Toutes les informations",
+    "es": "Toda la información"
+  },
   "source_code": {
     "nl": "Broncode (GPL-3.0)",
     "en": "Source code (GPL-3.0)",

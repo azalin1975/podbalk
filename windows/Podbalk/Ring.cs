@@ -84,6 +84,11 @@ sealed class PodView : StackPanel
 
 static class Ui
 {
+    public static Expander Expander(string title, UIElement content) => new()
+    {
+        Header = new TextBlock { Text = title, FontSize = 13 }, Content = content, HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
+
     public static TextBlock Text(double size, FontWeight? weight = null, bool secondary = false, string text = "")
     {
         var block = new TextBlock

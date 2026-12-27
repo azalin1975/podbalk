@@ -16,6 +16,11 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   ook in de privacyverklaring. Nederlands staat op de hoofdadressen, zodat `/privacy/` voor Google Play gelijk blijft.
 - De bovenbalk in Ubuntu toont altijd links en rechts met percentage (`L 80%  R 75%`), ook als beide gelijk
   zijn of er één ontbreekt, en in elke taal. Een wisselende weergave is onrustig.
+- In de widget op Ubuntu staan alle instellingen, "Podbalk openen" en "Over Podbalk" (onder "Alle informatie") direct in het
+  menu, zonder submenu met instellingen; alleen "Instellingen voor de melding" (de grenzen) klapt uit. Op Windows staan ze in dezelfde
+  volgorde in één vak met schakelaars. In de app heten ze "Instellingen", niet
+  "Geavanceerde instellingen".
+  De melding is in de widget én in de app in te stellen, met dezelfde keuzes (besloten op 27 december 2026).
 - De Android-app heeft widgets van 4x2 en 3x1. Houd in de 4x2 ruimte tussen de ringen.
 - Alle versies hebben een scherm "Over Podbalk" met het versienummer, de maker en koppelingen naar de website, de
   privacyverklaring en de meldingenpagina, in de taal van de gebruiker. Op Android is het ook bereikbaar voordat je

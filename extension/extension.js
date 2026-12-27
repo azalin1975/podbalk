@@ -31,6 +31,8 @@ const MODES = [
     ['transparency', 'Transparantie', 'Transparantie'],
     ['adaptive', 'Adaptief', 'Adaptief'],
 ];
+const LIMITS = [0, 5, 10, 15, 20, 25, 30, 40, 50];     // gelijk aan de app
+const LIMIT_DELAY = 1000;
 const LEVELS = [[100, 'Minder omgevingsgeluid'], [50, 'Standaard'], [0, 'Meer omgevingsgeluid']];
 
 function formatMinutes(minutes) {
@@ -227,55 +229,145 @@ class PodbalkIndicator extends PanelMenu.Button {
         }
         card.add_child(modes);
         this.menu.box.add_child(card);
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._cardEnd = new PopupMenu.PopupSeparatorMenuItem();
+        this.menu.addMenuItem(this._cardEnd);
 
-        const advanced = new PopupMenu.PopupSubMenuMenuItem(_('Geavanceerde instellingen'), true);
-        advanced.icon.icon_name = 'emblem-system-symbolic';
-        this.menu.addMenuItem(advanced);
         this._levelTitle = new PopupMenu.PopupSeparatorMenuItem(_('Adaptief niveau'));
-        advanced.menu.addMenuItem(this._levelTitle);
+        this.menu.addMenuItem(this._levelTitle);
         this._levels = LEVELS.map(([value, name]) => {
             const item = new PopupMenu.PopupMenuItem(_(name));
             item.connect('activate',
                 () => this._set('adaptive_level', new GLib.Variant('i', value)));
-            advanced.menu.addMenuItem(item);
+            this.menu.addMenuItem(item);
             return [value, item];
         });
         this._levelEnd = new PopupMenu.PopupSeparatorMenuItem();
-        advanced.menu.addMenuItem(this._levelEnd);
-        this._conversation = this._switch(advanced.menu, _('Gespreksdetectie'), 'conversation');
-        this._earPause = this._switch(advanced.menu, _('Pauzeren bij uitdoen'), 'ear_pause');
-        advanced.menu.addAction(_('Podbalk openen'), () => {
-            this.menu.close();
-            Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.activate();
-        });
-        advanced.menu.addAction(_('Over Podbalk'), () => {
-            this.menu.close();
-            Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.get_app_info()
-                .launch_action('about', global.create_app_launch_context(0, -1));
-        });
-        this._advanced = advanced;
+        this.menu.addMenuItem(this._levelEnd);
+        this._conversation = this._switch(this.menu, _('Gespreksdetectie'), 'conversation',
+            'audio-input-microphone-symbolic');
+        this._earPause = this._switch(this.menu, _('Pauzeren bij uitdoen'), 'ear_pause',
+            'media-playback-pause-symbolic');
+        this._addLowBattery();
 
         this._info = new PopupMenu.PopupSubMenuMenuItem(_('Alle informatie'), true);
         this._info.icon.icon_name = 'help-about-symbolic';
         // GNOME opent geen leeg submenu; de inhoud laden we zodra de widget opengaat.
         this._info.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(_('Laden…')));
         this.menu.addMenuItem(this._info);
+        this.menu.addAction(_('Over Podbalk'), () => {
+            this.menu.close();
+            Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.get_app_info()
+                .launch_action('about', global.create_app_launch_context(0, -1));
+        }, 'dialog-question-symbolic');
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction(_('Podbalk openen'), () => {
+            this.menu.close();
+            Shell.AppSystem.get_default().lookup_app('org.podbalk.App.desktop')?.activate();
+        }, icon('podbalk'));
 
         this.menu.connect('open-state-changed', (_menu, open) => {
             if (open) {
                 this._updateCaseInfo();
                 this._loadInfo();
+            } else {
+                this._saveLimits();
             }
         });
         this._cancellable = new Gio.Cancellable();
-        this.connect('destroy', () => this._cancellable.cancel());
+        this.connect('destroy', () => {
+            this._saveLimits();
+            this._cancellable.cancel();
+        });
         this.update(null);
     }
 
-    _switch(menu, name, key) {
+    /** De melding bij een bijna lege batterij, met dezelfde keuzes als in de app. */
+    _addLowBattery() {
+        this._lowAlert = this._switch(this.menu, _('Melding bij bijna lege batterij'), 'low_alert',
+            'preferences-system-notifications-symbolic');
+        const low = new PopupMenu.PopupSubMenuMenuItem(_('Instellingen voor de melding'), true);
+        low.icon.icon_name = 'battery-level-50-symbolic';
+        this.menu.addMenuItem(low);
+        this._lowLimits = low;
+        this._newLimits = {};       // gekozen, maar nog niet opgeslagen
+        this._limits = [['low_pods', _('Oortjes')], ['low_case', _('Doosje')]].map(([key, name]) => {
+            const item = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
+            item.add_child(new St.Label({text: name, x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+            const value = new St.Label({style_class: 'podbalk-limit', y_align: Clutter.ActorAlign.CENTER});
+            const button = (iconName, label, step) => {
+                const result = new St.Button({
+                    style_class: 'podbalk-step',
+                    child: new St.Icon({icon_name: iconName}),
+                    can_focus: true,
+                    accessible_name: `${name}: ${label}`,
+                });
+                result.connect('clicked', () => this._stepLimit(key, step));
+                return result;
+            };
+            const less = button('list-remove-symbolic', _('grens verlagen'), -1);
+            const more = button('list-add-symbolic', _('grens verhogen'), 1);
+            item.add_child(less);
+            item.add_child(value);
+            item.add_child(more);
+            low.menu.addMenuItem(item);
+            return {key, value, less, more};
+        });
+    }
+
+    _limit(key) {
+        return this._newLimits[key] ?? this._state[key];
+    }
+
+    _stepLimit(key, step) {
+        const now = this._limit(key);
+        const next = step > 0 ? LIMITS.find(limit => limit > now) : LIMITS.findLast(limit => limit < now);
+        if (next === undefined)
+            return;
+        this._newLimits[key] = next;
+        this._showLimits();
+        // Pas opslaan als het klikken stopt: de dienst vergelijkt meteen, en een tussenstand mag geen melding geven.
+        if (this._limitTimer)
+            GLib.source_remove(this._limitTimer);
+        this._limitTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LIMIT_DELAY, () => {
+            this._limitTimer = 0;
+            this._saveLimits();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _saveLimits() {
+        if (this._limitTimer)
+            GLib.source_remove(this._limitTimer);
+        this._limitTimer = 0;
+        for (const [key, limit] of Object.entries(this._newLimits))
+            this._set(key, new GLib.Variant('i', limit));
+        this._newLimits = {};
+    }
+
+    _showLimits() {
+        this._lowLimits.visible = this._state.low_alert;
+        if (!this._state.low_alert)
+            this._lowLimits.menu.close(false);
+        for (const {key, value, less, more} of this._limits) {
+            const limit = this._limit(key);
+            value.text = limit ? _('{}% of lager', limit) : _('Uit');
+            for (const [button, on] of [[less, limit > LIMITS[0]], [more, limit < LIMITS.at(-1)]]) {
+                button.reactive = on;
+                button.opacity = on ? 255 : 90;
+            }
+        }
+    }
+
+    _switch(menu, name, key, iconName = null) {
         const item = new PopupMenu.PopupSwitchMenuItem(name, false);
-        item.connect('toggled', (_item, on) => this._set(key, new GLib.Variant('b', on)));
+        if (iconName)
+            item.insert_child_below(new St.Icon({icon_name: iconName, style_class: 'popup-menu-icon'}), item.label);
+        item.activate = () => item.toggle();        // laat de widget open; GNOME sluit hem anders
+        item.connect('toggled', (_item, on) => {
+            // Ook setToggleState() geeft dit signaal; stuur alleen door wat de gebruiker zelf omzet.
+            if (on !== this._state?.[key])
+                this._set(key, new GLib.Variant('b', on));
+        });
         menu.addMenuItem(item);
         return item;
     }
@@ -363,6 +455,7 @@ class PodbalkIndicator extends PanelMenu.Button {
         for (const [key] of MODES)
             this._modes[key].checked = key === state.mode;
         const adaptive = state.mode === 'adaptive';
+        this._cardEnd.visible = !adaptive;      // het kopje van het niveau heeft zelf al een lijn
         this._levelTitle.visible = adaptive;
         this._levelEnd.visible = adaptive;
         for (const [value, item] of this._levels) {
@@ -370,6 +463,8 @@ class PodbalkIndicator extends PanelMenu.Button {
             item.setOrnament(value === state.adaptive_level
                 ? PopupMenu.Ornament.DOT : PopupMenu.Ornament.NO_DOT);
         }
+        this._lowAlert.setToggleState(state.low_alert);
+        this._showLimits();
         this._conversation.setToggleState(state.conversation);
         this._earPause.setToggleState(state.ear_pause);
         if (this.menu.isOpen)

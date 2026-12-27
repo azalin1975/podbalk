@@ -217,7 +217,7 @@ class App(Adw.Application):
         content.append(row)
         content.append(Gtk.Separator())
 
-        group = Adw.PreferencesGroup(title=_("Geavanceerde instellingen"))
+        group = Adw.PreferencesGroup(title=_("Instellingen"))
         self.level = Adw.ComboRow(title=_("Adaptief niveau"),
                                   model=Gtk.StringList.new([name for _value, name in LEVELS]))
         self.level.connect("notify::selected", lambda r, _p: r.get_selected() < len(LEVELS) and
