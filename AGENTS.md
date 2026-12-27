@@ -79,6 +79,7 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   releasebestand; daar komen ook de schermafbeeldingen vandaan (`Podbalk.exe --beelden map`).
 - De branch `windows-app` op GitHub is alleen de startknop voor die bouw en bestaat niet blijvend. Push ernaartoe om te
   bouwen en te testen (`git push origin HEAD:windows-app`) en verwijder hem na het uitbrengen, als alles in `main` zit.
+  Staat de commit al op `main`, dan start die push niets; gebruik dan daarna `gh workflow run windows.yml --ref windows-app`.
 - Verwijder ook andere branches zodra ze in `main` zitten (besloten op 26 december 2026).
 
 ## Releasebestanden
@@ -129,7 +130,9 @@ Verder geldt:
 - De APK op de website is de uitvoering `volledig` (`android/onderteken.sh apk`). Vermeld daar en in de
   privacyverklaring dat die een verborgen Android-functie gebruikt en op welk toestel hij is getest.
 - Een APK mag op de website zonder dat de gebruiker hem eerst test: dat doen de openbare testers, en de gebruiker test de versie uit
-  Google Play (besloten op 27 december 2026). Vermeld op de website eerlijk welke versie wel en niet op een telefoon is getest.
+  Google Play (besloten op 27 december 2026).
+- Bovenaan de downloadpagina staat één melding dat Podbalk beperkt getest is en dat problemen via GitHub of per e-mail gemeld kunnen
+  worden. Vermeld verder nergens op de website per versie of onderdeel wat er niet getest is (besloten op 27 december 2026).
 - Zet nooit een test-APK (debug) op de website, alleen een APK die met de sleutel van de gebruiker is ondertekend.
 
 ## Git en privacy
