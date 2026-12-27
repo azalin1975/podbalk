@@ -358,13 +358,13 @@ class App(Adw.Application):
         return row
 
     def low_battery(self):
-        """De melding bij een bijna lege batterij, met een eigen grens voor elk oortje en het doosje."""
+        """De melding bij een bijna lege batterij, met één grens voor beide oortjes en één voor het doosje."""
         self.low_alert = Adw.ExpanderRow(title=_("Melding bij bijna lege batterij"), show_enable_switch=True,
                                          subtitle=_("Eén melding zonder geluid, per oortje en voor het doosje"))
         self.low_alert.connect("notify::enable-expansion", lambda r, _p: self.set(
             "low_alert", GLib.Variant("b", r.get_enable_expansion())))
         self.limits = {}
-        for key, name in PODS:
+        for key, name in (("pods", _("Oortjes")), ("case", _("Doosje"))):
             row = Adw.ComboRow(title=name, model=Gtk.StringList.new(
                 [_("{}% of lager", limit) if limit else _("Uit") for limit in LIMITS]))
             row.connect("notify::selected", lambda r, _p, key: r.get_selected() < len(LIMITS) and

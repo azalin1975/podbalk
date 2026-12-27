@@ -188,11 +188,18 @@ Same("één melding tot er geladen is", "- - left10 - - - - left9", string.Join(
     new[] { (25, false), (11, false), (10, false), (9, false), (14, false), (8, false), (60, true), (9, false) }.Select(r => Warn(new(r.Item1, r.Item2)))));
 Same("niet tijdens het laden of onbereikbaar", "-", Warn(null, new(3, true)));
 Same("doosje", "case7", Warn(null, new(7, false)));
-warn.Settings = new(Enabled: false, Left: 40);
+warn.Settings = new(Enabled: false, Pods: 40);
 Same("uitgezet", "-", Warn(new(5, false)));
-warn.Settings = new(Left: 40, Case: 0);
+warn.Settings = new(Pods: 40, Case: 0);
 Same("eigen grens", "left40", Warn(new(40, false), new(1, false)));
-warn.Settings = new(Left: 5);
+warn.Settings = new(Pods: 20);
+string Both(int left, int right) => string.Join("+", warn.Due(new(left, false), new(right, false), null, true).Select(item => $"{item.Pod}{item.Level}"));
+Same("oortjes apart gemeld", "left20 right20 left20+right20", $"{Both(20, 30)} {Both(30, 20)} {Both(20, 20)}");
+string Load(params (string, int)[] saved) => $"{LowSettings.Load(true, name => saved.Where(s => s.Item1 == name).Select(s => (object?)s.Item2).FirstOrDefault())}";
+Same("nog niets ingesteld", $"{new LowSettings()}", Load());
+Same("grenzen van 1.4.0", $"{new LowSettings(true, 40, 30)}", Load(("left", 0), ("right", 40), ("case", 30)));
+Same("nieuwe grens gaat voor", $"{new LowSettings(true, 5, 10)}", Load(("pods", 5), ("left", 50), ("right", 40)));
+warn.Settings = new(Pods: 5);
 Same("precies bij 5%", "-", Warn(new(6, false)));
 Same("per 10% bij een grens van 5%", "left10", Warn(new(10, false), exact: false));
 

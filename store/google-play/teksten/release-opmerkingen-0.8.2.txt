@@ -1,0 +1,30 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• De melding bij een bijna lege batterij heeft nu één grens voor beide oortjes en één voor het doosje. Links en rechts melden zich nog steeds apart.
+• Sleutel voor Windows opslaan staat nu helemaal onderaan, onder de informatie over je AirPods. Zo blijven de gewone instellingen overzichtelijk.
+</nl-NL>
+<en-US>
+New in this version:
+
+• The low battery notification now has one limit for both earbuds and one for the case. Left and right still notify you separately.
+• Save key for Windows is now at the very bottom, below the information about your AirPods. This keeps the everyday settings clear.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Der Hinweis bei niedrigem Akkustand hat jetzt eine Grenze für beide Ohrhörer und eine für das Case. Links und rechts melden sich weiterhin getrennt.
+• Schlüssel für Windows speichern steht jetzt ganz unten, unter den Informationen zu deinen AirPods. So bleiben die normalen Einstellungen übersichtlich.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• La notification de batterie faible a maintenant un seuil pour les deux écouteurs et un pour le boîtier. La gauche et la droite sont toujours signalées séparément.
+• Enregistrer la clé pour Windows se trouve maintenant tout en bas, sous les informations sur vos AirPods. Les réglages courants restent ainsi plus clairs.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• El aviso de batería baja tiene ahora un límite para los dos auriculares y otro para el estuche. Izquierdo y derecho siguen avisando por separado.
+• Guardar la clave para Windows está ahora al final, debajo de la información de tus AirPods. Así los ajustes habituales quedan más claros.
+</es-ES>

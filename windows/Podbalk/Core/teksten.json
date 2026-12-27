@@ -20,6 +20,13 @@
     "fr": "Boîtier",
     "es": "Estuche"
   },
+  "pods": {
+    "nl": "Oortjes",
+    "en": "Earbuds",
+    "de": "Ohrhörer",
+    "fr": "Écouteurs",
+    "es": "Auriculares"
+  },
   "tray": {
     "nl": "L {0}  R {1}  Doosje {2}",
     "en": "L {0}  R {1}  Case {2}",

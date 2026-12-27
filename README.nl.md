@@ -11,7 +11,8 @@ Downloads en uitleg: [azalin1975.github.io/podbalk-public](https://azalin1975.gi
 - Geschatte luistertijd, die zich per geluidsmodus aanpast aan het gemeten verbruik
 - Geluidsmodus kiezen: uit, ruisonderdrukking, transparantie of adaptief
 - Gespreksdetectie, en pauzeren als je een oortje uitdoet
-- Melding zonder geluid als een batterij bijna leeg is, met een eigen grens voor links, rechts en het doosje (standaard 10%)
+- Melding zonder geluid als een batterij bijna leeg is, per oortje en voor het doosje, met één grens voor de oortjes en één voor het doosje
+  (standaard 10%)
 - Alle apparaatinformatie: model, serienummers, firmware en verbinding
 
 De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk onthoudt de laatste meting.

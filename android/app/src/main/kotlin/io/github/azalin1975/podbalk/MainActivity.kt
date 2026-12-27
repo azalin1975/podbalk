@@ -259,7 +259,7 @@ fun PodScreen(
         }
         Spacer(Modifier.height(24.dp))
         if (DirectSocket.AVAILABLE) {
-            Controls(direct, earPause, onEarPause, onSaveKey, send)
+            Controls(direct, earPause, onEarPause, send)
             Spacer(Modifier.height(12.dp))
         }
         LowBatteryCard(low, blocked, onAllow, onLow)
@@ -293,6 +293,16 @@ fun PodScreen(
                 Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp), Arrangement.spacedBy(16.dp)) {
                     Text(stringResource(name), color = dim)
                     Text(value, Modifier.weight(1f), textAlign = TextAlign.End)
+                }
+            }
+        }
+        // Alleen voor wie ook Windows gebruikt, dus helemaal onderaan. De sleutel komt van de AirPods zelf.
+        if (DirectSocket.AVAILABLE && connected) {
+            Spacer(Modifier.height(16.dp))
+            Card(onSaveKey, Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+                Column(Modifier.padding(16.dp, 12.dp)) {
+                    Text(stringResource(R.string.key_save))
+                    Text(stringResource(R.string.key_save_text), style = MaterialTheme.typography.bodySmall, color = dim)
                 }
             }
         }

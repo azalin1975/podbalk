@@ -5,7 +5,7 @@ using Podbalk.Core;
 
 namespace Podbalk;
 
-/// <summary>De schakelaar voor de melding, met een eigen grens voor elk oortje en het doosje.</summary>
+/// <summary>De schakelaar voor de melding, met één grens voor beide oortjes en één voor het doosje.</summary>
 sealed class LowBatteryCard : StackPanel
 {
     readonly CheckBox alert = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -24,7 +24,8 @@ sealed class LowBatteryCard : StackPanel
             updating = true;
             alert.IsChecked = value.Enabled;
             rows.Visibility = value.Enabled ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var (pod, box) in limits) box.SelectedIndex = Array.IndexOf(LowSettings.Choices, value.Limit(pod));
+            foreach (var (name, box) in limits)
+                box.SelectedIndex = Array.IndexOf(LowSettings.Choices, name == "case" ? value.Case : value.Pods);
             updating = false;
         }
     }
@@ -40,17 +41,19 @@ sealed class LowBatteryCard : StackPanel
         alert.Click += (_, _) => Change(settings with { Enabled = alert.IsChecked == true });
         AutomationProperties.SetName(alert, texts["low_alert"]);
         Children.Add(alert);
-        foreach (var pod in LowSettings.Pods)
+        foreach (var key in new[] { "pods", "case" })
         {
             var box = new ComboBox { MinWidth = 170 };
             foreach (var limit in LowSettings.Choices) box.Items.Add(limit == 0 ? texts["mode_off"] : texts.Format("low_limit", limit));
             box.SelectionChanged += (_, _) =>
             {
-                if (!updating && box.SelectedIndex >= 0) Change(settings.With(pod, LowSettings.Choices[box.SelectedIndex]));
+                if (updating || box.SelectedIndex < 0) return;
+                var limit = LowSettings.Choices[box.SelectedIndex];
+                Change(key == "case" ? settings with { Case = limit } : settings with { Pods = limit });
             };
-            AutomationProperties.SetName(box, texts[pod]);
-            limits[pod] = box;
-            var name = Ui.Text(13, text: texts[pod]);
+            AutomationProperties.SetName(box, texts[key]);
+            limits[key] = box;
+            var name = Ui.Text(13, text: texts[key]);
             name.HorizontalAlignment = HorizontalAlignment.Left;
             name.VerticalAlignment = VerticalAlignment.Center;
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };

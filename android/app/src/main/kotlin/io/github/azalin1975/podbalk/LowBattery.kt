@@ -45,8 +45,10 @@ import androidx.core.content.edit
 
 enum class Pod(val label: Int) { LEFT(R.string.left), RIGHT(R.string.right), CASE(R.string.case_name) }
 
-/** Grenzen in procenten; 0 is geen melding voor dat onderdeel. */
-data class LowSettings(val enabled: Boolean = true, val limits: Map<Pod, Int> = Pod.entries.associateWith { DEFAULT }) {
+/** Grenzen in procenten, één voor beide oortjes en één voor het doosje; 0 is geen melding. */
+data class LowSettings(val enabled: Boolean = true, val pods: Int = DEFAULT, val case: Int = DEFAULT) {
+    fun limit(pod: Pod) = if (pod == Pod.CASE) case else pods
+
     companion object {
         const val DEFAULT = 10
         val CHOICES = listOf(0, 5, 10, 15, 20, 25, 30, 40, 50)
@@ -66,8 +68,9 @@ object LowBattery {
     private fun prefs(context: Context) = context.getSharedPreferences("low", Context.MODE_PRIVATE)
 
     fun settings(context: Context): LowSettings = prefs(context).let { prefs ->
-        LowSettings(prefs.getBoolean("enabled", true),
-            Pod.entries.associateWith { prefs.getInt(it.name, LowSettings.DEFAULT) })
+        // Tot en met 0.8.1 hadden links en rechts een eigen grens; de hoogste telt, dan komt de melding nooit later.
+        val before = maxOf(prefs.getInt("LEFT", LowSettings.DEFAULT), prefs.getInt("RIGHT", LowSettings.DEFAULT))
+        LowSettings(prefs.getBoolean("enabled", true), prefs.getInt("PODS", before), prefs.getInt("CASE", LowSettings.DEFAULT))
     }
 
     @Synchronized
@@ -75,9 +78,10 @@ object LowBattery {
         val old = settings(context)
         prefs(context).edit {
             putBoolean("enabled", new.enabled)
-            for ((pod, limit) in new.limits) putInt(pod.name, limit)
+            putInt("PODS", new.pods)
+            putInt("CASE", new.case)
             // Een nieuwe grens begint opnieuw.
-            putStringSet("warned", warned(context).filter { old.limits[Pod.valueOf(it)] == new.limits[Pod.valueOf(it)] }.toSet())
+            putStringSet("warned", warned(context).filter { old.limit(Pod.valueOf(it)) == new.limit(Pod.valueOf(it)) }.toSet())
         }
     }
 
@@ -97,7 +101,7 @@ object LowBattery {
         val low = mutableMapOf<Pod, Int>()
         for ((pod, reading) in readings) {
             val level = reading?.level ?: continue
-            val chosen = settings.limits.getValue(pod)
+            val chosen = settings.limit(pod)
             // Het gewone signaal meet per 10%; een lagere grens zou pas bij 0% melden.
             val limit = if (exact || chosen == 0) chosen else maxOf(chosen, 10)
             if (level >= limit + MARGIN) after -= pod.name
@@ -150,9 +154,8 @@ fun LowBatteryCard(settings: LowSettings, blocked: Boolean, onAllow: () -> Unit,
         if (blocked) Text(stringResource(R.string.low_blocked),
             Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAllow).padding(16.dp, 12.dp),
             color = colors.error, style = MaterialTheme.typography.bodyMedium)
-        for (pod in Pod.entries) LimitRow(stringResource(pod.label), settings.limits.getValue(pod)) {
-            onChange(settings.copy(limits = settings.limits + (pod to it)))
-        }
+        LimitRow(stringResource(R.string.pods), settings.pods) { onChange(settings.copy(pods = it)) }
+        LimitRow(stringResource(R.string.case_name), settings.case) { onChange(settings.copy(case = it)) }
         Spacer(Modifier.height(8.dp))
     }
 }

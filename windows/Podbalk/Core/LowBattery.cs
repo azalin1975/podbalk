@@ -1,19 +1,21 @@
 namespace Podbalk.Core;
 
-/// <summary>Grenzen in procenten; 0 is geen melding voor dat onderdeel.</summary>
-public record LowSettings(bool Enabled = true, int Left = 10, int Right = 10, int Case = 10)
+/// <summary>Grenzen in procenten, één voor beide oortjes en één voor het doosje; 0 is geen melding.</summary>
+public record LowSettings(bool Enabled = true, int Pods = LowSettings.Default, int Case = LowSettings.Default)
 {
-    /// <summary>Ook de sleutels van hun namen in teksten.json.</summary>
-    public static readonly string[] Pods = ["left", "right", "case"];
+    public const int Default = 10;
     public static readonly int[] Choices = [0, 5, 10, 15, 20, 25, 30, 40, 50];
 
-    public int Limit(string pod) => pod switch { "left" => Left, "right" => Right, _ => Case };
-    public LowSettings With(string pod, int limit) => pod switch
+    public int Limit(string pod) => pod == "case" ? Case : Pods;
+
+    /// <summary>
+    /// Leest opgeslagen waarden. Tot en met 1.4.0 hadden links en rechts een eigen grens; de hoogste telt, dan komt de melding nooit later.
+    /// </summary>
+    public static LowSettings Load(bool enabled, Func<string, object?> read)
     {
-        "left" => this with { Left = limit },
-        "right" => this with { Right = limit },
-        _ => this with { Case = limit },
-    };
+        int? Read(string name) => read(name) is int limit && Choices.Contains(limit) ? limit : null;
+        return new(enabled, Read("pods") ?? Math.Max(Read("left") ?? Default, Read("right") ?? Default), Read("case") ?? Default);
+    }
 }
 
 /// <summary>Meldt per oortje en voor het doosje één keer dat de batterij bijna leeg is, net als op Ubuntu en Android.</summary>
@@ -37,7 +39,7 @@ public class LowBattery
     public List<(string Pod, int Level)> Due(Reading? left, Reading? right, Reading? box, bool exact)
     {
         var due = new List<(string, int)>();
-        foreach (var (pod, reading) in LowSettings.Pods.Zip([left, right, box]))
+        foreach (var (pod, reading) in new[] { "left", "right", "case" }.Zip([left, right, box]))
         {
             if (reading?.Level is not { } level) continue;
             var chosen = settings.Limit(pod);

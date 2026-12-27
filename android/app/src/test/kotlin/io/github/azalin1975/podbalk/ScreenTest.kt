@@ -46,7 +46,9 @@ class ScreenTest {
         save(activity.window.decorView, "app")
     }
 
-    @Test fun appConnected() {
+    @Test fun appConnected() = appConnected("app-verbonden")
+
+    private fun appConnected(name: String) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val direct = Direct.State(Direct.Status.CONNECTED, mode = NoiseMode.ADAPTIVE, conversation = true,
             adaptiveLevel = 50, inEar = 2, info = listOf(R.string.model_number to "A3439", R.string.firmware to "90.1"))
@@ -54,8 +56,11 @@ class ScreenTest {
             hours = mapOf(NoiseMode.ADAPTIVE to 5.31))
         activity.setContent { PodbalkTheme { Surface { PodScreen(exact, now, direct) } } }
         shadowOf(Looper.getMainLooper()).idle()
-        save(activity.window.decorView, "app-verbonden")
+        save(activity.window.decorView, name)
     }
+
+    /** Hoog scherm, zodat alles tot en met de sleutel onderaan in beeld is. */
+    @Test @Config(qualifiers = "+h1700dp") fun appConnectedWhole() = appConnected("app-heel")
 
     @Test fun about() {
         for (language in listOf("nl", "en", "de", "fr", "es")) {
@@ -83,7 +88,7 @@ class ScreenTest {
             RuntimeEnvironment.setQualifiers("+$language")
             val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
             activity.setContent { PodbalkTheme { Surface {
-                LowBatteryCard(LowSettings(limits = mapOf(Pod.LEFT to 10, Pod.RIGHT to 20, Pod.CASE to 0)), true, {}) { }
+                LowBatteryCard(LowSettings(pods = 20, case = 0), true, {}) { }
             } } }
             shadowOf(Looper.getMainLooper()).idle()
             save(activity.window.decorView, "bijna-leeg-$language")

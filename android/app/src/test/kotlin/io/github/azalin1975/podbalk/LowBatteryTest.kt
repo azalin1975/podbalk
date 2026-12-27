@@ -29,23 +29,42 @@ class LowBatteryTest {
     @Test fun neverWhileCharging() = assertNull(left(5, charging = true))
 
     @Test fun followsSettings() {
-        val limits = LowSettings().limits
         LowBattery.save(context, LowSettings(enabled = false))
         assertNull(left(5))
-        LowBattery.save(context, LowSettings(limits = limits + (Pod.LEFT to 0)))
+        LowBattery.save(context, LowSettings(pods = 0))
         assertNull(left(5))
-        LowBattery.save(context, LowSettings(limits = limits + (Pod.LEFT to 40)))
+        LowBattery.save(context, LowSettings(pods = 40))
         assertEquals(40, left(40))
         assertNull(left(39))
-        val changed = LowSettings(limits = limits + (Pod.LEFT to 45))
+        val changed = LowSettings(pods = 45, case = 20)
         LowBattery.save(context, changed)
         assertEquals(changed, LowBattery.settings(context))
         assertEquals(39, left(39))
     }
 
+    /** Eén grens voor beide oortjes, maar elk meldt zich zelf. */
+    @Test fun podsWarnSeparately() {
+        LowBattery.save(context, LowSettings(pods = 20, case = 0))
+        fun update(left: Int, right: Int) = LowBattery.update(context,
+            mapOf(Pod.LEFT to Reading(left, false), Pod.RIGHT to Reading(right, false), Pod.CASE to Reading(1, false)), true)
+        assertEquals(mapOf(Pod.LEFT to 20), update(20, 30))
+        assertEquals(mapOf(Pod.RIGHT to 20), update(15, 20))
+    }
+
+    @Test fun keepsHighestOldLimit() {
+        val prefs = context.getSharedPreferences("low", 0)
+        fun pods(left: Int, right: Int): Int {
+            prefs.edit().clear().putInt("LEFT", left).putInt("RIGHT", right).putInt("CASE", 30).commit()
+            return LowBattery.settings(context).also { assertEquals(30, it.case) }.pods
+        }
+        assertEquals(listOf(25, 40, 0), listOf(pods(25, 5), pods(0, 40), pods(0, 0)))
+        LowBattery.save(context, LowSettings(pods = 5))
+        assertEquals(5, LowBattery.settings(context).pods)
+    }
+
     /** Het gewone signaal meet per 10%, dus daar meldt een grens van 5% al bij 10%. */
     @Test fun coarseSignal() {
-        LowBattery.save(context, LowSettings(limits = Pod.entries.associateWith { 5 }))
+        LowBattery.save(context, LowSettings(pods = 5))
         assertNull(left(10))
         assertEquals(10, left(10, exact = false))
     }

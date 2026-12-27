@@ -6,6 +6,7 @@
   "Links": {"en": "Left", "de": "Links", "fr": "Gauche", "es": "Izquierdo"},
   "Rechts": {"en": "Right", "de": "Rechts", "fr": "Droite", "es": "Derecho"},
   "Doosje": {"en": "Case", "de": "Case", "fr": "Boîtier", "es": "Estuche"},
+  "Oortjes": {"en": "Earbuds", "de": "Ohrhörer", "fr": "Écouteurs", "es": "Auriculares"},
   "Minder omgevingsgeluid": {"en": "Less ambient sound", "de": "Weniger Umgebungsgeräusche", "fr": "Moins de sons ambiants", "es": "Menos sonido ambiente"},
   "Standaard": {"en": "Default", "de": "Standard", "fr": "Standard", "es": "Estándar"},
   "Meer omgevingsgeluid": {"en": "More ambient sound", "de": "Mehr Umgebungsgeräusche", "fr": "Plus de sons ambiants", "es": "Más sonido ambiente"},

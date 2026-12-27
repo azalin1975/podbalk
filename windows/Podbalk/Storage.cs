@@ -74,22 +74,20 @@ static class Storage
         set { using var key = Registry.CurrentUser.CreateSubKey(SettingsKey); key.SetValue("EarPause", value ? 1 : 0); }
     }
 
-    /// <summary>De melding bij een bijna lege batterij, met de grens per onderdeel.</summary>
+    /// <summary>De melding bij een bijna lege batterij, met een grens voor de oortjes en een voor het doosje.</summary>
     public static LowSettings Low
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(SettingsKey);
-            var result = new LowSettings(key?.GetValue("LowAlert") is not 0);
-            foreach (var pod in LowSettings.Pods)
-                if (key?.GetValue("Low_" + pod) is int limit && LowSettings.Choices.Contains(limit)) result = result.With(pod, limit);
-            return result;
+            return LowSettings.Load(key?.GetValue("LowAlert") is not 0, name => key?.GetValue("Low_" + name));
         }
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(SettingsKey);
             key.SetValue("LowAlert", value.Enabled ? 1 : 0);
-            foreach (var pod in LowSettings.Pods) key.SetValue("Low_" + pod, value.Limit(pod));
+            key.SetValue("Low_pods", value.Pods);
+            key.SetValue("Low_case", value.Case);
         }
     }
 

@@ -190,29 +190,36 @@ class LowBattery:
     def __init__(self, settings=None):
         settings = settings or {}
         self.enabled = settings.get("low_alert") is not False
-        self.limits = {pod: self.valid(settings.get(f"low_{pod}")) for pod in PODS.values()}
+        # Tot en met 1.5.0 hadden links en rechts een eigen grens; de hoogste telt, dan komt de melding nooit later.
+        before = max(self.valid(settings.get("low_left")), self.valid(settings.get("low_right")))
+        self.limits = {"pods": self.valid(settings.get("low_pods", before)), "case": self.valid(settings.get("low_case"))}
         self.warned = set()      # (adres, onderdeel); blijft staan als de verbinding even wegvalt
+
+    @staticmethod
+    def group(pod):
+        """De oortjes delen een grens, maar melden zich elk apart."""
+        return "case" if pod == "case" else "pods"
 
     @staticmethod
     def valid(limit):
         return limit if type(limit) is int and 0 <= limit <= 50 else LOW_LIMIT
 
     def settings(self):
-        return {"low_alert": self.enabled, **{f"low_{pod}": limit for pod, limit in self.limits.items()}}
+        return {"low_alert": self.enabled, **{f"low_{group}": limit for group, limit in self.limits.items()}}
 
     def set(self, key, value):
         if key == "low_alert":
             self.enabled = bool(value)
             return
-        pod = key.removeprefix("low_")
-        self.limits[pod] = self.valid(value)
-        self.warned = {entry for entry in self.warned if entry[1] != pod}
+        group = key.removeprefix("low_")
+        self.limits[group] = self.valid(value)
+        self.warned = {entry for entry in self.warned if self.group(entry[1]) != group}
 
     def update(self, address, pods):
         """Neemt {onderdeel: (stand, laadt)} van wat nu bereikbaar is; geeft wat er gemeld moet worden."""
         low = {}
         for pod, (level, charging) in pods.items():
-            entry, limit = (address, pod), self.limits[pod]
+            entry, limit = (address, pod), self.limits[self.group(pod)]
             if level >= limit + LOW_MARGIN:
                 self.warned.discard(entry)
             elif self.enabled and limit and level <= limit and not charging and entry not in self.warned:

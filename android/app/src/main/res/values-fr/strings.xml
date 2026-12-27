@@ -5,6 +5,7 @@
     <string name="channel_name">Connexion aux AirPods</string>
     <string name="left">Gauche</string>
     <string name="right">Droite</string>
+    <string name="pods">Écouteurs</string>
     <string name="case_name">Boîtier</string>
     <string name="bluetooth_title">Accès au Bluetooth</string>
     <string name="bluetooth_text">Podbalk capte le signal Bluetooth de vos AirPods pour afficher leur batterie. L’app n’utilise pas votre position et n’envoie rien.</string>

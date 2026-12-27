@@ -14,8 +14,8 @@ documentation are in Dutch.
 - Estimated listening time, which adapts to the measured usage in each sound mode
 - Choose a sound mode: off, noise cancellation, transparency or adaptive
 - Conversation detection, and pausing when you take out an earbud
-- Silent notification when a battery is almost empty, with your own limit for the left earbud, the right earbud and the case
-  (10% by default)
+- Silent notification when a battery is almost empty, for each earbud and the case, with one limit for the earbuds and
+  one for the case (10% by default)
 - All device information: model, serial numbers, firmware and connection
 
 Not every platform can do everything; see the sections on Windows and Android. The level of the case only comes in while an

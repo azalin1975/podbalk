@@ -6,6 +6,7 @@
     <string name="channel_name">Connection with AirPods</string>
     <string name="left">Left</string>
     <string name="right">Right</string>
+    <string name="pods">Earbuds</string>
     <string name="case_name">Case</string>
     <string name="bluetooth_title">Access to Bluetooth</string>
     <string name="bluetooth_text">Podbalk picks up the Bluetooth signal of your AirPods to show their battery. The app does not use your location and does not send anything.</string>

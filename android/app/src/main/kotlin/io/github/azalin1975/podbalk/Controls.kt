@@ -30,7 +30,7 @@ private val LEVELS = listOf(100 to R.string.level_less, 50 to R.string.level_def
 
 @Composable
 fun Controls(
-    direct: Direct.State, earPause: Boolean, onEarPause: (Boolean) -> Unit, onSaveKey: () -> Unit,
+    direct: Direct.State, earPause: Boolean, onEarPause: (Boolean) -> Unit,
     send: (AapCommand) -> Unit,
 ) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
@@ -69,12 +69,6 @@ fun Controls(
             stringResource(if (direct.speaking) R.string.conversation_speaking else R.string.conversation_text),
             direct.conversation) { send(AapCommand.SetConversation(it)) }
         Toggle(stringResource(R.string.ear_pause), stringResource(R.string.ear_pause_text), earPause, onEarPause)
-        Card(onSaveKey, Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp, 12.dp)) {
-                Text(stringResource(R.string.key_save))
-                Text(stringResource(R.string.key_save_text), style = MaterialTheme.typography.bodySmall, color = dim)
-            }
-        }
     }
 }
 

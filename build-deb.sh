@@ -104,5 +104,17 @@ Description: Battery and controls for AirPods in the top bar
  with estimated listening time, sound modes and device information.
  Available in English, Dutch, German, French and Spanish.
 EOF
+# Zonder herstart blijft na een update de oude dienst draaien, die nieuwe instellingen nog niet kent.
+cat > "$ROOT/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -n "$2" ] && [ -d /run/systemd/system ]; then
+    for id in $(systemctl list-units --no-legend --plain 'user@*.service' | sed -n 's/^user@\([0-9]*\)\.service.*/\1/p'); do
+        systemctl --user --machine "$id@" daemon-reload || true
+        systemctl --user --machine "$id@" try-restart podbalk.service || true
+    done
+fi
+EOF
+chmod 755 "$ROOT/DEBIAN/postinst"
 mkdir -p dist
 dpkg-deb --root-owner-group --build "$ROOT" "dist/podbalk_${VERSION}_${COMMIT}_all.deb"
