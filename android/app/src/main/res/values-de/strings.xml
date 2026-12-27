@@ -96,4 +96,11 @@
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>
     <string name="key_failed">Die Datei konnte nicht gespeichert werden</string>
+    <string name="low_title">Akku fast leer</string>
+    <string name="low_alert">Hinweis bei niedrigem Akkustand</string>
+    <string name="low_alert_text">Ein stiller Hinweis je Ohrhörer und für das Case</string>
+    <string name="low_limit">%d %% oder weniger</string>
+    <string name="low_blocked">Benachrichtigungen sind für Podbalk ausgeschaltet. Tippe, um sie zu erlauben.</string>
+    <string name="source_code">Quellcode (GPL-3.0)</string>
+    <string name="licenses">Lizenzen</string>
 </resources>

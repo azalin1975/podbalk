@@ -178,7 +178,23 @@ for (var percent = 80; percent >= 74; percent--) learned = meter.Sample(NoiseMod
 Same<double?>("geleerd", 5, learned);   // 5% in 15 minuten is 5 uur per volle lading
 Same<double?>("andere modus begint opnieuw", null, meter.Sample(NoiseMode.Off, Pods(73, 90), At(9999), 7));
 var warn = new LowBattery();
-Same("waarschuwingen", "- 20 - 10 - - 19", string.Join(" ", new[] { 21, 20, 15, 10, 9, 60, 19 }.Select(level => warn.Update(Pods(level, 90))?.ToString() ?? "-")));
+string Warn(Reading? left, Reading? box = null, bool exact = true)
+{
+    var due = warn.Due(left, null, box, exact);
+    warn.Told(due);
+    return due.Count == 0 ? "-" : string.Join("+", due.Select(item => $"{item.Pod}{item.Level}"));
+}
+Same("één melding tot er geladen is", "- - left10 - - - - left9", string.Join(" ",
+    new[] { (25, false), (11, false), (10, false), (9, false), (14, false), (8, false), (60, true), (9, false) }.Select(r => Warn(new(r.Item1, r.Item2)))));
+Same("niet tijdens het laden of onbereikbaar", "-", Warn(null, new(3, true)));
+Same("doosje", "case7", Warn(null, new(7, false)));
+warn.Settings = new(Enabled: false, Left: 40);
+Same("uitgezet", "-", Warn(new(5, false)));
+warn.Settings = new(Left: 40, Case: 0);
+Same("eigen grens", "left40", Warn(new(40, false), new(1, false)));
+warn.Settings = new(Left: 5);
+Same("precies bij 5%", "-", Warn(new(6, false)));
+Same("per 10% bij een grens van 5%", "left10", Warn(new(10, false), exact: false));
 
 var paired = PairedModels.Parse(["{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004c_PID&2030", "Dev_001122334455",
     "{0000110b-0000-1000-8000-00805f9b34fb}_VID&00010075_PID&a013", "{0000110b-0000-1000-8000-00805f9b34fb}_VID&0001004C_PID&7805"]);

@@ -14,8 +14,9 @@ class PodStore private constructor(private val context: Context) {
     private val mutable = MutableStateFlow(load())
     val state: StateFlow<PodState> = mutable.asStateFlow()
 
+    /** Met de app open kan het signaal van andermans AirPods zijn; een melding komt alleen als de eigen verbonden zijn. */
     @Synchronized
-    fun handle(result: ScanResult) {
+    fun handle(result: ScanResult, connected: Boolean = false) {
         val data = result.scanRecord?.getManufacturerSpecificData(ProximityPacket.APPLE) ?: return
         val packet = ProximityPacket.parse(data) ?: return
         // De rechtstreekse verbinding is nauwkeuriger dan dit signaal.
@@ -23,6 +24,7 @@ class PodStore private constructor(private val context: Context) {
         val now = System.currentTimeMillis()
         if (!picker.accept(result.rssi, now)) return
         update(mutable.value.merge(packet, result.rssi, now))
+        if (connected) LowBattery.check(context, packet.left, packet.right, packet.case, exact = false)
     }
 
     fun update(new: PodState) {

@@ -1,0 +1,35 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• Je krijgt een melding als een batterij bijna leeg is: zonder geluid en maar één keer. Kies zelf bij hoeveel procent, apart voor links, rechts en het doosje. Je kunt de melding ook uitzetten.
+• In Over Podbalk vind je nu de broncode en de licenties. Podbalk is openbaar onder GPL-3.0.
+• Werkt de melding bij jou goed? Laat het weten via Over Podbalk.
+</nl-NL>
+<en-US>
+New in this version:
+
+• You get a notification when a battery is almost empty: silent and only once. Choose the percentage yourself, separately for left, right and the case. You can also turn it off.
+• About Podbalk now shows the source code and licences. Podbalk is public under GPL-3.0.
+• Does the notification work well for you? Let us know through About Podbalk.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Du bekommst einen Hinweis, wenn ein Akku fast leer ist: ohne Ton und nur einmal. Die Prozentzahl wählst du selbst, getrennt für links, rechts und das Case. Du kannst ihn auch ausschalten.
+• Unter „Über Podbalk“ findest du jetzt Quellcode und Lizenzen. Podbalk ist öffentlich unter GPL-3.0.
+• Funktioniert der Hinweis bei dir? Melde dich über „Über Podbalk“.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Une notification vous prévient quand une batterie est presque vide : sans son et une seule fois. Choisissez le pourcentage, séparément pour la gauche, la droite et le boîtier. Vous pouvez aussi la désactiver.
+• À propos de Podbalk indique le code source et les licences. Podbalk est public sous GPL-3.0.
+• La notification fonctionne-t-elle bien ? Dites-le-nous via À propos de Podbalk.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• Recibes un aviso cuando una batería está casi vacía: sin sonido y una sola vez. Elige el porcentaje por separado para izquierda, derecha y estuche. También puedes desactivarlo.
+• En Acerca de Podbalk están ahora el código fuente y las licencias. Podbalk es público bajo GPL-3.0.
+• ¿Te funciona bien el aviso? Cuéntanoslo desde Acerca de Podbalk.
+</es-ES>

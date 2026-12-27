@@ -9,7 +9,7 @@ BATTERY = bytes.fromhex("04000400040003020164020104016302010801000401")
 
 def daemon():
     d = p.Daemon.__new__(p.Daemon)
-    d.state, d.ear_pause, d.paused, d.warned = p.empty_state(), True, [], {}
+    d.state, d.ear_pause, d.paused, d.low = p.empty_state(), True, [], p.LowBattery()
     d.paused_at, d.paused_by, d.resuming, d.resume_at = 0, None, 0, 0
     d.address, d.cases, d.usage = 'AA', {}, p.Usage()
     d.save_memory, d.publish = mock.Mock(), mock.Mock()
@@ -29,10 +29,25 @@ class Tests(unittest.TestCase):
     def test_bad_packets(self):
         for n in range(len(BATTERY)): p.parse(BATTERY[:n])
         self.assertIsNone(p.parse(b"\x01\x00\x04\x00\x00\x00\x01\x00"))
-    def test_low_warning_once_per_limit(self):
+    def test_low_battery_once_per_pod(self):
         d = daemon()
-        for level in (25, 20, 19, 10, 9): d.on_battery({"left": (level, 2)})
-        self.assertEqual(d.notify.call_count, 2)
+        for level in (25, 11, 10, 9, 11, 10): d.on_battery({"left": (level, 2), "right": (50, 2)})
+        d.notify.assert_called_once_with("Batterij bijna leeg", "Links 10%")
+        d.generation = d.watch = d.retry = 0; d.sock = None; d.close(); d.state = p.empty_state()
+        d.on_battery({"left": (8, 2)}); self.assertEqual(d.notify.call_count, 1)   # ook niet na opnieuw verbinden
+        d.on_battery({"left": (60, 1)}); d.on_battery({"left": (10, 2), "case": (7, 2)})
+        d.notify.assert_called_with("Batterij bijna leeg", "Links 10% · Doosje 7%")
+    def test_low_battery_ignores_charging_and_unreachable(self):
+        d = daemon(); d.on_battery({"left": (5, 1), "right": (0, 4), "case": (3, 1)}); d.notify.assert_not_called()
+    def test_low_battery_settings(self):
+        d = daemon(); d.save_settings = mock.Mock()
+        d.set("low_alert", False); d.on_battery({"left": (5, 2)}); d.notify.assert_not_called()
+        d.set("low_alert", True); d.set("low_left", 0); d.set("low_case", 40)
+        d.on_battery({"left": (5, 2), "right": (11, 2), "case": (40, 2)})
+        d.notify.assert_called_once_with("Batterij bijna leeg", "Doosje 40%")
+        d.set("low_right", 20); d.on_battery({"right": (11, 2)}); d.notify.assert_called_with("Batterij bijna leeg", "Rechts 11%")
+        saved = d.low.settings(); self.assertEqual(p.LowBattery(saved).settings(), saved)
+        self.assertEqual(p.LowBattery({"low_left": "x", "low_case": 99}).limits, {"left": 10, "right": 10, "case": 10})
     def test_ear_pause_and_resume(self):
         d = daemon()
         d.on_ear(2); d.media.assert_not_called()

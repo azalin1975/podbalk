@@ -25,6 +25,7 @@ install -m 644 podbalk_teksten.py extension/{teksten,metadata}.json "$APP/"
 install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
 install -m 644 extension/icons/*.svg "$EXT/icons/"
 install -m 644 extension/icons/*.svg "$APP/icons/"
+install -m 644 LICENSE "$APP/"
 install -m 644 org.podbalk.App.svg "$ICON"
 cat > "$UNIT" <<EOF
 [Unit]

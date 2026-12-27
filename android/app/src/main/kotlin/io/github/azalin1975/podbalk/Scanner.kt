@@ -28,8 +28,8 @@ import androidx.core.content.IntentCompat
 @SuppressLint("MissingPermission")   // elke aanroep loopt via scanner(), die de rechten controleert
 object Scanner {
     val PERMISSIONS = arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-    /** Zonder deze werkt alles, maar zie je de melding met batterij en geluidsmodi niet. */
-    val OPTIONAL_PERMISSIONS = if (DirectSocket.AVAILABLE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+    /** Zonder deze werkt alles, maar zie je geen meldingen. */
+    val OPTIONAL_PERMISSIONS = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
         arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray()
     private const val TAG = "Podbalk"
     private val AIRPODS_SERVICE = ParcelUuid.fromString("74ec2172-0bad-4d01-8f77-997b2be0722a")
@@ -120,7 +120,7 @@ class ScanReceiver : BroadcastReceiver() {
         val results = IntentCompat.getParcelableArrayListExtra(
             intent, BluetoothLeScanner.EXTRA_LIST_SCAN_RESULT, ScanResult::class.java) ?: return
         val store = PodStore.get(context)
-        results.sortedBy { it.timestampNanos }.takeLast(10).forEach(store::handle)
+        results.sortedBy { it.timestampNanos }.takeLast(10).forEach { store.handle(it, connected = true) }
     }
 }
 

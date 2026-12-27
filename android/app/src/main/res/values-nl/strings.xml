@@ -96,4 +96,11 @@
     <string name="save">Opslaan</string>
     <string name="cancel">Annuleren</string>
     <string name="key_failed">Het bestand kon niet worden opgeslagen</string>
+    <string name="low_title">Batterij bijna leeg</string>
+    <string name="low_alert">Melding bij bijna lege batterij</string>
+    <string name="low_alert_text">Eén melding zonder geluid, per oortje en voor het doosje</string>
+    <string name="low_limit">%d%% of lager</string>
+    <string name="low_blocked">Meldingen staan uit voor Podbalk. Tik om ze toe te staan.</string>
+    <string name="source_code">Broncode (GPL-3.0)</string>
+    <string name="licenses">Licenties</string>
 </resources>

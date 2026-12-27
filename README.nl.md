@@ -11,7 +11,7 @@ Downloads en uitleg: [azalin1975.github.io/podbalk-public](https://azalin1975.gi
 - Geschatte luistertijd, die zich per geluidsmodus aanpast aan het gemeten verbruik
 - Geluidsmodus kiezen: uit, ruisonderdrukking, transparantie of adaptief
 - Gespreksdetectie, en pauzeren als je een oortje uitdoet
-- Melding bij 20% en 10%
+- Melding zonder geluid als een batterij bijna leeg is, met een eigen grens voor links, rechts en het doosje (standaard 10%)
 - Alle apparaatinformatie: model, serienummers, firmware en verbinding
 
 De stand van het doosje komt alleen binnen als er een oortje in ligt. Podbalk onthoudt de laatste meting.
@@ -57,6 +57,9 @@ speelt, luistert Podbalk daarvoor continu naar het signaal, anders een paar seco
 De batterij per 1% staat versleuteld in het signaal. Podbalk op Ubuntu en Android kan de sleutel daarvoor opslaan
 als bestand (**Sleutel voor Windows opslaan**); open dat in Podbalk op Windows. Daarna herkent de app ook je eigen
 AirPods en negeert hij andere. Op Android moet de telefoon daarvoor rechtstreeks met de AirPods verbonden zijn.
+
+De melding bij een bijna lege batterij werkt ook zonder driver. Zonder sleutel komt die alleen als het geluid van Windows naar je
+AirPods gaat, want anders kan het signaal van andermans AirPods zijn.
 
 In `Podbalk.exe` zit ook een experimentele driver (`windows/Driver`). Daarmee kan de app op Windows de geluidsmodi en
 gespreksdetectie bedienen en meet hij de batterij rechtstreeks. Je installeert en verwijdert hem in de app, via
@@ -135,7 +138,8 @@ De kennis van het AirPods-protocol komt uit de documentatie en broncode van
 
 De Android-uitvoeringen play en volledig gebruiken [AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)
 (Apache-2.0). De Android-app gebruikt verder Kotlin, AndroidX en Jetpack Compose (Apache-2.0). De Windows-app bevat .NET en
-WPF (MIT). Modelnummers en batterijduur komen van Apple.
+WPF (MIT) en de Windows SDK-koppeling voor .NET van Microsoft (licentie van de Windows SDK). Alle licentieteksten staan in de
+apps, onder **Over Podbalk**. Modelnummers en batterijduur komen van Apple.
 
 ## Licentie
 

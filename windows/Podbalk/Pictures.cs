@@ -57,9 +57,14 @@ static class Pictures
                 Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: false)), Path.Combine(folder, $"driver-klaar-{language}-{theme}.png"));
                 Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: true)), Path.Combine(folder, $"driver-aanwezig-{language}-{theme}.png"));
                 Save(new DriverWindow(texts, new(SecureBoot: false, TestMode: true, Installed: true, AtHome: false)), Path.Combine(folder, $"driver-ander-{language}-{theme}.png"));
+                Save(new LicensesWindow(texts), Path.Combine(folder, $"licenties-{language}-{theme}.png"));
                 Save(new AboutWindow(texts), Path.Combine(folder, $"over-{language}-{theme}.png"));
             }
         }
+        var nl = new Texts("nl");
+        var shown = Alert.Show(nl["low_title"], $"{nl["left"]} 8% · {nl["case"]} 10%");
+        Thread.Sleep(2_000);
+        File.WriteAllText(Path.Combine(folder, "melding.txt"), $"aangenomen {shown}, in het berichtencentrum {(shown ? Alert.Count() : 0)}");
         foreach (var size in new[] { 16, 24, 32 })
             foreach (var light in new[] { true, false })
                 foreach (var (name, state, fresh) in new[] { ("goed", wearing, true), ("laden", charging, true), ("oud", wearing, false) })

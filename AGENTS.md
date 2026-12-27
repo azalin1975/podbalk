@@ -23,6 +23,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
   Windows alleen in `windows/Podbalk/Podbalk.csproj`.
 - Podbalk heeft op Ubuntu en Windows hetzelfde icoon als op Android: wit op blauw (#0073E5), in `org.podbalk.App.svg`.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
+- Alle versies melden dat een batterij bijna leeg is. De gebruiker kan dat aan- en uitzetten en kiest de grens apart voor links,
+  rechts en het doosje; standaard 10% (besloten op 27 december 2026). Houd de melding subtiel: zonder geluid, één keer per keer
+  leeglopen, niet tijdens het laden, en alleen voor de eigen AirPods. Houd de regels gelijk in `podbalkd.py`, `LowBattery.kt` en
+  `LowBattery.cs`.
 
 ## Android-uitvoeringen
 
@@ -118,6 +122,8 @@ Verder geldt:
 - De APK op de website is de uitvoering `volledig` (`android/onderteken.sh apk`). Vermeld daar en in de
   privacyverklaring dat die een verborgen Android-functie gebruikt en op welk toestel hij is getest.
 - Publiceer een APK pas nadat de gebruiker precies dat bestand op de telefoon heeft getest.
+  Uitzondering: Ubuntu 1.5.0, Android 0.8.0 en Windows 1.4.0 mogen zonder die test uit; de openbare bètatesters controleren ze
+  (besloten op 27 december 2026).
 - Zet nooit een test-APK (debug) op de website, alleen een APK die met de sleutel van de gebruiker is ondertekend.
 
 ## Git en privacy
@@ -139,6 +145,6 @@ worden gezegd. Noem elke geraadpleegde bron in beide README's.
 - Neem geen code over die niet met GPL-3 samengaat, zoals de drivervoorbeelden van Microsoft (MS-PL). Controleer bij elke
   nieuwe bibliotheek de licentie.
 - De naam Podbalk en het logo vallen niet onder de GPL.
-- Nog te doen bij de eerstvolgende release van elke variant: zet de licentie (GPL-3.0-or-later), een link naar de broncode en
-  de licenties van de gebruikte bibliotheken in "Over Podbalk" en in het pakket zelf. Breng er geen aparte versie voor uit
-  (besloten op 26 december 2026). Haal een variant hier weg zodra het erin zit: Ubuntu, Android, Windows.
+- De licentie, een link naar de broncode en de licenties van de gebruikte bibliotheken staan in "Over Podbalk" en in elk pakket:
+  `build-deb.sh` (copyright), `android/app/src/main/assets/licenses/` en `windows/Podbalk/licenties/`. Werk die teksten bij als
+  er een bibliotheek bij komt of verandert.

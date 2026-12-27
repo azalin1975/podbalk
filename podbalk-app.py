@@ -21,12 +21,14 @@ with open(next(f for f in (os.path.join(HERE, "metadata.json"), os.path.join(HER
                if os.path.exists(f)), encoding="utf-8") as f:
     VERSION = json.load(f)["version-name"]
 WEBSITE = "https://azalin1975.github.io/podbalk-public/" + ("" if language == "nl" else f"{language}/")
+SOURCE = "https://github.com/azalin1975/podbalk"
 ISSUES = "https://github.com/azalin1975/podbalk-public/issues"
 LOW = 20
 EXTENSION = "podbalk@podbalk.local"
 PODS = [("left", _("Links")), ("right", _("Rechts")), ("case", _("Doosje"))]
 MODES = [("off", _("Uit"), _("Uit")), ("anc", "ANC", _("Ruisonderdrukking")),
          ("transparency", _("Transparantie"), _("Transparantie")), ("adaptive", _("Adaptief"), _("Adaptief"))]
+LIMITS = [0, 5, 10, 15, 20, 25, 30, 40, 50]
 LEVELS = [(100, _("Minder omgevingsgeluid")), (50, _("Standaard")), (0, _("Meer omgevingsgeluid"))]
 CSS = """
 .pod-badge { background: var(--accent-bg-color); color: var(--accent-fg-color);
@@ -143,11 +145,12 @@ class App(Adw.Application):
         about = Adw.AboutDialog(
             application_name="Podbalk", application_icon="org.podbalk.App", version=VERSION,
             developer_name="Alex van Niel", copyright="© 2026 Alex van Niel",
-            website=WEBSITE, issue_url=ISSUES,
+            website=WEBSITE, issue_url=ISSUES, license_type=Gtk.License.GPL_3_0,
             comments="\n\n".join((
                 _("Batterij en bediening van AirPods"),
                 _("Podbalk is geen product van Apple en is niet aan Apple verbonden. AirPods is een handelsmerk van Apple Inc."))))
         about.add_link(_("Privacyverklaring"), WEBSITE + "privacy/")
+        about.add_link(_("Broncode"), SOURCE)
         about.add_acknowledgement_section(_("Met dank aan"), ["LibrePods https://github.com/librepods-org/librepods"])
         about.present(self.window)
 
@@ -224,6 +227,7 @@ class App(Adw.Application):
                                         _("Geluid zachter zodra je praat"), "conversation")
         self.ear_pause = self.switch(group, _("Pauzeren bij uitdoen"),
                                      _("Speelt verder als je ze weer indoet"), "ear_pause")
+        group.add(self.low_battery())
         row = Adw.ActionRow(title=_("Sleutel voor Windows opslaan"), activatable=True,
                             subtitle=_("Daarmee toont Podbalk op Windows de batterij per 1%"))
         row.add_suffix(Gtk.Image(icon_name="document-save-symbolic"))
@@ -353,6 +357,22 @@ class App(Adw.Application):
         group.add(row)
         return row
 
+    def low_battery(self):
+        """De melding bij een bijna lege batterij, met een eigen grens voor elk oortje en het doosje."""
+        self.low_alert = Adw.ExpanderRow(title=_("Melding bij bijna lege batterij"), show_enable_switch=True,
+                                         subtitle=_("Eén melding zonder geluid, per oortje en voor het doosje"))
+        self.low_alert.connect("notify::enable-expansion", lambda r, _p: self.set(
+            "low_alert", GLib.Variant("b", r.get_enable_expansion())))
+        self.limits = {}
+        for key, name in PODS:
+            row = Adw.ComboRow(title=name, model=Gtk.StringList.new(
+                [_("{}% of lager", limit) if limit else _("Uit") for limit in LIMITS]))
+            row.connect("notify::selected", lambda r, _p, key: r.get_selected() < len(LIMITS) and
+                        self.set(f"low_{key}", GLib.Variant("i", LIMITS[r.get_selected()])), key)
+            self.low_alert.add_row(row)
+            self.limits[key] = row
+        return self.low_alert
+
     def on_mode(self, _button, key):
         self.show_mode()         # de knop springt pas om als de AirPods bevestigen
         self.set("mode", GLib.Variant("s", key))
@@ -411,6 +431,10 @@ class App(Adw.Application):
         self.level.set_visible(state["mode"] == "adaptive")
         self.conversation.set_active(state["conversation"])
         self.ear_pause.set_active(state["ear_pause"])
+        self.low_alert.set_enable_expansion(state["low_alert"])
+        for key, row in self.limits.items():
+            limit = state[f"low_{key}"]
+            row.set_selected(LIMITS.index(limit) if limit in LIMITS else Gtk.INVALID_LIST_POSITION)
         self.updating = False
         self.stack.set_visible_child_name("page")
 

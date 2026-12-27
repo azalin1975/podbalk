@@ -78,6 +78,7 @@ jobs:
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'duurt te lang' }
           Get-Content fout.txt
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 1 -ErrorAction SilentlyContinue | Format-List Message
+          Get-Content beelden/melding.txt
           "$((Get-ChildItem beelden).Count) beelden, code $($p.ExitCode)"
           if ($p.ExitCode) { exit 1 }
       - name: Gewoon starten

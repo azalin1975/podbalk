@@ -14,7 +14,8 @@ documentation are in Dutch.
 - Estimated listening time, which adapts to the measured usage in each sound mode
 - Choose a sound mode: off, noise cancellation, transparency or adaptive
 - Conversation detection, and pausing when you take out an earbud
-- Notification at 20% and 10%
+- Silent notification when a battery is almost empty, with your own limit for the left earbud, the right earbud and the case
+  (10% by default)
 - All device information: model, serial numbers, firmware and connection
 
 Not every platform can do everything; see the sections on Windows and Android. The level of the case only comes in while an
@@ -61,6 +62,9 @@ to the signal continuously for this; otherwise a few seconds every half minute.
 The battery level in steps of 1% is encrypted in the signal. Podbalk on Ubuntu and Android can save the key for it as a file;
 open that file in Podbalk on Windows. The app then also recognises your own AirPods and ignores others. On Android, the phone
 must be connected to the AirPods directly for this.
+
+The low battery notification works without the driver too. Without the key, Podbalk only shows it while the sound of Windows goes
+to your AirPods, because the signal could otherwise come from someone else's.
 
 ### Experimental driver
 
@@ -152,7 +156,8 @@ The knowledge of the AirPods protocol comes from the documentation and source co
 
 The Android flavours play and volledig use [AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass)
 (Apache-2.0). The Android app also uses Kotlin, AndroidX and Jetpack Compose (Apache-2.0). The Windows app contains
-.NET and WPF (MIT). Model numbers and battery life figures come from Apple.
+.NET and WPF (MIT) and Microsoft's Windows SDK projection for .NET (Windows SDK licence). All licence texts are in the apps,
+under **About Podbalk**. Model numbers and battery life figures come from Apple.
 
 ## License
 

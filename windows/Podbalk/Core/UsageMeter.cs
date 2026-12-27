@@ -42,21 +42,3 @@ public class UsageMeter
         return Math.Round(known * 0.7 + measured * 0.3, 2);
     }
 }
-
-/// <summary>Waarschuwt één keer bij 20% en één keer bij 10%, net als op Ubuntu.</summary>
-public class LowBattery
-{
-    static readonly int[] Limits = [20, 10];
-    readonly HashSet<int> warned = [];
-
-    /// <summary>Geeft de stand terug als het tijd is voor een melding.</summary>
-    public int? Update(AapEvent.Battery battery)
-    {
-        var levels = new[] { battery.Left, battery.Right }.Where(pod => pod is { Charging: false, Level: not null }).ToList();
-        if (levels.Count == 0) return null;
-        var lowest = levels.Min(pod => pod!.Level!.Value);
-        warned.RemoveWhere(limit => lowest > limit);
-        var crossed = Limits.Count(limit => lowest <= limit && warned.Add(limit));
-        return crossed > 0 ? lowest : null;
-    }
-}

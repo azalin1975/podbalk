@@ -28,7 +28,8 @@ sealed class App : Application
     Tray tray = null!;
     PodState state = Storage.Load(), saved = new();
     BluetoothStatus bluetooth = BluetoothStatus.On;
-    bool told, quitting, following, busy;
+    bool told, quitting, following, busy, askingLow;
+    DateTimeOffset lowAsked;
     int? earsWaiting;
 
     [STAThread]
@@ -85,6 +86,8 @@ sealed class App : Application
         window.SizeChanged += (_, _) => KeepAboveTaskbar();
         window.IsVisibleChanged += (_, _) => Listen();
         window.EarPause = Storage.EarPause;
+        window.Low.Settings = low.Settings = Storage.Low;
+        window.Low.Changed += value => Storage.Low = low.Settings = value;
         var known = Storage.LoadKey();
         scanner.Key = known;
         window.HasKey = known != null;
@@ -112,7 +115,9 @@ sealed class App : Application
         {
             state = direct.Connected ? state.MergeDetails(packet, rssi, DateTimeOffset.UtcNow) : state.Merge(packet, rssi, DateTimeOffset.UtcNow);
             Refresh();
-            if (!direct.Connected) _ = CheckEars(state.InEar);
+            if (direct.Connected) return;
+            _ = CheckEars(state.InEar);
+            _ = CheckLow(packet);
         });
         link.Changed += value => Dispatcher.BeginInvoke(() => 
         {
@@ -145,7 +150,7 @@ sealed class App : Application
         {
             case AapEvent.Battery battery:
                 state = state.Merge(battery, now);
-                if (low.Update(battery) is { } level) tray.Tell(texts["low_battery"] + "\n" + texts.Format("low_battery_text", level));
+                TellLow(low.Due(battery.Left, battery.Right, battery.Case, exact: true));
                 Learn(battery, now);
                 break;
             case AapEvent.Info info when new DirectState().Handle(info).IsAirPods5:
@@ -171,6 +176,33 @@ sealed class App : Application
                 break;
         }
         Refresh();
+    }
+
+    /// <summary>
+    /// Zonder sleutel kan het signaal van andermans AirPods zijn. Dan komt er alleen een melding als het geluid van
+    /// deze pc naar AirPods gaat.
+    /// </summary>
+    async Task CheckLow(ProximityPacket packet)
+    {
+        var due = low.Due(packet.Left, packet.Right, packet.Case, packet.Exact);
+        if (due.Count == 0 || askingLow) return;
+        if (!packet.Exact)
+        {
+            if (DateTimeOffset.UtcNow - lowAsked < TimeSpan.FromSeconds(10)) return;
+            lowAsked = DateTimeOffset.UtcNow;
+            askingLow = true;
+            try { if (!await Media.OnAirPodsNow()) return; }
+            finally { askingLow = false; }
+        }
+        TellLow(due);
+    }
+
+    void TellLow(List<(string Pod, int Level)> due)
+    {
+        if (due.Count == 0) return;
+        low.Told(due);
+        var text = string.Join(" · ", due.Select(item => $"{texts[item.Pod]} {item.Level}%"));
+        if (!Alert.Show(texts["low_title"], text)) tray.Tell(texts["low_title"] + "\n" + text);
     }
 
     void LinkLost()

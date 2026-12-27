@@ -23,6 +23,7 @@ sealed class MainWindow : Window
     readonly PodView left, right, box;
     readonly Controls controls;
     readonly StackPanel info = new();
+    public LowBatteryCard Low { get; }
     string shownInfo = "";
     bool hasKey, canFetch;
 
@@ -88,6 +89,8 @@ sealed class MainWindow : Window
         earPause.Click += (_, _) => EarPauseChanged?.Invoke(earPause.IsChecked == true);
         System.Windows.Automation.AutomationProperties.SetName(earPause, texts["ear_pause"]);
         content.Children.Add(Ui.Card(earPause));
+        Low = new LowBatteryCard(texts);
+        content.Children.Add(Ui.Card(Low));
         var keyInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         keyInfo.Children.Add(Ui.Text(13, text: texts["key_title"]));
         keyInfo.Children.Add(keyText);
@@ -216,6 +219,10 @@ sealed class AboutWindow : Window
         links.Children.Add(Link(texts["privacy_policy"], texts.Website + "privacy/"));
         links.Children.Add(Link(texts["report_issue"], "https://github.com/azalin1975/podbalk-public/issues"));
         links.Children.Add(Link(texts.Format("thanks_to", "LibrePods"), "https://github.com/librepods-org/librepods"));
+        links.Children.Add(Link(texts["source_code"], "https://github.com/azalin1975/podbalk"));
+        var licenses = new Button { Content = texts["licenses"], HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 3, 0, 3) };
+        licenses.Click += (_, _) => new LicensesWindow(texts) { Owner = this }.ShowDialog();
+        links.Children.Add(licenses);
         page.Children.Add(links);
         page.Children.Add(Ui.Text(12, secondary: true, text: texts["not_apple"]));
         var close = new Button
@@ -237,5 +244,33 @@ sealed class AboutWindow : Window
         };
         button.Click += (_, _) => Ui.Open(address);
         return button;
+    }
+}
+
+/// <summary>De GPL van Podbalk zelf en de licenties van wat Microsoft levert; die teksten horen bij het programma.</summary>
+sealed class LicensesWindow : Window
+{
+    static readonly string[] Files = ["notice", "GPL-3.0", "dotnet", "windowsdesktop", "dotnet-notices"];
+
+    public LicensesWindow(Texts texts)
+    {
+        Title = texts["licenses"];
+        Icon = App.Icon;
+        (Width, Height) = (640, 560);
+        ShowInTaskbar = false;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Content = new TextBox
+        {
+            Text = string.Join("\n\n" + new string('─', 40) + "\n\n", Files.Select(Read)),
+            IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12, BorderThickness = new Thickness(0),
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(12),
+        };
+    }
+
+    static string Read(string name)
+    {
+        using var stream = typeof(App).Assembly.GetManifestResourceStream($"licenties/{name}.txt")!;
+        using var reader = new System.IO.StreamReader(stream);
+        return reader.ReadToEnd().Trim('\r', '\n');
     }
 }

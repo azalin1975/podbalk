@@ -70,6 +70,26 @@ class ScreenTest {
         }
     }
 
+    @Test fun licenses() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setContent { PodbalkTheme { LicensesDialog { } } }
+        shadowOf(Looper.getMainLooper()).idle()
+        save(org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView, "licenties")
+        assertEquals(File("../../LICENSE").readText(), File("src/main/assets/licenses/GPL-3.0.txt").readText())
+    }
+
+    @Test fun lowBatteryCard() {
+        for (language in listOf("nl", "en", "de", "fr", "es")) {
+            RuntimeEnvironment.setQualifiers("+$language")
+            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+            activity.setContent { PodbalkTheme { Surface {
+                LowBatteryCard(LowSettings(limits = mapOf(Pod.LEFT to 10, Pod.RIGHT to 20, Pod.CASE to 0)), true, {}) { }
+            } } }
+            shadowOf(Looper.getMainLooper()).idle()
+            save(activity.window.decorView, "bijna-leeg-$language")
+        }
+    }
+
     @Test fun keyExport() {
         for (language in listOf("nl", "en", "de", "fr", "es")) {
             RuntimeEnvironment.setQualifiers("+$language")

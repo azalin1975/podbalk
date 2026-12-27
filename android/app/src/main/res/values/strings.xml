@@ -100,4 +100,11 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="key_failed">The file could not be saved</string>
+    <string name="low_title">Battery low</string>
+    <string name="low_alert">Low battery notification</string>
+    <string name="low_alert_text">One silent notification per earbud and for the case</string>
+    <string name="low_limit">%d%% or lower</string>
+    <string name="low_blocked">Notifications are off for Podbalk. Tap to allow them.</string>
+    <string name="source_code">Source code (GPL-3.0)</string>
+    <string name="licenses">Licences</string>
 </resources>

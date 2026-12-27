@@ -1,0 +1,169 @@
+package io.github.azalin1975.podbalk
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
+
+enum class Pod(val label: Int) { LEFT(R.string.left), RIGHT(R.string.right), CASE(R.string.case_name) }
+
+/** Grenzen in procenten; 0 is geen melding voor dat onderdeel. */
+data class LowSettings(val enabled: Boolean = true, val limits: Map<Pod, Int> = Pod.entries.associateWith { DEFAULT }) {
+    companion object {
+        const val DEFAULT = 10
+        val CHOICES = listOf(0, 5, 10, 15, 20, 25, 30, 40, 50)
+    }
+}
+
+/** Meldt per oortje en voor het doosje één keer dat de batterij bijna leeg is. */
+object LowBattery {
+    private const val CHANNEL = "batterij"
+    private const val NOTIFICATION = 2
+    /** Zoveel punten boven de grens mag er later weer een melding komen. */
+    private const val MARGIN = 5
+    /** Daarna zegt de stand in de melding niets meer. */
+    private const val EXPIRES_MS = 3_600_000L
+
+    // Op schijf, want tussen twee signalen door kan Android de app afsluiten.
+    private fun prefs(context: Context) = context.getSharedPreferences("low", Context.MODE_PRIVATE)
+
+    fun settings(context: Context): LowSettings = prefs(context).let { prefs ->
+        LowSettings(prefs.getBoolean("enabled", true),
+            Pod.entries.associateWith { prefs.getInt(it.name, LowSettings.DEFAULT) })
+    }
+
+    @Synchronized
+    fun save(context: Context, new: LowSettings) {
+        val old = settings(context)
+        prefs(context).edit {
+            putBoolean("enabled", new.enabled)
+            for ((pod, limit) in new.limits) putInt(pod.name, limit)
+            // Een nieuwe grens begint opnieuw.
+            putStringSet("warned", warned(context).filter { old.limits[Pod.valueOf(it)] == new.limits[Pod.valueOf(it)] }.toSet())
+        }
+    }
+
+    private fun warned(context: Context): Set<String> = prefs(context).getStringSet("warned", null).orEmpty()
+
+    /** Alleen met metingen van dit moment; wat niet bereikbaar is, telt niet mee. */
+    fun check(context: Context, left: Reading?, right: Reading?, case: Reading?, exact: Boolean) {
+        val low = update(context, mapOf(Pod.LEFT to left, Pod.RIGHT to right, Pod.CASE to case), exact)
+        if (low.isNotEmpty()) notify(context, low)
+    }
+
+    @Synchronized
+    internal fun update(context: Context, readings: Map<Pod, Reading?>, exact: Boolean): Map<Pod, Int> {
+        val settings = settings(context)
+        val before = warned(context)
+        val after = before.toMutableSet()
+        val low = mutableMapOf<Pod, Int>()
+        for ((pod, reading) in readings) {
+            val level = reading?.level ?: continue
+            val chosen = settings.limits.getValue(pod)
+            // Het gewone signaal meet per 10%; een lagere grens zou pas bij 0% melden.
+            val limit = if (exact || chosen == 0) chosen else maxOf(chosen, 10)
+            if (level >= limit + MARGIN) after -= pod.name
+            else if (settings.enabled && limit > 0 && level <= limit && !reading.charging && after.add(pod.name)) low[pod] = level
+        }
+        if (after != before) prefs(context).edit { putStringSet("warned", after) }
+        return low
+    }
+
+    /** Zonder geluid of trilling; wie dat anders wil, kan het in de Android-instellingen aanpassen. */
+    @SuppressLint("MissingPermission", "NotificationPermission")   // zonder toestemming laat Android hem gewoon weg
+    private fun notify(context: Context, low: Map<Pod, Int>) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(R.string.low_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                setSound(null, null)
+                enableVibration(false)
+            })
+        manager.notify(NOTIFICATION, Notification.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_pods)
+            .setContentTitle(context.getString(R.string.low_title))
+            .setContentText(low.entries.joinToString(" · ") { (pod, level) -> "${context.getString(pod.label)} $level%" })
+            .setAutoCancel(true)
+            .setTimeoutAfter(EXPIRES_MS)
+            .setContentIntent(PendingIntent.getActivity(
+                context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .build())
+    }
+
+    fun allowed(context: Context) = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+}
+
+@Composable
+fun LowBatteryCard(settings: LowSettings, blocked: Boolean, onAllow: () -> Unit, onChange: (LowSettings) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth()
+                .toggleable(settings.enabled, role = Role.Switch) { onChange(settings.copy(enabled = it)) }
+                .padding(16.dp, 12.dp),
+            Arrangement.spacedBy(16.dp), Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.low_alert))
+                Text(stringResource(R.string.low_alert_text), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            Switch(settings.enabled, null)
+        }
+        if (!settings.enabled) return@Card
+        if (blocked) Text(stringResource(R.string.low_blocked),
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onAllow).padding(16.dp, 12.dp),
+            color = colors.error, style = MaterialTheme.typography.bodyMedium)
+        for (pod in Pod.entries) LimitRow(stringResource(pod.label), settings.limits.getValue(pod)) {
+            onChange(settings.copy(limits = settings.limits + (pod to it)))
+        }
+    }
+}
+
+@Composable
+private fun LimitRow(name: String, limit: Int, onChoose: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    @Composable fun label(value: Int) = if (value == 0) stringResource(R.string.mode_off) else stringResource(R.string.low_limit, value)
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.DropdownList) { open = true }.padding(16.dp, 14.dp),
+        Arrangement.SpaceBetween, Alignment.CenterVertically,
+    ) {
+        Text(name)
+        Box {
+            Text(label(limit), color = MaterialTheme.colorScheme.primary)
+            DropdownMenu(open, { open = false }) {
+                for (choice in LowSettings.CHOICES) DropdownMenuItem({ Text(label(choice)) }, {
+                    open = false
+                    onChoose(choice)
+                })
+            }
+        }
+    }
+}

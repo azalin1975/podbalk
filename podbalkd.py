@@ -42,7 +42,9 @@ CTL_MODE, CTL_CONVERSATION, CTL_ADAPTIVE = 0x0D, 0x28, 0x2E
 PODS = {0x04: "left", 0x02: "right", 0x08: "case"}
 MODES = {1: "off", 2: "anc", 3: "transparency", 4: "adaptive"}
 MODE_CODES = {v: k for k, v in MODES.items()}
-LOW_LEVELS = (20, 10)
+LOW_LIMIT = 10              # standaardgrens voor de melding; 0 is geen melding
+LOW_MARGIN = 5              # zoveel punten boven de grens mag er later weer een melding komen
+POD_NAMES = {"left": "Links", "right": "Rechts", "case": "Doosje"}
 MODE_NAMES = {"off": "Uit", "anc": "Ruisonderdrukking", "transparency": "Transparantie",
               "adaptive": "Adaptief"}
 # Startwaarden in uren per volle lading. Apple geeft alleen cijfers met ruisonderdrukking en
@@ -183,12 +185,50 @@ class Usage:
         return round(min(levels.values()) / 100 * self.full(mode) * 60)
 
 
+class LowBattery:
+    """Meldt per oortje en voor het doosje één keer dat de batterij bijna leeg is."""
+    def __init__(self, settings=None):
+        settings = settings or {}
+        self.enabled = settings.get("low_alert") is not False
+        self.limits = {pod: self.valid(settings.get(f"low_{pod}")) for pod in PODS.values()}
+        self.warned = set()      # (adres, onderdeel); blijft staan als de verbinding even wegvalt
+
+    @staticmethod
+    def valid(limit):
+        return limit if type(limit) is int and 0 <= limit <= 50 else LOW_LIMIT
+
+    def settings(self):
+        return {"low_alert": self.enabled, **{f"low_{pod}": limit for pod, limit in self.limits.items()}}
+
+    def set(self, key, value):
+        if key == "low_alert":
+            self.enabled = bool(value)
+            return
+        pod = key.removeprefix("low_")
+        self.limits[pod] = self.valid(value)
+        self.warned = {entry for entry in self.warned if entry[1] != pod}
+
+    def update(self, address, pods):
+        """Neemt {onderdeel: (stand, laadt)} van wat nu bereikbaar is; geeft wat er gemeld moet worden."""
+        low = {}
+        for pod, (level, charging) in pods.items():
+            entry, limit = (address, pod), self.limits[pod]
+            if level >= limit + LOW_MARGIN:
+                self.warned.discard(entry)
+            elif self.enabled and limit and level <= limit and not charging and entry not in self.warned:
+                self.warned.add(entry)
+                low[pod] = level
+        return low
+
+
 class Daemon:
     def __init__(self):
         self.system = Gio.bus_get_sync(Gio.BusType.SYSTEM)
         self.session = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.state = empty_state()
-        self.ear_pause = bool(load_json(SETTINGS).get("ear_pause", True))
+        settings = load_json(SETTINGS)
+        self.ear_pause = bool(settings.get("ear_pause", True))
+        self.low = LowBattery(settings)
         memory = load_json(MEMORY)
         self.usage = Usage(memory.get("hours"))
         self.cases = memory.get("case", {})     # adres -> [percentage, tijdstip]
@@ -204,7 +244,6 @@ class Daemon:
         self.paused_at, self.paused_by = 0, None
         self.resuming = 0
         self.ducked = None
-        self.warned = {}
         self.key_requests = []   # wachtende aanvragen; de sleutels zelf bewaart de dienst niet
 
         node = Gio.DBusNodeInfo.new_for_xml(XML)
@@ -219,14 +258,14 @@ class Daemon:
 
     # --- instellingen ---------------------------------------------------
     def save_settings(self):
-        save_json(SETTINGS, {"ear_pause": self.ear_pause})
+        save_json(SETTINGS, {"ear_pause": self.ear_pause, **self.low.settings()})
 
     def save_memory(self):
         save_json(MEMORY, {"hours": self.usage.hours, "case": self.cases})
 
     # --- D-Bus ----------------------------------------------------------
     def variant(self):
-        state = {**self.state, "ear_pause": self.ear_pause,
+        state = {**self.state, "ear_pause": self.ear_pause, **self.low.settings(),
                  "minutes_left": self.usage.minutes(self.state["mode"], self.pod_levels())}
         def wrap(v):
             kind = "b" if isinstance(v, bool) else "i" if isinstance(v, int) else "s"
@@ -257,6 +296,11 @@ class Daemon:
         if key == "ear_pause":
             self.ear_pause = bool(value)
             self.paused = []
+            self.save_settings()
+            self.publish()
+            return
+        if key in self.low.settings():
+            self.low.set(key, value)
             self.save_settings()
             self.publish()
             return
@@ -392,7 +436,7 @@ class Daemon:
             self.sock = None
         self.usage.reset()
         self.info = {}
-        self.ducked, self.warned = None, {}
+        self.ducked = None
 
     def on_data(self, _fd, _condition):
         try:
@@ -505,20 +549,16 @@ class Daemon:
                 self.state["case_seen"] = now
                 self.cases[self.address] = [self.state["case_level"], now]
                 self.save_memory()
+        low = self.low.update(self.address, {pod: (self.state[f"{pod}_level"], self.state[f"{pod}_charging"])
+                                             for pod in PODS.values() if self.state[f"{pod}_online"]})
+        if low:
+            self.notify(_("Batterij bijna leeg"), " · ".join(f"{_(POD_NAMES[pod])} {level}%" for pod, level in low.items()))
         levels = self.pod_levels()
         if not levels:
             return
         if self.state["mode"] in HOURS and self.state["in_ear"] > 0 and self.players("Playing"):
             if self.usage.sample(self.state["mode"], levels, time.monotonic()):
                 self.save_memory()
-        lowest = min(levels.values())
-        for limit in LOW_LEVELS:
-            if lowest > limit:
-                self.warned.pop(limit, None)
-        crossed = [limit for limit in LOW_LEVELS if lowest <= limit and limit not in self.warned]
-        if crossed:
-            self.warned.update(dict.fromkeys(crossed, True))
-            self.notify(_("AirPods bijna leeg"), _("Nog {}% batterij over.", lowest))
 
     def on_control(self, change):
         identifier, value = change
@@ -614,10 +654,11 @@ class Daemon:
                               action, None, None, Gio.DBusCallFlags.NO_AUTO_START, 1000, None, None)
 
     def notify(self, title, body):
+        hints = {"suppress-sound": GLib.Variant("b", True), "desktop-entry": GLib.Variant("s", "org.podbalk.App")}
         self.session.call(
             "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
             "org.freedesktop.Notifications", "Notify",
-            GLib.Variant("(susssasa{sv}i)", ("Podbalk", 0, "battery-low-symbolic", title, body, [], {}, -1)),
+            GLib.Variant("(susssasa{sv}i)", ("Podbalk", 0, "battery-low-symbolic", title, body, [], hints, -1)),
             None, Gio.DBusCallFlags.NONE, 1000, None, None)
 
 

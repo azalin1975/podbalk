@@ -664,20 +664,6 @@
     "fr": "Connectez vos AirPods à cet ordinateur pour les contrôler.",
     "es": "Conecta tus AirPods a este ordenador para controlarlos."
   },
-  "low_battery": {
-    "nl": "AirPods bijna leeg",
-    "en": "AirPods battery low",
-    "de": "AirPods fast leer",
-    "fr": "AirPods presque déchargés",
-    "es": "AirPods con poca batería"
-  },
-  "low_battery_text": {
-    "nl": "Nog {0}% batterij over.",
-    "en": "{0}% battery left.",
-    "de": "Noch {0} % Akku übrig.",
-    "fr": "Il reste {0} % de batterie.",
-    "es": "Queda un {0} % de batería."
-  },
   "key_fetch": {
     "nl": "Ophalen",
     "en": "Get",
@@ -831,5 +817,47 @@
     "de": "Podbalk selbst bleibt erhalten: {0}",
     "fr": "Podbalk reste en place : {0}",
     "es": "Podbalk permanece en su sitio: {0}"
+  },
+  "low_title": {
+    "nl": "Batterij bijna leeg",
+    "en": "Battery low",
+    "de": "Akku fast leer",
+    "fr": "Batterie faible",
+    "es": "Batería baja"
+  },
+  "low_alert": {
+    "nl": "Melding bij bijna lege batterij",
+    "en": "Low battery notification",
+    "de": "Hinweis bei niedrigem Akkustand",
+    "fr": "Notification de batterie faible",
+    "es": "Aviso de batería baja"
+  },
+  "low_alert_text": {
+    "nl": "Eén melding zonder geluid, per oortje en voor het doosje",
+    "en": "One silent notification per earbud and for the case",
+    "de": "Ein stiller Hinweis je Ohrhörer und für das Case",
+    "fr": "Une notification silencieuse par écouteur et pour le boîtier",
+    "es": "Un aviso silencioso por auricular y para el estuche"
+  },
+  "low_limit": {
+    "nl": "{0}% of lager",
+    "en": "{0}% or lower",
+    "de": "{0} % oder weniger",
+    "fr": "{0} % ou moins",
+    "es": "{0} % o menos"
+  },
+  "source_code": {
+    "nl": "Broncode (GPL-3.0)",
+    "en": "Source code (GPL-3.0)",
+    "de": "Quellcode (GPL-3.0)",
+    "fr": "Code source (GPL-3.0)",
+    "es": "Código fuente (GPL-3.0)"
+  },
+  "licenses": {
+    "nl": "Licenties",
+    "en": "Licences",
+    "de": "Lizenzen",
+    "fr": "Licences",
+    "es": "Licencias"
   }
 }

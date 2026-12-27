@@ -97,4 +97,11 @@
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
     <string name="key_failed">No se ha podido guardar el archivo</string>
+    <string name="low_title">Batería baja</string>
+    <string name="low_alert">Aviso de batería baja</string>
+    <string name="low_alert_text">Un aviso silencioso por auricular y para el estuche</string>
+    <string name="low_limit">%d %% o menos</string>
+    <string name="low_blocked">Las notificaciones de Podbalk están desactivadas. Toca para permitirlas.</string>
+    <string name="source_code">Código fuente (GPL-3.0)</string>
+    <string name="licenses">Licencias</string>
 </resources>

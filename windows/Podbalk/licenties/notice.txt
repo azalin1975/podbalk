@@ -1,0 +1,16 @@
+Podbalk
+Copyright © 2026 Alex van Niel
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Source code, including the experimental driver: https://github.com/azalin1975/podbalk
+
+The name Podbalk and the logo are not covered by the GPL.
+
+This program contains these Microsoft components, so that you do not have to install them:
+• .NET runtime, Windows Presentation Foundation, Windows Forms and C#/WinRT – MIT licence
+• Windows SDK projection for .NET (Microsoft.Windows.SDK.NET) – Windows SDK licence, https://aka.ms/WinSDKLicenseURL
+
+The full texts follow: the GNU General Public License, the licences of .NET and Windows Desktop, and the notices of .NET.

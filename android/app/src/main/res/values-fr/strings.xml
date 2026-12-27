@@ -97,4 +97,11 @@
     <string name="save">Enregistrer</string>
     <string name="cancel">Annuler</string>
     <string name="key_failed">Le fichier n’a pas pu être enregistré</string>
+    <string name="low_title">Batterie faible</string>
+    <string name="low_alert">Notification de batterie faible</string>
+    <string name="low_alert_text">Une notification silencieuse par écouteur et pour le boîtier</string>
+    <string name="low_limit">%d %% ou moins</string>
+    <string name="low_blocked">Les notifications de Podbalk sont désactivées. Touchez pour les autoriser.</string>
+    <string name="source_code">Code source (GPL-3.0)</string>
+    <string name="licenses">Licences</string>
 </resources>

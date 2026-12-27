@@ -12,8 +12,8 @@ android {
         // Bewust 36: vanaf 37 mag een dienst die op de achtergrond startte het geluid niet dempen,
         // en dat heeft gespreksdetectie nodig. Google Play vraagt (december 2026) minstens 36.
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.7.1"
+        versionCode = 9
+        versionName = "0.8.0"
     }
     buildTypes {
         release {

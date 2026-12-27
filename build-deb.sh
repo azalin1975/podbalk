@@ -29,6 +29,29 @@ install -m 644 extension/icons/*.svg "$EXT/icons/"
 install -m 644 extension/{metadata.json,extension.js,stylesheet.css,teksten.json} "$EXT/"
 install -m 644 org.podbalk.App.svg "$ICONS/"
 install -m 644 README.md "$ROOT/usr/share/doc/podbalk/"
+cat > "$ROOT/usr/share/doc/podbalk/copyright" <<'EOF'
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Podbalk
+Source: https://github.com/azalin1975/podbalk
+
+Files: *
+Copyright: 2026 Alex van Niel
+License: GPL-3.0-or-later
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version. It is distributed WITHOUT ANY WARRANTY.
+ .
+ On Debian and Ubuntu systems, the full text of the GNU General Public License
+ version 3 is in /usr/share/common-licenses/GPL-3.
+Comment:
+ This package contains no third-party libraries. It uses GTK, libadwaita,
+ PyGObject and GNOME Shell from your system, each under its own licence.
+ The name Podbalk and the logo are not covered by the GPL.
+EOF
+chmod 644 "$ROOT/usr/share/doc/podbalk/copyright"
 ln -s ../share/podbalk/podbalk-app.py "$ROOT/usr/bin/podbalk"
 ln -s ../podbalk.service "$UNITS/graphical-session.target.wants/podbalk.service"
 

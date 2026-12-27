@@ -113,7 +113,10 @@ private fun App() {
     val store = remember { PodStore.get(context) }
 
     // Wie Podbalk al gebruikte, heeft Bluetooth al toegestaan; vraag dan één keer apart om meldingen.
-    val optional = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var blocked by remember { mutableStateOf(!LowBattery.allowed(context)) }
+    val optional = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        blocked = !LowBattery.allowed(context)
+    }
     LaunchedEffect(setup) {
         val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
         val missing = Scanner.OPTIONAL_PERMISSIONS.filter {
@@ -127,6 +130,7 @@ private fun App() {
 
     LifecycleResumeEffect(setup) {
         setup = check()
+        blocked = !LowBattery.allowed(context)
         val callback = object : ScanCallback() {
             override fun onScanResult(type: Int, result: ScanResult) = store.handle(result)
         }
@@ -167,9 +171,16 @@ private fun App() {
                 else {
                     val direct by Direct.state.collectAsStateWithLifecycle()
                     var earPause by remember { mutableStateOf(EarPause.enabled(context)) }
+                    var low by remember { mutableStateOf(LowBattery.settings(context)) }
                     PodScreen(state, now, direct, openAbout, { saveKey = true }, earPause, {
                         EarPause.enable(context, it)
                         earPause = it
+                    }, low, {
+                        LowBattery.save(context, it)
+                        low = it
+                    }, blocked, {
+                        context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                     }) { Direct.send(it) }
                 }
             }
@@ -207,6 +218,7 @@ internal fun Badge() = Box(
 fun PodScreen(
     state: PodState, now: Long, direct: Direct.State = Direct.State(), onAbout: () -> Unit = {},
     onSaveKey: () -> Unit = {}, earPause: Boolean = true, onEarPause: (Boolean) -> Unit = {},
+    low: LowSettings = LowSettings(), onLow: (LowSettings) -> Unit = {}, blocked: Boolean = false, onAllow: () -> Unit = {},
     send: (AapCommand) -> Unit = {},
 ) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
@@ -248,8 +260,10 @@ fun PodScreen(
         Spacer(Modifier.height(24.dp))
         if (DirectSocket.AVAILABLE) {
             Controls(direct, earPause, onEarPause, onSaveKey, send)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
+        LowBatteryCard(low, blocked, onAllow, onLow)
+        Spacer(Modifier.height(16.dp))
         Card(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
             fun ear(inEar: Boolean, reading: Reading) = texts.getString(when {
                 inEar -> R.string.in_ear
