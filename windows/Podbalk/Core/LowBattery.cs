@@ -51,5 +51,16 @@ public class LowBattery
         return due;
     }
 
+    /// <summary>
+    /// Na een andere instelling: de stand die in het venster staat. Een nieuwe meting kan lang duren, vooral van het doosje,
+    /// dat zich alleen meldt met een oortje erin. Daarvan telt dus ook de laatst bekende stand.
+    /// </summary>
+    public List<(string Pod, int Level)> DueNow(PodState state, DateTimeOffset now)
+    {
+        var near = state.IsFresh(now);
+        return Due(near ? state.Left : null, near ? state.Right : null,
+            state.Case with { Charging = state.Case.Charging && state.CaseIsFresh(now) }, state.Exact);
+    }
+
     public void Told(List<(string Pod, int Level)> due) => warned.UnionWith(due.Select(item => item.Pod));
 }

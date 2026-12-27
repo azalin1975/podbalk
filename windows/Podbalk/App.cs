@@ -87,7 +87,11 @@ sealed class App : Application
         window.IsVisibleChanged += (_, _) => Listen();
         window.EarPause = Storage.EarPause;
         window.Low.Settings = low.Settings = Storage.Low;
-        window.Low.Changed += value => Storage.Low = low.Settings = value;
+        window.Low.Changed += value =>
+        {
+            Storage.Low = low.Settings = value;
+            TellLow(low.DueNow(state, DateTimeOffset.UtcNow));
+        };
         var known = Storage.LoadKey();
         scanner.Key = known;
         window.HasKey = known != null;

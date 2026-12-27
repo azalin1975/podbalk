@@ -302,6 +302,7 @@ class PodService : Service() {
             .setContentTitle("L ${level(pods.left)}  R ${level(pods.right)}")
             .setContentText(getString(
                 if (connected) direct.mode?.fullName ?: R.string.connected else R.string.connecting_long))
+            .setGroup(CHANNEL)   // los van de batterijmelding
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(PendingIntent.getActivity(

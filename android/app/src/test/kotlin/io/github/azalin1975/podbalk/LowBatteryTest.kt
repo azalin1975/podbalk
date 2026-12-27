@@ -62,6 +62,28 @@ class LowBatteryTest {
         assertEquals(5, LowBattery.settings(context).pods)
     }
 
+    /** Het doosje meldde 25%; wie de grens dan op 25% zet, krijgt meteen een melding, één keer. */
+    @Test fun checksShownLevelsWhenLimitChanges() {
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        fun shown() = shadowOf(manager).allNotifications.map { it.extras.getString(Notification.EXTRA_TEXT) }.also { manager.cancelAll() }
+        val now = 1_800_000_000_000
+        val state = PodState(left = Reading(20, false), right = Reading(60, false), case = Reading(25, true),
+            seen = now - 3_600_000, caseSeen = now - 3_600_000, exact = true)
+        LowBattery.changed(context, LowSettings(case = 20), state, now, connected = false)
+        assertEquals(emptyList<String>(), shown())
+        LowBattery.changed(context, LowSettings(case = 25), state, now, connected = false)
+        assertEquals(listOf("Doosje 25%"), shown())
+        LowBattery.check(context, null, null, Reading(24, false), exact = true)
+        assertEquals(emptyList<String>(), shown())
+        LowBattery.changed(context, LowSettings(pods = 25, case = 25), state, now, connected = false)   // oortjes buiten bereik
+        assertEquals(emptyList<String>(), shown())
+        LowBattery.changed(context, LowSettings(pods = 20, case = 25), state, now, connected = true)
+        assertEquals(listOf("Links 20%"), shown())
+        LowBattery.changed(context, LowSettings(pods = 20, case = 30), state.copy(caseSeen = now), now, connected = true)   // laadt nu
+        assertEquals(emptyList<String>(), shown())
+    }
+
     /** Het gewone signaal meet per 10%, dus daar meldt een grens van 5% al bij 10%. */
     @Test fun coarseSignal() {
         LowBattery.save(context, LowSettings(pods = 5))
@@ -76,6 +98,14 @@ class LowBatteryTest {
         val shown = shadowOf(manager).allNotifications.single()
         assertEquals("Batterij bijna leeg", shown.extras.getString(Notification.EXTRA_TITLE))
         assertEquals("Links 8% · Doosje 10%", shown.extras.getString(Notification.EXTRA_TEXT))
-        assertNull(manager.getNotificationChannel(shown.channelId).sound)
+        val channel = manager.getNotificationChannel(shown.channelId)
+        assertNull(channel.sound)
+        assertEquals(false, channel.shouldVibrate())
+        // Alleen een hoog belang laat hem in beeld springen; zonder eigen groep verdwijnt hij onder de vaste melding.
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
+        assertEquals("batterij_laag", shown.group)
+        assertEquals(true, LowBattery.allowed(context))
+        channel.importance = NotificationManager.IMPORTANCE_NONE
+        assertEquals(false, LowBattery.allowed(context))
     }
 }

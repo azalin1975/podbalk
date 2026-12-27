@@ -25,8 +25,10 @@ pas hem hier dan aan in plaats van er een tweede naast te zetten.
 - Toon de stand van het doosje met het tijdstip van de meting: die komt alleen binnen als er een oortje in ligt.
 - Alle versies melden dat een batterij bijna leeg is. De gebruiker kan dat aan- en uitzetten en kiest één grens voor beide
   oortjes en één voor het doosje; standaard 10%. Links, rechts en het doosje melden zich elk apart (besloten op
-  27 december 2026). Houd de melding subtiel: zonder geluid, één keer per keer leeglopen, niet tijdens het laden, en alleen voor
-  de eigen AirPods. Houd de regels gelijk in `podbalkd.py`, `LowBattery.kt` en `LowBattery.cs`.
+  27 december 2026). Houd de melding subtiel maar zichtbaar: hij komt kort in beeld en gaat op
+  Android niet op in de vaste melding van Podbalk, zonder geluid, één keer per keer leeglopen, niet tijdens het laden, en alleen voor
+  de eigen AirPods. Vergelijk na een andere instelling meteen met de stand op het scherm, ook met de laatst bekende van het doosje.
+  Houd de regels gelijk in `podbalkd.py`, `LowBattery.kt` en `LowBattery.cs`.
 - "Sleutel voor Windows opslaan" is een geavanceerde functie: op Android staat hij helemaal onderaan, onder de uitgebreide
   informatie, en niet tussen de instellingen (besloten op 27 december 2026).
 - Keuzes op Android zien eruit als een keuzelijst, met een rand en een pijltje.

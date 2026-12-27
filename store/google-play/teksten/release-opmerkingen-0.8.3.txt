@@ -1,0 +1,30 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• De melding bij een bijna lege batterij springt nu kort in beeld. Eerst viel hij weg onder de vaste melding van Podbalk. Hij maakt nog steeds geen geluid.
+• Hersteld: als je de grens voor de batterijmelding aanpast, vergelijkt Podbalk die nu meteen met de stand op je scherm, ook voor het doosje. Eerst kwam de melding pas na een nieuwe meting.
+</nl-NL>
+<en-US>
+New in this version:
+
+• The low battery notification now briefly pops up on your screen. Before, it was hidden under Podbalk’s ongoing notification. It is still silent.
+• Fixed: when you change the limit for the low battery notification, Podbalk now compares it right away with the level on your screen, also for the case. Before, the notification only came after a new reading.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Der Hinweis bei niedrigem Akkustand erscheint jetzt kurz auf dem Bildschirm. Vorher ging er unter der dauerhaften Benachrichtigung von Podbalk unter. Er bleibt lautlos.
+• Behoben: Wenn du die Grenze für den Akkuhinweis änderst, vergleicht Podbalk sie jetzt sofort mit dem Stand auf deinem Bildschirm, auch für das Case. Vorher kam der Hinweis erst nach einer neuen Messung.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• La notification de batterie faible s’affiche maintenant brièvement à l’écran. Avant, elle était cachée sous la notification permanente de Podbalk. Elle reste silencieuse.
+• Corrigé : quand vous modifiez le seuil de la notification de batterie, Podbalk le compare tout de suite au niveau affiché, y compris pour le boîtier. Avant, la notification n’arrivait qu’après une nouvelle mesure.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• El aviso de batería baja aparece ahora un momento en la pantalla. Antes quedaba oculto bajo la notificación fija de Podbalk. Sigue siendo silencioso.
+• Corregido: al cambiar el límite del aviso de batería, Podbalk lo compara enseguida con el nivel de la pantalla, también para el estuche. Antes, el aviso solo llegaba tras una nueva medición.
+</es-ES>

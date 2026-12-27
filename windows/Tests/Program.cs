@@ -199,6 +199,16 @@ string Load(params (string, int)[] saved) => $"{LowSettings.Load(true, name => s
 Same("nog niets ingesteld", $"{new LowSettings()}", Load());
 Same("grenzen van 1.4.0", $"{new LowSettings(true, 40, 30)}", Load(("left", 0), ("right", 40), ("case", 30)));
 Same("nieuwe grens gaat voor", $"{new LowSettings(true, 5, 10)}", Load(("pods", 5), ("left", 50), ("right", 40)));
+string Now(LowSettings settings, bool near, bool charging = false)
+{
+    warn.Settings = settings;
+    var due = warn.DueNow(new PodState { Left = new(20, false), Right = new(60, false), Case = new(25, charging), Exact = true,
+        Seen = near ? At(0) : At(-9999), CaseSeen = At(-9999) }, At(0));
+    warn.Told(due);
+    return due.Count == 0 ? "-" : string.Join("+", due.Select(item => $"{item.Pod}{item.Level}"));
+}
+Same("meteen na wijzigen", "- case25 - left20 case25", string.Join(" ", Now(new(Pods: 5, Case: 20), true), Now(new(Pods: 5, Case: 25), true),
+    Now(new(Pods: 25, Case: 25), false), Now(new(Pods: 20, Case: 25), true), Now(new(Pods: 20, Case: 30), true, charging: true)));
 warn.Settings = new(Pods: 5);
 Same("precies bij 5%", "-", Warn(new(6, false)));
 Same("per 10% bij een grens van 5%", "left10", Warn(new(10, false), exact: false));

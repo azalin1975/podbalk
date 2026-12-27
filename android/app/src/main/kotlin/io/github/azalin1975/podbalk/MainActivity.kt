@@ -176,7 +176,8 @@ private fun App() {
                         EarPause.enable(context, it)
                         earPause = it
                     }, low, {
-                        LowBattery.save(context, it)
+                        LowBattery.changed(context, it, store.state.value, System.currentTimeMillis(),
+                            connected = direct.status == Direct.Status.CONNECTED)
                         low = it
                     }, blocked, {
                         context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

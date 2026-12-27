@@ -57,7 +57,9 @@ data class LowSettings(val enabled: Boolean = true, val pods: Int = DEFAULT, val
 
 /** Meldt per oortje en voor het doosje één keer dat de batterij bijna leeg is. */
 object LowBattery {
-    private const val CHANNEL = "batterij"
+    private const val CHANNEL = "batterij_laag"
+    /** Van 0.8.0 tot en met 0.8.2; het belang van een bestaand kanaal kan een app niet meer verhogen. */
+    private const val OLD_CHANNEL = "batterij"
     private const val NOTIFICATION = 2
     /** Zoveel punten boven de grens mag er later weer een melding komen. */
     private const val MARGIN = 5
@@ -93,6 +95,17 @@ object LowBattery {
         if (low.isNotEmpty()) notify(context, low)
     }
 
+    /**
+     * Na een andere instelling: vergelijkt meteen met de stand die op het scherm staat. Een nieuwe meting kan lang duren, vooral
+     * van het doosje, dat zich alleen meldt met een oortje erin. Daarvan telt dus ook de laatst bekende stand.
+     */
+    fun changed(context: Context, new: LowSettings, state: PodState, now: Long, connected: Boolean) {
+        save(context, new)
+        val near = connected || state.isFresh(now)
+        check(context, state.left.takeIf { near }, state.right.takeIf { near },
+            state.case.copy(charging = state.case.charging && state.caseIsFresh(now)), state.exact)
+    }
+
     @Synchronized
     internal fun update(context: Context, readings: Map<Pod, Reading?>, exact: Boolean): Map<Pod, Int> {
         val settings = settings(context)
@@ -111,12 +124,16 @@ object LowBattery {
         return low
     }
 
-    /** Zonder geluid of trilling; wie dat anders wil, kan het in de Android-instellingen aanpassen. */
+    /**
+     * Springt kort in beeld, zonder geluid of trilling. Een eigen groep, want anders verdwijnt hij onder de vaste melding van
+     * [PodService] en zie je hem niet.
+     */
     @SuppressLint("MissingPermission", "NotificationPermission")   // zonder toestemming laat Android hem gewoon weg
     private fun notify(context: Context, low: Map<Pod, Int>) {
         val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.low_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL, context.getString(R.string.low_title), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
                 enableVibration(false)
             })
@@ -124,6 +141,7 @@ object LowBattery {
             .setSmallIcon(R.drawable.ic_pods)
             .setContentTitle(context.getString(R.string.low_title))
             .setContentText(low.entries.joinToString(" · ") { (pod, level) -> "${context.getString(pod.label)} $level%" })
+            .setGroup(CHANNEL)
             .setAutoCancel(true)
             .setTimeoutAfter(EXPIRES_MS)
             .setContentIntent(PendingIntent.getActivity(
@@ -131,7 +149,10 @@ object LowBattery {
             .build())
     }
 
-    fun allowed(context: Context) = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    /** False als de gebruiker alle meldingen van Podbalk uitzette, of alleen deze soort. */
+    fun allowed(context: Context) = context.getSystemService(NotificationManager::class.java).let {
+        it.areNotificationsEnabled() && it.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+    }
 }
 
 @Composable

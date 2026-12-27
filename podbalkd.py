@@ -309,6 +309,7 @@ class Daemon:
         if key in self.low.settings():
             self.low.set(key, value)
             self.save_settings()
+            self.check_low(remembered=True)
             self.publish()
             return
         if key == "mode":
@@ -531,6 +532,14 @@ class Daemon:
         self.publish()
 
     # --- gebeurtenissen -------------------------------------------------
+    def check_low(self, remembered=False):
+        """Na een andere instelling telt ook de onthouden stand van het doosje: een nieuwe meting kan lang duren."""
+        low = self.low.update(self.address, {
+            pod: (self.state[f"{pod}_level"], self.state[f"{pod}_charging"]) for pod in PODS.values()
+            if self.state[f"{pod}_online"] or remembered and pod == "case" and self.state["case_level"] >= 0})
+        if low:
+            self.notify(_("Batterij bijna leeg"), " · ".join(f"{_(POD_NAMES[pod])} {level}%" for pod, level in low.items()))
+
     def pod_levels(self):
         return {p: self.state[f"{p}_level"] for p in ("left", "right")
                 if self.state[f"{p}_online"] and not self.state[f"{p}_charging"]}
@@ -556,10 +565,7 @@ class Daemon:
                 self.state["case_seen"] = now
                 self.cases[self.address] = [self.state["case_level"], now]
                 self.save_memory()
-        low = self.low.update(self.address, {pod: (self.state[f"{pod}_level"], self.state[f"{pod}_charging"])
-                                             for pod in PODS.values() if self.state[f"{pod}_online"]})
-        if low:
-            self.notify(_("Batterij bijna leeg"), " · ".join(f"{_(POD_NAMES[pod])} {level}%" for pod, level in low.items()))
+        self.check_low()
         levels = self.pod_levels()
         if not levels:
             return
