@@ -95,6 +95,10 @@ Verder geldt:
 - `android/onderteken.sh` regelt de naam van de AAB en de APK en stopt bij niet-gecommitte wijzigingen in `android/`.
   Behoud dat als je het script aanpast.
 - Verhoog `versionCode` voor elke nieuwe upload naar Google Play.
+- De Play Console waarschuwt dat foutopsporingssymbolen voor native code ontbreken. Dat gaat alleen over
+  `libandroidx.graphics.path.so`, een onderdeel van Jetpack Compose dat Google zonder symbolen levert; Podbalk heeft zelf geen native
+  code. De waarschuwing houdt niets tegen (nagekeken op 27 december 2026). Laat het bestand erin: Android 12 en 13 kunnen het nodig
+  hebben. Kijk bij een volgende release of er andere `.so`-bestanden in de AAB zitten; pas dan is er iets te doen.
 - Noem bij het opleveren altijd de volledige bestandsnaam.
 - Maakt de gebruiker een nieuwe Google Play-release of vraagt die erom, lever dan ook release-opmerkingen voor de
   Play Store in alle talen waarin de app beschikbaar is: `nl-NL`, `en-US`, `de-DE`, `fr-FR` en `es-ES`. Kijk bij elke
