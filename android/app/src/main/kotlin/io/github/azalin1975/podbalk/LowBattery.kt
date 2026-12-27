@@ -7,19 +7,26 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,8 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 
@@ -144,25 +153,36 @@ fun LowBatteryCard(settings: LowSettings, blocked: Boolean, onAllow: () -> Unit,
         for (pod in Pod.entries) LimitRow(stringResource(pod.label), settings.limits.getValue(pod)) {
             onChange(settings.copy(limits = settings.limits + (pod to it)))
         }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
+/** De keuze staat in een vak met rand en pijltje, zodat je ziet dat je hem kunt aanpassen. */
 @Composable
 private fun LimitRow(name: String, limit: Int, onChoose: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     @Composable fun label(value: Int) = if (value == 0) stringResource(R.string.mode_off) else stringResource(R.string.low_limit, value)
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.DropdownList) { open = true }.padding(16.dp, 14.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.DropdownList) { open = true }.padding(16.dp, 6.dp),
         Arrangement.SpaceBetween, Alignment.CenterVertically,
     ) {
         Text(name)
         Box {
-            Text(label(limit), color = MaterialTheme.colorScheme.primary)
+            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
+                Row(Modifier.width(204.dp).padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                    Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                    Text(label(limit), Modifier.weight(1f))
+                    Icon(painterResource(R.drawable.ic_arrow_down), null)
+                }
+            }
             DropdownMenu(open, { open = false }) {
-                for (choice in LowSettings.CHOICES) DropdownMenuItem({ Text(label(choice)) }, {
-                    open = false
-                    onChoose(choice)
-                })
+                for (choice in LowSettings.CHOICES) DropdownMenuItem(
+                    { Text(label(choice), fontWeight = if (choice == limit) FontWeight.Bold else null) },
+                    {
+                        open = false
+                        onChoose(choice)
+                    }, Modifier.width(204.dp))
             }
         }
     }

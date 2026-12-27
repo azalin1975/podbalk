@@ -1,0 +1,25 @@
+<nl-NL>
+Nieuw in deze versie:
+
+• De grens voor de melding bij een bijna lege batterij staat nu in een duidelijke keuzelijst. Zo zie je meteen dat je hem kunt aanpassen, apart voor links, rechts en het doosje.
+</nl-NL>
+<en-US>
+New in this version:
+
+• The limit for the low battery notification is now in a clear drop-down list. You can see right away that you can change it, separately for left, right and the case.
+</en-US>
+<de-DE>
+Neu in dieser Version:
+
+• Die Grenze für den Hinweis bei niedrigem Akkustand steht jetzt in einer deutlichen Auswahlliste. So siehst du sofort, dass du sie ändern kannst, getrennt für links, rechts und das Case.
+</de-DE>
+<fr-FR>
+Nouveautés de cette version :
+
+• Le seuil de la notification de batterie faible se trouve maintenant dans une liste déroulante bien visible. Vous voyez tout de suite que vous pouvez le modifier, séparément pour la gauche, la droite et le boîtier.
+</fr-FR>
+<es-ES>
+Novedades de esta versión:
+
+• El límite del aviso de batería baja está ahora en una lista desplegable clara. Así ves enseguida que puedes cambiarlo, por separado para izquierda, derecha y estuche.
+</es-ES>
